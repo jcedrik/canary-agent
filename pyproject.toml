@@ -33,7 +33,7 @@ dependencies = ["openai>=1.40"]
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]
 mcp = ["mcp>=1.0"]
-jsts = ["tree-sitter>=0.21", "tree-sitter-language-pack>=0.2"]
+jsts = ["tree-sitter>=0.21", "tree-sitter-language-pack>=0.2,<2"]
 
 [project.urls]
 Homepage = "https://github.com/jcedrik/canary-agent"
