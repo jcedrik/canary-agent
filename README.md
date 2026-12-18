@@ -128,6 +128,24 @@ Configuration is read from the environment, so no secret touches the code:
 | `CANARY_AGENT_MODEL` | `muse-spark-1.3` | model id |
 | `CANARY_AGENT_MOCK` | off | set `1` to force offline mock |
 
+## Tested on known CVEs
+
+The benchmark above measures agreement with labels. [`eval/cve/`](eval/cve/CVE.md)
+measures something harder: published CVEs in LLM and agent frameworks
+(LangChain, LlamaIndex, LiteLLM, Langflow, PraisonAI and others) from the
+GitHub Advisory Database, replayed before and after their fix, with bandit on
+the same files as a baseline.
+
+Scanner only, on 48 distinct fixes (7 broad fixes left out): canary-agent has
+an injection finding inside a function the fix changed for **14**, bandit for
+**24**. The one fix canary-agent hits and bandit does not is a name match.
+canary-agent raises fewer findings (54 vs 186) and catches `eval`/`exec`
+called on a non-constant value; it misses SQL built from strings, template
+injection, shell calls outside agent tools, and fixes that harden a validator,
+a sandbox or a login instead of the call itself. Those misses are the next
+detectors to write. Triage on these CVEs has not been run yet (no model
+credits spent); `--triage` runs it.
+
 ## Tested on real-world projects
 
 canary-agent was run end to end on **10 popular open-source LLM/agent projects**
