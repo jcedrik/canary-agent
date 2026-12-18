@@ -1,0 +1,4499 @@
+{
+ "tools": {
+  "canary-sast": "0.2.1",
+  "bandit": "1.8.6"
+ },
+ "fixes": [
+  {
+   "repo": "langchain-ai/langchain",
+   "fix_commit": "a2f191a32229256dd41deadf97786fe41ce04cbb",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-x32c-59v5-h7fg",
+     "cve": "CVE-2023-34540",
+     "cwes": [
+      "CWE-78"
+     ],
+     "summary": "Langchain OS Command Injection vulnerability"
+    }
+   ],
+   "cwes": [
+    "CWE-78"
+   ],
+   "kind": "Command injection (CWE-77/78)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "langchain/utilities/jira.py",
+      "line": 192,
+      "snippet": "exec(f\"result = {query}\", context)"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "langchain/utilities/jira.py",
+      "line": 192,
+      "snippet": "exec(f\"result = {query}\", context)"
+     }
+    ],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "JiraAPIWrapper.other"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "B102",
+      "file": "langchain/utilities/jira.py",
+      "line": 192,
+      "snippet": "191         context = {\"self\": self}\n192         exec(f\"result = {query}\", context)\n193         result = context[\"result\"]"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B102",
+      "file": "langchain/utilities/jira.py",
+      "line": 192,
+      "snippet": "191         context = {\"self\": self}\n192         exec(f\"result = {query}\", context)\n193         result = context[\"result\"]"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "langchain-ai/langchain",
+   "fix_commit": "8ba9835b925473655914f63822775679e03ea137",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-2qmj-7962-cjq8",
+     "cve": "CVE-2023-36258",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "langchain arbitrary code execution vulnerability"
+    },
+    {
+     "advisory": "GHSA-92j5-3459-qgp4",
+     "cve": "CVE-2023-38896",
+     "cwes": [
+      "CWE-74",
+      "CWE-94"
+     ],
+     "summary": "LangChain vulnerable to arbitrary code execution"
+    },
+    {
+     "advisory": "GHSA-gwqq-6vq7-5j86",
+     "cve": "CVE-2023-36095",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "langchain Code Injection vulnerability"
+    }
+   ],
+   "cwes": [
+    "CWE-74",
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 2,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "langchain/utilities/python.py",
+      "line": 19,
+      "snippet": "exec(command, self.globals, self.locals)"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "langchain/utilities/python.py",
+      "line": 19,
+      "snippet": "exec(command, self.globals, self.locals)"
+     }
+    ],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "PALChain._call",
+    "PALChain.from_math_prompt",
+    "PALChain.from_colored_object_prompt",
+    "PythonREPL.run"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "B102",
+      "file": "langchain/utilities/python.py",
+      "line": 19,
+      "snippet": "18         try:\n19             exec(command, self.globals, self.locals)\n20             sys.stdout = old_stdout"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B102",
+      "file": "langchain/utilities/python.py",
+      "line": 19,
+      "snippet": "18         try:\n19             exec(command, self.globals, self.locals)\n20             sys.stdout = old_stdout"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "langchain-ai/langchain",
+   "fix_commit": "fab24457bcf8ede882abd11419769c92bc4e7751",
+   "broad": true,
+   "advisories": [
+    {
+     "advisory": "GHSA-7q94-qpjr-xpgm",
+     "cve": "CVE-2023-36189",
+     "cwes": [
+      "CWE-89"
+     ],
+     "summary": "langchain SQL Injection vulnerability"
+    }
+   ],
+   "cwes": [
+    "CWE-89"
+   ],
+   "kind": "SQL injection (CWE-89)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 18,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/langchain/langchain/experimental/cpal/models.py",
+      "line": 193,
+      "snippet": "exec(entity.code, globals(), entity_scope)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/langchain/langchain/prompts/loading.py",
+      "line": 152,
+      "snippet": "exec(f.read(), helper.__dict__)"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/langchain/langchain/experimental/cpal/models.py",
+      "line": 193,
+      "snippet": "exec(entity.code, globals(), entity_scope)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/langchain/langchain/prompts/loading.py",
+      "line": 152,
+      "snippet": "exec(f.read(), helper.__dict__)"
+     }
+    ],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "PALChain.raise_deprecation",
+    "PALChain.input_keys",
+    "_get_pal_math",
+    "_get_pal_colored_objects",
+    "_load_pal_chain",
+    "_load_sql_database_chain",
+    "PALValidation.__init__",
+    "PALChain.raise_deprecation",
+    "PALChain.input_keys",
+    "PALChain.output_keys",
+    "PALChain._call",
+    "PALChain.validate_code",
+    "PALChain.from_math_prompt",
+    "PALChain.from_colored_object_prompt",
+    "PALChain._chain_type",
+    "SQLDatabaseChain.raise_deprecation",
+    "SQLDatabaseChain.input_keys",
+    "SQLDatabaseChain.output_keys",
+    "SQLDatabaseChain._call",
+    "SQLDatabaseChain._chain_type",
+    "SQLDatabaseChain.from_llm",
+    "SQLDatabaseSequentialChain.from_llm",
+    "SQLDatabaseSequentialChain.input_keys",
+    "SQLDatabaseSequentialChain.output_keys",
+    "SQLDatabaseSequentialChain._call",
+    "SQLDatabaseSequentialChain._chain_type",
+    "AutoGPT.__init__",
+    "AutoGPT.from_llm_and_tools",
+    "AutoGPT.run",
+    "AutoGPTMemory.memory_variables",
+    "AutoGPTMemory._get_prompt_input_key",
+    "AutoGPTMemory.load_memory_variables",
+    "BaseAutoGPTOutputParser.parse",
+    "preprocess_json_input",
+    "AutoGPTOutputParser.parse",
+    "AutoGPTPrompt.construct_full_prompt",
+    "AutoGPTPrompt.format_messages",
+    "PromptGenerator.__init__",
+    "PromptGenerator.add_constraint",
+    "PromptGenerator.add_tool",
+    "PromptGenerator._generate_command_string",
+    "PromptGenerator.add_resource",
+    "PromptGenerator.add_performance_evaluation",
+    "PromptGenerator._generate_numbered_list",
+    "PromptGenerator.generate_prompt_string",
+    "get_prompt",
+    "BabyAGI.add_task",
+    "BabyAGI.print_task_list",
+    "BabyAGI.print_next_task",
+    "BabyAGI.print_task_result",
+    "BabyAGI.input_keys",
+    "BabyAGI.output_keys",
+    "BabyAGI.get_next_task",
+    "BabyAGI.prioritize_tasks",
+    "BabyAGI._get_top_tasks",
+    "BabyAGI.execute_task",
+    "BabyAGI._call",
+    "BabyAGI.from_llm",
+    "TaskCreationChain.from_llm",
+    "TaskExecutionChain.from_llm",
+    "TaskPrioritizationChain.from_llm",
+    "_BaseStoryElementChain.parser",
+    "_BaseStoryElementChain.input_keys",
+    "_BaseStoryElementChain.output_keys",
+    "_BaseStoryElementChain.from_univariate_prompt",
+    "_BaseStoryElementChain._call",
+    "CPALChain.from_univariate_prompt",
+    "CPALChain._call",
+    "CPALChain._call.pretty_print_str",
+    "CPALChain._call.pretty_print_dict",
+    "CPALChain.draw",
+    "NarrativeModel.empty_str_to_none",
+    "EntityModel.lower_case_name",
+    "EntitySettingModel.lower_case_transform",
+    "InterventionModel.lower_case_name",
+    "StoryModel.__init__",
+    "StoryModel.check_intervention_is_valid",
+    "StoryModel._block_back_door_paths",
+    "StoryModel._set_initial_conditions",
+    "StoryModel._make_graph",
+    "StoryModel._sort_entities",
+    "StoryModel._forward_propagate",
+    "StoryModel._run_query",
+    "StoryModel._run_query.humanize_sql_error_msg",
+    "StoryModel._compute",
+    "StoryModel.print_debug_report",
+    "GenerativeAgent._parse_list",
+    "GenerativeAgent.chain",
+    "GenerativeAgent._get_entity_from_observation",
+    "GenerativeAgent._get_entity_action",
+    "GenerativeAgent.summarize_related_memories",
+    "GenerativeAgent._generate_reaction",
+    "GenerativeAgent._clean_response",
+    "GenerativeAgent.generate_reaction",
+    "GenerativeAgent.generate_dialogue_response",
+    "GenerativeAgent._compute_agent_summary",
+    "GenerativeAgent.get_summary",
+    "GenerativeAgent.get_full_header",
+    "GenerativeAgentMemory.chain",
+    "GenerativeAgentMemory._parse_list",
+    "GenerativeAgentMemory._get_topics_of_reflection",
+    "GenerativeAgentMemory._get_insights_on_topic",
+    "GenerativeAgentMemory.pause_to_reflect",
+    "GenerativeAgentMemory._score_memory_importance",
+    "GenerativeAgentMemory._score_memories_importance",
+    "GenerativeAgentMemory.add_memories",
+    "GenerativeAgentMemory.add_memory",
+    "GenerativeAgentMemory.fetch_memories",
+    "GenerativeAgentMemory.format_memories_detail",
+    "GenerativeAgentMemory._format_memory_detail",
+    "GenerativeAgentMemory.format_memories_simple",
+    "GenerativeAgentMemory._get_memories_until_limit",
+    "GenerativeAgentMemory.memory_variables",
+    "GenerativeAgentMemory.load_memory_variables",
+    "GenerativeAgentMemory.save_context",
+    "GenerativeAgentMemory.clear",
+    "import_jsonformer",
+    "JsonFormer.check_jsonformer_installation",
+    "JsonFormer._call",
+    "import_rellm",
+    "RELLM.check_rellm_installation",
+    "RELLM._call",
+    "PlanAndExecute.input_keys",
+    "PlanAndExecute.output_keys",
+    "PlanAndExecute._call",
+    "PlanAndExecute._acall",
+    "load_agent_executor",
+    "BaseExecutor.step",
+    "BaseExecutor.astep",
+    "ChainExecutor.step",
+    "ChainExecutor.astep",
+    "BasePlanner.plan",
+    "BasePlanner.aplan",
+    "LLMPlanner.plan",
+    "LLMPlanner.aplan",
+    "PlanningOutputParser.parse",
+    "load_chat_planner",
+    "BaseStepContainer.add_step",
+    "BaseStepContainer.get_final_response",
+    "ListStepContainer.add_step",
+    "ListStepContainer.get_steps",
+    "ListStepContainer.get_final_response",
+    "PlanOutputParser.parse",
+    "_load_prompt_from_file"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 2,
+    "hits": [
+     {
+      "rule_id": "B102",
+      "file": "libs/langchain/langchain/experimental/cpal/models.py",
+      "line": 193,
+      "snippet": "192                 # gist.github.com/dean0x7d/df5ce97e4a1a05be4d56d1378726ff92\n193                 exec(entity.code, globals(), entity_scope)\n194         row_values = [entity.dict() for entity in ent"
+     },
+     {
+      "rule_id": "B102",
+      "file": "libs/langchain/langchain/prompts/loading.py",
+      "line": 152,
+      "snippet": "151         with open(file_path, \"rb\") as f:\n152             exec(f.read(), helper.__dict__)\n153         if not isinstance(helper.PROMPT, BasePromptTemplate):"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B102",
+      "file": "libs/langchain/langchain/experimental/cpal/models.py",
+      "line": 193,
+      "snippet": "192                 # gist.github.com/dean0x7d/df5ce97e4a1a05be4d56d1378726ff92\n193                 exec(entity.code, globals(), entity_scope)\n194         row_values = [entity.dict() for entity in ent"
+     },
+     {
+      "rule_id": "B102",
+      "file": "libs/langchain/langchain/prompts/loading.py",
+      "line": 152,
+      "snippet": "151         with open(file_path, \"rb\") as f:\n152             exec(f.read(), helper.__dict__)\n153         if not isinstance(helper.PROMPT, BasePromptTemplate):"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "run-llama/llama_index",
+   "fix_commit": "9f3e50a803f519af9ab62e63d413441c43001d81",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-2xxc-73fv-36f7",
+     "cve": "CVE-2023-39662",
+     "cwes": [
+      "CWE-74",
+      "CWE-94"
+     ],
+     "summary": "llama-index vulnerable to arbitrary code execution"
+    }
+   ],
+   "cwes": [
+    "CWE-74",
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 3,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "llama_index/query_engine/pandas_query_engine.py",
+      "line": 62,
+      "snippet": "exec(ast.unparse(module), {}, local_vars)  # type: ignore"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "llama_index/query_engine/pandas_query_engine.py",
+      "line": 68,
+      "snippet": "module_end_str = eval(module_end_str, {\"np\": np}, local_vars)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "llama_index/query_engine/pandas_query_engine.py",
+      "line": 74,
+      "snippet": "output_str = str(eval(module_end_str, {\"np\": np}, local_vars))"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "llama_index/query_engine/pandas_query_engine.py",
+      "line": 62,
+      "snippet": "exec(ast.unparse(module), {}, local_vars)  # type: ignore"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "llama_index/query_engine/pandas_query_engine.py",
+      "line": 68,
+      "snippet": "module_end_str = eval(module_end_str, {\"np\": np}, local_vars)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "llama_index/query_engine/pandas_query_engine.py",
+      "line": 74,
+      "snippet": "output_str = str(eval(module_end_str, {\"np\": np}, local_vars))"
+     }
+    ],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "default_output_processor"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 3,
+    "hits": [
+     {
+      "rule_id": "B102",
+      "file": "llama_index/query_engine/pandas_query_engine.py",
+      "line": 62,
+      "snippet": "61         module = ast.Module(tree.body[:-1], type_ignores=[])\n62         exec(ast.unparse(module), {}, local_vars)  # type: ignore\n63         module_end = ast.Module(tree.body[-1:], type_ignores=[])"
+     },
+     {
+      "rule_id": "B307",
+      "file": "llama_index/query_engine/pandas_query_engine.py",
+      "line": 68,
+      "snippet": "67             # string to get the actual expression\n68             module_end_str = eval(module_end_str, {\"np\": np}, local_vars)\n69         try:"
+     },
+     {
+      "rule_id": "B307",
+      "file": "llama_index/query_engine/pandas_query_engine.py",
+      "line": 74,
+      "snippet": "73                 pd.set_option(\"display.max_colwidth\", output_kwargs[\"max_colwidth\"])\n74             output_str = str(eval(module_end_str, {\"np\": np}, local_vars))\n75             pd.reset_option(\"di"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B102",
+      "file": "llama_index/query_engine/pandas_query_engine.py",
+      "line": 62,
+      "snippet": "61         module = ast.Module(tree.body[:-1], type_ignores=[])\n62         exec(ast.unparse(module), {}, local_vars)  # type: ignore\n63         module_end = ast.Module(tree.body[-1:], type_ignores=[])"
+     },
+     {
+      "rule_id": "B307",
+      "file": "llama_index/query_engine/pandas_query_engine.py",
+      "line": 68,
+      "snippet": "67             # string to get the actual expression\n68             module_end_str = eval(module_end_str, {\"np\": np}, local_vars)\n69         try:"
+     },
+     {
+      "rule_id": "B307",
+      "file": "llama_index/query_engine/pandas_query_engine.py",
+      "line": 74,
+      "snippet": "73                 pd.set_option(\"display.max_colwidth\", output_kwargs[\"max_colwidth\"])\n74             output_str = str(eval(module_end_str, {\"np\": np}, local_vars))\n75             pd.reset_option(\"di"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "langchain-ai/langchain",
+   "fix_commit": "22abeb9f6cc555591bf8e92b5e328e43aa07ff6c",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-7gfq-f96f-g85j",
+     "cve": "CVE-2023-36281",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "langchain vulnerable to arbitrary code execution"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "jinja2_formatter",
+    "_load_prompt"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 1,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "langchain-ai/langchain",
+   "fix_commit": "d353d668e4b0514122a443cef91de7f76fea4245",
+   "broad": true,
+   "advisories": [
+    {
+     "advisory": "GHSA-fj32-q626-pjjc",
+     "cve": "CVE-2023-38860",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "LangChain vulnerable to arbitrary code execution"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 16,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/experimental/langchain_experimental/cpal/models.py",
+      "line": 192,
+      "snippet": "exec(entity.code, globals(), entity_scope)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/langchain/langchain/prompts/loading.py",
+      "line": 151,
+      "snippet": "exec(f.read(), helper.__dict__)"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/experimental/langchain_experimental/cpal/models.py",
+      "line": 192,
+      "snippet": "exec(entity.code, globals(), entity_scope)"
+     }
+    ],
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/langchain/langchain/prompts/loading.py",
+      "line": 152,
+      "snippet": "exec(f.read(), helper.__dict__)"
+     }
+    ]
+   },
+   "changed_functions": [
+    "AutoGPT.__init__",
+    "AutoGPT.from_llm_and_tools",
+    "AutoGPT.run",
+    "AutoGPTMemory.memory_variables",
+    "AutoGPTMemory._get_prompt_input_key",
+    "AutoGPTMemory.load_memory_variables",
+    "BaseAutoGPTOutputParser.parse",
+    "preprocess_json_input",
+    "AutoGPTOutputParser.parse",
+    "AutoGPTPrompt.construct_full_prompt",
+    "AutoGPTPrompt.format_messages",
+    "PromptGenerator.__init__",
+    "PromptGenerator.add_constraint",
+    "PromptGenerator.add_tool",
+    "PromptGenerator._generate_command_string",
+    "PromptGenerator.add_resource",
+    "PromptGenerator.add_performance_evaluation",
+    "PromptGenerator._generate_numbered_list",
+    "PromptGenerator.generate_prompt_string",
+    "get_prompt",
+    "BabyAGI.add_task",
+    "BabyAGI.print_task_list",
+    "BabyAGI.print_next_task",
+    "BabyAGI.print_task_result",
+    "BabyAGI.input_keys",
+    "BabyAGI.output_keys",
+    "BabyAGI.get_next_task",
+    "BabyAGI.prioritize_tasks",
+    "BabyAGI._get_top_tasks",
+    "BabyAGI.execute_task",
+    "BabyAGI._call",
+    "BabyAGI.from_llm",
+    "TaskCreationChain.from_llm",
+    "TaskExecutionChain.from_llm",
+    "TaskPrioritizationChain.from_llm",
+    "_BaseStoryElementChain.parser",
+    "_BaseStoryElementChain.input_keys",
+    "_BaseStoryElementChain.output_keys",
+    "_BaseStoryElementChain.from_univariate_prompt",
+    "_BaseStoryElementChain._call",
+    "CPALChain.from_univariate_prompt",
+    "CPALChain._call",
+    "CPALChain._call.pretty_print_str",
+    "CPALChain._call.pretty_print_dict",
+    "CPALChain.draw",
+    "NarrativeModel.empty_str_to_none",
+    "EntityModel.lower_case_name",
+    "EntitySettingModel.lower_case_transform",
+    "InterventionModel.lower_case_name",
+    "StoryModel.__init__",
+    "StoryModel.check_intervention_is_valid",
+    "StoryModel._block_back_door_paths",
+    "StoryModel._set_initial_conditions",
+    "StoryModel._make_graph",
+    "StoryModel._sort_entities",
+    "StoryModel._forward_propagate",
+    "StoryModel._run_query",
+    "StoryModel._run_query.humanize_sql_error_msg",
+    "StoryModel._compute",
+    "StoryModel.print_debug_report",
+    "GenerativeAgent._parse_list",
+    "GenerativeAgent.chain",
+    "GenerativeAgent._get_entity_from_observation",
+    "GenerativeAgent._get_entity_action",
+    "GenerativeAgent.summarize_related_memories",
+    "GenerativeAgent._generate_reaction",
+    "GenerativeAgent._clean_response",
+    "GenerativeAgent.generate_reaction",
+    "GenerativeAgent.generate_dialogue_response",
+    "GenerativeAgent._compute_agent_summary",
+    "GenerativeAgent.get_summary",
+    "GenerativeAgent.get_full_header",
+    "GenerativeAgentMemory.chain",
+    "GenerativeAgentMemory._parse_list",
+    "GenerativeAgentMemory._get_topics_of_reflection",
+    "GenerativeAgentMemory._get_insights_on_topic",
+    "GenerativeAgentMemory.pause_to_reflect",
+    "GenerativeAgentMemory._score_memory_importance",
+    "GenerativeAgentMemory._score_memories_importance",
+    "GenerativeAgentMemory.add_memories",
+    "GenerativeAgentMemory.add_memory",
+    "GenerativeAgentMemory.fetch_memories",
+    "GenerativeAgentMemory.format_memories_detail",
+    "GenerativeAgentMemory._format_memory_detail",
+    "GenerativeAgentMemory.format_memories_simple",
+    "GenerativeAgentMemory._get_memories_until_limit",
+    "GenerativeAgentMemory.memory_variables",
+    "GenerativeAgentMemory.load_memory_variables",
+    "GenerativeAgentMemory.save_context",
+    "GenerativeAgentMemory.clear",
+    "import_jsonformer",
+    "JsonFormer.check_jsonformer_installation",
+    "JsonFormer._call",
+    "import_rellm",
+    "RELLM.check_rellm_installation",
+    "RELLM._call",
+    "PlanAndExecute.input_keys",
+    "PlanAndExecute.output_keys",
+    "PlanAndExecute._call",
+    "load_agent_executor",
+    "BaseExecutor.step",
+    "BaseExecutor.astep",
+    "ChainExecutor.step",
+    "ChainExecutor.astep",
+    "BasePlanner.plan",
+    "BasePlanner.aplan",
+    "LLMPlanner.plan",
+    "LLMPlanner.aplan",
+    "PlanningOutputParser.parse",
+    "load_chat_planner",
+    "BaseStepContainer.add_step",
+    "BaseStepContainer.get_final_response",
+    "ListStepContainer.add_step",
+    "ListStepContainer.get_steps",
+    "ListStepContainer.get_final_response",
+    "PlanOutputParser.parse",
+    "_load_prompt_from_file"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 2,
+    "hits": [
+     {
+      "rule_id": "B102",
+      "file": "libs/experimental/langchain_experimental/cpal/models.py",
+      "line": 192,
+      "snippet": "191                 # gist.github.com/dean0x7d/df5ce97e4a1a05be4d56d1378726ff92\n192                 exec(entity.code, globals(), entity_scope)\n193         row_values = [entity.dict() for entity in ent"
+     },
+     {
+      "rule_id": "B102",
+      "file": "libs/langchain/langchain/prompts/loading.py",
+      "line": 151,
+      "snippet": "150         with open(file_path, \"rb\") as f:\n151             exec(f.read(), helper.__dict__)\n152         if not isinstance(helper.PROMPT, BasePromptTemplate):"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B102",
+      "file": "libs/experimental/langchain_experimental/cpal/models.py",
+      "line": 192,
+      "snippet": "191                 # gist.github.com/dean0x7d/df5ce97e4a1a05be4d56d1378726ff92\n192                 exec(entity.code, globals(), entity_scope)\n193         row_values = [entity.dict() for entity in ent"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "gventuri/pandas-ai",
+   "fix_commit": "3aac79be8fc1d18b53d66a566adddbbdd2b38ad5",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-w832-v3c6-m6rg",
+     "cve": "CVE-2023-39660",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "pandasai vulnerable to prompt injection"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 3,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "PandasAI._clean_code"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 3,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "pydata/numexpr",
+   "fix_commit": "4b2d89cf14e75030d27629925b9998e1e91d23c7",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-f73w-4m7g-ch9x",
+     "cve": "CVE-2023-39631",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "Langchain vulnerable to arbitrary code execution via the evaluate function in the numexpr library"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 2,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "numexpr/necompiler.py",
+      "line": 274,
+      "snippet": "c = compile(s, '<expr>', 'eval', flags)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "numexpr/necompiler.py",
+      "line": 289,
+      "snippet": "ex = eval(c, names)"
+     }
+    ],
+    "line_hits": [],
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "numexpr/necompiler.py",
+      "line": 282,
+      "snippet": "c = compile(s, '<expr>', 'eval', flags)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "numexpr/necompiler.py",
+      "line": 298,
+      "snippet": "ex = eval(c, names)"
+     }
+    ]
+   },
+   "changed_functions": [
+    "stringToExpression",
+    "NumExpr",
+    "evaluate"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "B307",
+      "file": "numexpr/necompiler.py",
+      "line": 289,
+      "snippet": "288         # now build the expression\n289         ex = eval(c, names)\n290         if expressions.isConstant(ex):"
+     }
+    ],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "run-llama/llama_index",
+   "fix_commit": "2c92e88838a5f481d50840240b1dd3180066c6f5",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-r6gp-rff2-p3hf",
+     "cve": "CVE-2024-3271",
+     "cwes": [
+      "CWE-77"
+     ],
+     "summary": "llama-index-core Command Injection vulnerability"
+    },
+    {
+     "advisory": "GHSA-wvpx-g427-q9wc",
+     "cve": "CVE-2024-3098",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "llama-index-core Prompt Injection vulnerability leading to Arbitrary Code Execution"
+    }
+   ],
+   "cwes": [
+    "CWE-77",
+    "CWE-94"
+   ],
+   "kind": "Command injection (CWE-77/78)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 2,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "DunderVisitor.visit_Name",
+    "DunderVisitor.visit_Attribute",
+    "_contains_protected_access",
+    "_verify_source_safety"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 2,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "run-llama/llama_index",
+   "fix_commit": "d73715eaf0642705583e7897c78b9c8dd2d3a7ba",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-pw38-xv9x-h8ch",
+     "cve": "CVE-2024-4181",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "RunGptLLM class in LlamaIndex has a command injection"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 2,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "llama-index-integrations/llms/llama-index-llms-rungpt/llama_index/llms/rungpt/base.py",
+      "line": 156,
+      "snippet": "item_dict = json.loads(json.dumps(eval(item.data)))"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "llama-index-integrations/llms/llama-index-llms-rungpt/llama_index/llms/rungpt/base.py",
+      "line": 217,
+      "snippet": "item_dict = json.loads(json.dumps(eval(item.data)))"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "llama-index-integrations/llms/llama-index-llms-rungpt/llama_index/llms/rungpt/base.py",
+      "line": 156,
+      "snippet": "item_dict = json.loads(json.dumps(eval(item.data)))"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "llama-index-integrations/llms/llama-index-llms-rungpt/llama_index/llms/rungpt/base.py",
+      "line": 217,
+      "snippet": "item_dict = json.loads(json.dumps(eval(item.data)))"
+     }
+    ],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "CogniswitchQueryEngine.query_knowledge",
+    "RunGptLLM.stream_complete.gen",
+    "RunGptLLM.stream_chat.gen",
+    "CogniswitchToolSpec.store_data",
+    "CogniswitchToolSpec.query_knowledge",
+    "CogniswitchToolSpec.knowledge_status"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 16,
+    "hits": [
+     {
+      "rule_id": "B307",
+      "file": "llama-index-integrations/llms/llama-index-llms-rungpt/llama_index/llms/rungpt/base.py",
+      "line": 156,
+      "snippet": "155             for item in response_iter:\n156                 item_dict = json.loads(json.dumps(eval(item.data)))\n157                 delta = item_dict[\"choices\"][0][\"text\"]"
+     },
+     {
+      "rule_id": "B307",
+      "file": "llama-index-integrations/llms/llama-index-llms-rungpt/llama_index/llms/rungpt/base.py",
+      "line": 217,
+      "snippet": "216             for item in chat_iter:\n217                 item_dict = json.loads(json.dumps(eval(item.data)))\n218                 chat_message, delta = self._message_unpacker(item_dict)"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B307",
+      "file": "llama-index-integrations/llms/llama-index-llms-rungpt/llama_index/llms/rungpt/base.py",
+      "line": 156,
+      "snippet": "155             for item in response_iter:\n156                 item_dict = json.loads(json.dumps(eval(item.data)))\n157                 delta = item_dict[\"choices\"][0][\"text\"]"
+     },
+     {
+      "rule_id": "B307",
+      "file": "llama-index-integrations/llms/llama-index-llms-rungpt/llama_index/llms/rungpt/base.py",
+      "line": 217,
+      "snippet": "216             for item in chat_iter:\n217                 item_dict = json.loads(json.dumps(eval(item.data)))\n218                 chat_message, delta = self._message_unpacker(item_dict)"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "BerriAI/litellm",
+   "fix_commit": "fcea4c22ad96b24436f196ae709f71932e84b0b8",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-gppg-gqw8-wh9g",
+     "cve": "CVE-2024-5751",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "litellm vulnerable to remote code execution based on using eval unsafely"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "litellm/utils.py",
+      "line": 7187,
+      "snippet": "ciphertext = eval("
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "litellm/utils.py",
+      "line": 7187,
+      "snippet": "ciphertext = eval("
+     }
+    ],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "get_secret"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 16,
+    "hits": [
+     {
+      "rule_id": "B307",
+      "file": "litellm/utils.py",
+      "line": 7187,
+      "snippet": "7186                         # If it's not, assume it's a string and encode it to bytes\n7187                         ciphertext = eval(\n7188                             encrypted_secret.encode()\n7189 "
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B307",
+      "file": "litellm/utils.py",
+      "line": 7187,
+      "snippet": "7186                         # If it's not, assume it's a string and encode it to bytes\n7187                         ciphertext = eval(\n7188                             encrypted_secret.encode()\n7189 "
+     }
+    ]
+   }
+  },
+  {
+   "repo": "BerriAI/litellm",
+   "fix_commit": "f75c15d6cd535aa78014378ad532de1df6be2f56",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-h6m6-jj8v-94jj",
+     "cve": "CVE-2024-5225",
+     "cwes": [
+      "CWE-89"
+     ],
+     "summary": "SQL injection in litellm"
+    }
+   ],
+   "cwes": [
+    "CWE-89"
+   ],
+   "kind": "SQL injection (CWE-89)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 3,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "global_spend_logs"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 27,
+    "hits": [
+     {
+      "rule_id": "B608",
+      "file": "litellm/proxy/proxy_server.py",
+      "line": 8697,
+      "snippet": "8696         sql_query = (\n8697             \"\"\"\n8698             SELECT * FROM \"MonthlyGlobalSpendPerKey\"\n8699             WHERE \"api_key\" = '\"\"\"\n8700             + api_key\n8701             + \"\"\"'"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B608",
+      "file": "litellm/proxy/proxy_server.py",
+      "line": 8697,
+      "snippet": "8696         sql_query = (\n8697             \"\"\"\n8698             SELECT * FROM \"MonthlyGlobalSpendPerKey\"\n8699             WHERE \"api_key\" = '\"\"\"\n8700             + api_key\n8701             + \"\"\"'"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "langchain-ai/langchain",
+   "fix_commit": "7b13292e3544b2f5f2bfb8a27a062ea2b0c34561",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-cgcg-p68q-3w7v",
+     "cve": "CVE-2024-21513",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "langchain-experimental vulnerable to Arbitrary Code Execution"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 4,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/experimental/langchain_experimental/sql/vector_sql.py",
+      "line": 81,
+      "snippet": "return eval(x)"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/experimental/langchain_experimental/sql/vector_sql.py",
+      "line": 81,
+      "snippet": "return eval(x)"
+     }
+    ],
+    "after_fix": "removed",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "_try_eval",
+    "get_result_from_sqldb"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 2,
+    "hits": [
+     {
+      "rule_id": "B307",
+      "file": "libs/experimental/langchain_experimental/sql/vector_sql.py",
+      "line": 81,
+      "snippet": "80     try:\n81         return eval(x)\n82     except Exception:"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B307",
+      "file": "libs/experimental/langchain_experimental/sql/vector_sql.py",
+      "line": 81,
+      "snippet": "80     try:\n81         return eval(x)\n82     except Exception:"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "deepset-ai/haystack",
+   "fix_commit": "3fed1366c448b02189851bf08166c1f6477a02b0",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-hx9v-6r9f-w677",
+     "cve": "CVE-2024-41950",
+     "cwes": [
+      "CWE-1336"
+     ],
+     "summary": "Insecure Jinja2 templates rendered in Haystack Components can lead to RCE"
+    }
+   ],
+   "cwes": [
+    "CWE-1336"
+   ],
+   "kind": "Template injection (CWE-1336)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "ChatPromptBuilder.__init__",
+    "ChatPromptBuilder.run",
+    "PromptBuilder.__init__",
+    "PromptBuilder.run",
+    "OutputAdapter.__init__",
+    "OutputAdapter.run",
+    "OutputAdapter._extract_variables",
+    "ConditionalRouter.__init__",
+    "ConditionalRouter.run",
+    "ConditionalRouter._extract_variables",
+    "PipelineTemplate.__init__"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "B701",
+      "file": "haystack/core/pipeline/template.py",
+      "line": 77,
+      "snippet": "76         \"\"\"\n77         env = Environment(\n78             loader=PackageLoader(\"haystack.core.pipeline\", \"predefined\"), trim_blocks=True, lstrip_blocks=True\n79         )\n80         try:"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B701",
+      "file": "haystack/core/pipeline/template.py",
+      "line": 77,
+      "snippet": "76         \"\"\"\n77         env = Environment(\n78             loader=PackageLoader(\"haystack.core.pipeline\", \"predefined\"), trim_blocks=True, lstrip_blocks=True\n79         )\n80         try:"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "run-llama/llama_index",
+   "fix_commit": "bd827c30484fa085ec769fa55dc7f2add8006ac8",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-fxc2-8m62-m85x",
+     "cve": "CVE-2024-45201",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "LlamaIndex includes an exec call for `import {cls_name}`"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "llama-index-core/llama_index/core/download/integration.py",
+      "line": 21,
+      "snippet": "exec(f\"from {module_import_str} import {cls_name}\")"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "llama-index-core/llama_index/core/download/integration.py",
+      "line": 21,
+      "snippet": "exec(f\"from {module_import_str} import {cls_name}\")"
+     }
+    ],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "download_integration"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 3,
+    "hits": [
+     {
+      "rule_id": "B102",
+      "file": "llama-index-core/llama_index/core/download/integration.py",
+      "line": 21,
+      "snippet": "20     try:\n21         exec(f\"from {module_import_str} import {cls_name}\")\n22         module_spec = importlib.util.find_spec(module_import_str)"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B102",
+      "file": "llama-index-core/llama_index/core/download/integration.py",
+      "line": 21,
+      "snippet": "20     try:\n21         exec(f\"from {module_import_str} import {cls_name}\")\n22         module_spec = importlib.util.find_spec(module_import_str)"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "guardrails-ai/guardrails",
+   "fix_commit": "ab12701e8c3ef41273ff9b3912f2e4e28ae8306f",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-w392-75q8-vr67",
+     "cve": "CVE-2024-45858",
+     "cwes": [
+      "CWE-95"
+     ],
+     "summary": "Guardrails has an arbitrary code execution vulnerability"
+    }
+   ],
+   "cwes": [
+    "CWE-95"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "guardrails/utils/validator_utils.py",
+      "line": 36,
+      "snippet": "t = eval(t)"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "guardrails/utils/validator_utils.py",
+      "line": 36,
+      "snippet": "t = eval(t)"
+     }
+    ],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "parse_rail_arguments"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "B307",
+      "file": "guardrails/utils/validator_utils.py",
+      "line": 36,
+      "snippet": "35                 #   to parse the values from the string WITHOUT an eval.\n36                 t = eval(t)\n37             except (ValueError, SyntaxError, NameError) as e:"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B307",
+      "file": "guardrails/utils/validator_utils.py",
+      "line": 36,
+      "snippet": "35                 #   to parse the values from the string WITHOUT an eval.\n36                 t = eval(t)\n37             except (ValueError, SyntaxError, NameError) as e:"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "langchain-ai/langchain",
+   "fix_commit": "c2a3021bb0c5f54649d380b42a0684ca5778c255",
+   "broad": true,
+   "advisories": [
+    {
+     "advisory": "GHSA-45pg-36p6-83v9",
+     "cve": "CVE-2024-8309",
+     "cwes": [
+      "CWE-74",
+      "CWE-89"
+     ],
+     "summary": "Langchain SQL Injection vulnerability"
+    }
+   ],
+   "cwes": [
+    "CWE-74",
+    "CWE-89"
+   ],
+   "kind": "SQL injection (CWE-89)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 338,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "_get_configs_for_single_dir",
+    "_get_configs_for_multi_dirs",
+    "get_min_version_from_toml",
+    "gather_codemods",
+    "_load_migrations_by_file",
+    "_deduplicate_in_order",
+    "_load_migrations_from_fixtures",
+    "_load_migrations",
+    "resolve_module_parts",
+    "get_import_from_from_str",
+    "generate_import_replacer",
+    "generate_import_replacer.ReplaceImportsCodemod.leave_replace_import",
+    "glob_to_re",
+    "match_glob",
+    "main",
+    "get_and_run_codemods",
+    "_rewrite_file",
+    "_rewrite_notebook",
+    "run_codemods",
+    "color_diff",
+    "generic",
+    "partner",
+    "all_installed_partner_pkgs",
+    "AINetworkToolkit.set_interface",
+    "ConneryToolkit.validate_attributes",
+    "FileManagementToolkit.validate_tools",
+    "PlayWrightBrowserToolkit.validate_imports_and_browser_provided",
+    "OpenAIAssistantV2Runnable.validate_async_client",
+    "create_ernie_fn_runnable",
+    "create_structured_output_runnable",
+    "create_ernie_fn_chain",
+    "create_structured_output_chain",
+    "LLMRequestsChain.validate_environment",
+    "ChatAnyscale.validate_environment",
+    "ChatBaichuan.build_extra",
+    "ChatBaichuan.validate_environment",
+    "QianfanChatEndpoint.validate_environment",
+    "QianfanChatEndpoint.with_structured_output",
+    "ChatCoze.validate_environment",
+    "ChatDappierAI.validate_environment",
+    "ChatDeepInfra.init_defaults",
+    "ChatDeepInfra.validate_environment",
+    "ErnieBotChat.validate_environment",
+    "ChatEverlyAI.validate_environment_override",
+    "ChatFireworks.validate_environment",
+    "GPTRouter.validate_environment",
+    "GPTRouter.post_init",
+    "ChatHuggingFace.validate_llm",
+    "ChatHunyuan.build_extra",
+    "JinaChat.build_extra",
+    "ChatKinetica.load_messages_from_context",
+    "ChatKinetica._submit_completion",
+    "LlamaEdgeChatService.build_extra",
+    "ChatLlamaCpp.validate_environment",
+    "ChatLlamaCpp.with_structured_output",
+    "MiniMaxChat.validate_environment",
+    "MiniMaxChat.with_structured_output",
+    "ChatOCIGenAI._prepare_request",
+    "ChatOpenAI.build_extra",
+    "PaiEasChatEndpoint.validate_environment",
+    "ChatPerplexity.build_extra",
+    "ChatPerplexity.validate_environment",
+    "ChatSnowflakeCortex.build_extra",
+    "ChatSparkLLM.build_extra",
+    "ChatSparkLLM.validate_environment",
+    "ChatYuan2.build_extra",
+    "ChatZhipuAI.validate_environment",
+    "ChatZhipuAI.with_structured_output",
+    "SagemakerEndpointCrossEncoder.validate_environment",
+    "DashScopeRerank.validate_environment",
+    "FlashrankRerank.validate_environment",
+    "JinaRerank.validate_environment",
+    "LLMLinguaCompressor.validate_environment",
+    "RankLLMRerank.validate_environment",
+    "VolcengineRerank.validate_environment",
+    "ApifyDatasetLoader.validate_environment",
+    "DocugamiLoader.validate_local_or_remote",
+    "DropboxLoader.validate_inputs",
+    "BaseGitHubLoader.validate_environment",
+    "GitHubIssuesLoader.validate_since",
+    "GoogleDriveLoader.validate_inputs",
+    "BSHTMLLoader.__init__",
+    "GoogleApiClient.validate_channel_or_videoIds_is_set",
+    "GoogleApiYoutubeLoader.validate_channel_or_videoIds_is_set",
+    "AlephAlphaAsymmetricSemanticEmbedding.validate_environment",
+    "AscendEmbeddings.validate_environment",
+    "AwaEmbeddings.validate_environment",
+    "AzureOpenAIEmbeddings.validate_environment",
+    "AzureOpenAIEmbeddings.post_init_validator",
+    "BaichuanTextEmbeddings.validate_environment",
+    "BedrockEmbeddings.validate_environment",
+    "ClarifaiEmbeddings.validate_environment",
+    "ClovaEmbeddings.validate_environment",
+    "CohereEmbeddings.validate_environment",
+    "DashScopeEmbeddings.validate_environment",
+    "GPT4AllEmbeddings.validate_environment",
+    "GradientEmbeddings.validate_environment",
+    "GradientEmbeddings.post_init",
+    "HuggingFaceHubEmbeddings.validate_environment",
+    "HuggingFaceHubEmbeddings.post_init",
+    "InfinityEmbeddings.validate_environment",
+    "InfinityEmbeddingsLocal.validate_environment",
+    "JinaEmbeddings.validate_environment",
+    "LlamaCppEmbeddings.validate_environment",
+    "LocalAIEmbeddings.build_extra",
+    "MosaicMLInstructorEmbeddings.validate_environment",
+    "OCIGenAIEmbeddings.embed_documents",
+    "OpenAIEmbeddings.build_extra",
+    "SpacyEmbeddings.validate_environment",
+    "TextEmbedEmbeddings.validate_environment",
+    "VoyageEmbeddings.validate_environment",
+    "ZhipuAIEmbeddings.validate_environment",
+    "NGramOverlapExampleSelector.check_dependencies",
+    "_AnthropicCommon.build_extra",
+    "Arcee.validate_environments",
+    "Aviary.validate_environment",
+    "AzureMLBaseEndpoint.validate_environ",
+    "Banana.build_extra",
+    "Banana.validate_environment",
+    "Beam.build_extra",
+    "CerebriumAI.build_extra",
+    "_DatabricksServingEndpointClient.set_api_url",
+    "_DatabricksClusterDriverProxyClient.set_api_url",
+    "Databricks.set_cluster_id",
+    "Databricks.set_cluster_driver_port",
+    "Databricks.set_model_kwargs",
+    "DeepSparse._identifying_params",
+    "DeepSparse.validate_environment",
+    "EdenAI.build_extra",
+    "ForefrontAI.validate_environment",
+    "GooseAI.build_extra",
+    "GooseAI.validate_environment",
+    "GradientLLM.validate_environment",
+    "GradientLLM.post_init",
+    "HuggingFaceEndpoint.build_extra",
+    "HuggingFaceTextGenInference.build_extra",
+    "Konko.validate_environment",
+    "LayerupSecurity.validate_layerup_sdk",
+    "LlamaCpp.build_model_kwargs",
+    "_MinimaxEndpointClient.set_api_url",
+    "Modal.build_extra",
+    "MoonshotCommon.build_extra",
+    "OCIGenAIBase._get_provider",
+    "OCIGenAI._prepare_invocation_object",
+    "BaseOpenAI.build_extra",
+    "OpenAIChat.build_extra",
+    "Petals.build_extra",
+    "PipelineAI.build_extra",
+    "Replicate.build_extra",
+    "SolarCommon.build_extra",
+    "StochasticAI.build_extra",
+    "Together.validate_environment",
+    "PydanticOutputFunctionsParser.validate_schema",
+    "AzureAISearchRetriever.validate_environment",
+    "AmazonKnowledgeBasesRetriever.create_client",
+    "_BaseGoogleVertexAISearchRetriever.validate_environment",
+    "AmazonKendraRetriever.create_client",
+    "MetalRetriever.validate_client",
+    "MilvusRetriever.create_retriever",
+    "WeaviateHybridSearchRetriever.validate_client",
+    "ZepRetriever.create_client",
+    "ZepCloudRetriever.create_client",
+    "ZillizRetriever.create_client",
+    "AmadeusClosestAirport.set_llm",
+    "HuggingFaceTextToSpeechModelInference.__init__",
+    "AzureAiServicesDocumentIntelligenceTool.validate_environment",
+    "AzureAiServicesImageAnalysisTool.validate_environment",
+    "AzureAiServicesSpeechToTextTool.validate_environment",
+    "AzureAiServicesTextAnalyticsForHealthTool.validate_environment",
+    "AzureAiServicesTextToSpeechTool.validate_environment",
+    "AzureCogsFormRecognizerTool.validate_environment",
+    "AzureCogsImageAnalysisTool.validate_environment",
+    "AzureCogsSpeech2TextTool.validate_environment",
+    "AzureCogsText2SpeechTool.validate_environment",
+    "AzureCogsTextAnalyticsHealthTool.validate_environment",
+    "ConneryService.validate_attributes",
+    "ConneryAction.validate_attributes",
+    "ConneryAction._create_input_schema",
+    "EdenAiTextToSpeechTool.check_voice_models_key_is_provider_name",
+    "ElevenLabsText2SpeechTool.validate_environment",
+    "BaseBrowserTool.validate_browser_provided",
+    "ExtractHyperlinksTool.check_bs_import",
+    "ExtractTextTool.check_acheck_bs_importrgs",
+    "NavigateToolInput.validate_url_scheme",
+    "QueryPowerBITool.validate_llm_chain_input_variables",
+    "ShellInput._validate_commands",
+    "QueryCheckerTool.initialize_llm_chain",
+    "QuerySQLCheckerTool.initialize_llm_chain",
+    "SteamshipImageGenerationTool.validate_size",
+    "SteamshipImageGenerationTool.validate_environment",
+    "AlphaVantageAPIWrapper.validate_environment",
+    "ApifyWrapper.validate_environment",
+    "DALMFilter.set_meta",
+    "ArxivAPIWrapper.validate_environment",
+    "AskNewsAPIWrapper.validate_environment",
+    "LambdaWrapper.validate_environment",
+    "BibtexparserWrapper.validate_environment",
+    "BingSearchAPIWrapper.validate_environment",
+    "Table.check_required_fields",
+    "ClickupAPIWrapper.validate_environment",
+    "DallEAPIWrapper.build_extra",
+    "DallEAPIWrapper.validate_environment",
+    "DataForSeoAPIWrapper.validate_environment",
+    "DataheraldAPIWrapper.validate_environment",
+    "DuckDuckGoSearchAPIWrapper.validate_environment",
+    "GitHubAPIWrapper.validate_environment",
+    "GitLabAPIWrapper.validate_environment",
+    "GoldenQueryAPIWrapper.validate_environment",
+    "GoogleFinanceAPIWrapper.validate_environment",
+    "GoogleJobsAPIWrapper.validate_environment",
+    "GoogleLensAPIWrapper.validate_environment",
+    "GooglePlacesAPIWrapper.validate_environment",
+    "GoogleScholarAPIWrapper.validate_environment",
+    "GoogleSearchAPIWrapper.validate_environment",
+    "GoogleSerperAPIWrapper.validate_environment",
+    "GoogleTrendsAPIWrapper.validate_environment",
+    "GraphQLAPIWrapper.validate_environment",
+    "InfobipAPIWrapper.validate_environment",
+    "JiraAPIWrapper.validate_environment",
+    "MerriamWebsterAPIWrapper.validate_environment",
+    "MetaphorSearchAPIWrapper.validate_environment",
+    "OpenWeatherMapAPIWrapper.validate_environment",
+    "OutlineAPIWrapper.validate_environment",
+    "NutritionAIAPI.validate_environment",
+    "PolygonAPIWrapper.validate_environment",
+    "PowerBIDataset.fix_table_names",
+    "PowerBIDataset.token_or_credential_present",
+    "PubMedAPIWrapper.validate_environment",
+    "RedditSearchAPIWrapper.validate_environment",
+    "RememberizerAPIWrapper.validate_environment",
+    "SceneXplainAPIWrapper.validate_environment",
+    "SearchApiAPIWrapper.validate_environment",
+    "SearxSearchWrapper.disable_ssl_warnings",
+    "SearxSearchWrapper.validate_params",
+    "SemanticScholarAPIWrapper.validate_environment",
+    "SerpAPIWrapper.validate_environment",
+    "StackExchangeAPIWrapper.validate_environment",
+    "SteamWebAPIWrapper.validate_environment",
+    "TavilySearchAPIWrapper.validate_environment",
+    "TensorflowDatasets.validate_environment",
+    "TwilioAPIWrapper.validate_environment",
+    "WikidataAPIWrapper.validate_environment",
+    "WikipediaAPIWrapper.validate_environment",
+    "WolframAlphaAPIWrapper.validate_environment",
+    "YouSearchAPIWrapper.validate_environment",
+    "YouSearchAPIWrapper.warn_if_set_fields_have_no_effect",
+    "YouSearchAPIWrapper.warn_if_deprecated_endpoints_are_used",
+    "ZapierNLAWrapper.validate_environment",
+    "AzureSearchVectorStoreRetriever.validate_search_type",
+    "DocArrayIndex._get_doc_cls",
+    "RedisVectorField.uppercase_strings",
+    "deprecated.deprecate",
+    "Blob.check_blob_is_valid",
+    "LengthBasedExampleSelector.calculate_example_text_lengths",
+    "_HashedDocument.calculate_hashes",
+    "InMemoryDocumentIndex.upsert",
+    "InMemoryDocumentIndex._get_relevant_documents",
+    "BaseLanguageModel.set_verbose",
+    "BaseChatModel.raise_deprecation",
+    "BaseChatModel.stream",
+    "BaseChatModel.astream",
+    "BaseChatModel._get_llm_string",
+    "BaseChatModel.generate",
+    "BaseChatModel.agenerate",
+    "BaseChatModel.with_structured_output",
+    "BaseLLM.raise_deprecation",
+    "BaseLLM.stream",
+    "BaseLLM.astream",
+    "BaseLLM.generate",
+    "BaseLLM.agenerate",
+    "try_neq_default",
+    "Serializable.lc_id",
+    "Serializable.__repr_args__",
+    "Serializable.to_json",
+    "_is_field_useful",
+    "AIMessage._backwards_compat_tool_calls",
+    "AIMessageChunk.init_tool_calls",
+    "message_to_dict",
+    "ToolMessage.__init__",
+    "_create_message_from_message_type",
+    "merge_message_runs",
+    "_first_max_tokens",
+    "_msg_to_chunk",
+    "_chunk_to_msg",
+    "BaseOutputParser.OutputType",
+    "JsonOutputParser._get_schema",
+    "PydanticOutputFunctionsParser.validate_schema",
+    "PydanticOutputFunctionsParser.parse_result",
+    "PydanticOutputParser.get_format_instructions",
+    "ChatGeneration.set_text",
+    "BasePromptTemplate.validate_variable_names",
+    "BasePromptTemplate.get_input_schema",
+    "BasePromptTemplate.invoke",
+    "BasePromptTemplate.ainvoke",
+    "BasePromptTemplate.dict",
+    "MessagesPlaceholder.__init__",
+    "ChatPromptTemplate.validate_input_variables",
+    "_FewShotPromptTemplateMixin.check_examples_and_selector",
+    "FewShotPromptTemplate.template_is_valid",
+    "FewShotPromptWithTemplates.check_examples_and_selector",
+    "FewShotPromptWithTemplates.template_is_valid",
+    "PipelinePromptTemplate.get_input_variables",
+    "PromptTemplate.pre_init_validation",
+    "Runnable.get_name",
+    "Runnable.InputType",
+    "Runnable.OutputType",
+    "Runnable.get_input_schema",
+    "Runnable.get_output_schema",
+    "Runnable.config_schema",
+    "Runnable.get_graph",
+    "Runnable.assign",
+    "Runnable.astream_events",
+    "Runnable._atransform_stream_with_config",
+    "Runnable.as_tool",
+    "RunnableSerializable.configurable_fields",
+    "_seq_input_schema",
+    "_seq_output_schema",
+    "RunnableParallel.get_input_schema",
+    "RunnableParallel.get_output_schema",
+    "RunnableGenerator.__init__",
+    "RunnableLambda.get_input_schema",
+    "RunnableEachBase.get_input_schema",
+    "RunnableEachBase.get_output_schema",
+    "RunnableBranch.__init__",
+    "RunnableBranch.get_input_schema",
+    "RunnableConfigurableFields.config_specs",
+    "RunnableConfigurableFields._prepare",
+    "RunnableWithFallbacks.__getattr__.wrapped",
+    "node_data_json",
+    "RunnableWithMessageHistory.get_input_schema",
+    "RunnablePassthrough.assign",
+    "RunnableAssign.get_input_schema",
+    "RunnableAssign.get_output_schema",
+    "get_function_first_arg_dict_keys",
+    "create_model",
+    "_create_model_cached",
+    "Comparison.__init__",
+    "Operation.__init__",
+    "StructuredQuery.__init__",
+    "_get_filtered_args",
+    "create_schema_from_function",
+    "BaseTool.args",
+    "BaseTool._parse_input",
+    "BaseTool.raise_deprecation",
+    "tool",
+    "tool._make_with_name._make_tool",
+    "_get_description_from_runnable",
+    "convert_runnable_to_tool",
+    "Tool.args",
+    "StructuredTool.args",
+    "StructuredTool._arun",
+    "_TracerCore._complete_llm_run",
+    "_run_to_dict",
+    "LangChainTracer._persist_run",
+    "convert_pydantic_to_openai_function",
+    "_convert_typed_dict_to_openai_function",
+    "_convert_any_typed_dicts_to_pydantic",
+    "tool_example_to_messages",
+    "is_basemodel_subclass",
+    "is_basemodel_instance",
+    "pre_init.wrapper",
+    "_create_subset_model_v1",
+    "_create_subset_model_v2",
+    "_create_subset_model",
+    "secret_from_env",
+    "VectorStoreRetriever.validate_search_type",
+    "_cosine_similarity",
+    "AmazonComprehendModerationChain.create_client",
+    "NarrativeModel.empty_str_to_none",
+    "EntityModel.lower_case_name",
+    "EntitySettingModel.lower_case_transform",
+    "InterventionModel.lower_case_name",
+    "StoryModel.check_intervention_is_valid",
+    "optional_enum_field",
+    "LLMBashChain.raise_deprecation",
+    "LLMBashChain.validate_prompt",
+    "AnthropicFunctions.validate_environment",
+    "JsonFormer.check_jsonformer_installation",
+    "convert_to_ollama_tool",
+    "OllamaFunctions.with_structured_output",
+    "RELLM.check_rellm_installation",
+    "OpenCLIPEmbeddings.validate_environment",
+    "PALChain.post_init",
+    "HuggingFaceInjectionIdentifier.validate_environment",
+    "AutoSelectionScorer.set_prompt_and_llm_chain",
+    "SmartLLMChain.validate_inputs",
+    "SQLDatabaseChain.raise_deprecation",
+    "SyntheticDataGenerator.set_llm_chain",
+    "PythonAstREPLTool.validate_python_version",
+    "BaseSingleActionAgent.dict",
+    "BaseMultiActionAgent.dict",
+    "Agent.validate_prompt",
+    "AgentExecutor.validate_tools",
+    "AgentExecutor.validate_runnable_agent",
+    "OpenAIAssistantRunnable.validate_async_client",
+    "OpenAIFunctionsAgent.validate_prompt",
+    "OpenAIMultiFunctionsAgent.validate_prompt",
+    "APIChain.validate_api_request_prompt",
+    "APIChain.validate_limit_to_domains",
+    "APIChain.validate_api_answer_prompt",
+    "Chain.raise_callback_manager_deprecation",
+    "Chain.set_verbose",
+    "MapReduceDocumentsChain.get_reduce_chain",
+    "MapReduceDocumentsChain.get_return_intermediate_steps",
+    "MapReduceDocumentsChain.get_default_document_variable_name",
+    "MapRerankDocumentsChain.validate_llm_output",
+    "MapRerankDocumentsChain.get_default_document_variable_name",
+    "RefineDocumentsChain.get_return_intermediate_steps",
+    "RefineDocumentsChain.get_default_document_variable_name",
+    "StuffDocumentsChain.get_default_document_variable_name",
+    "ConversationChain.validate_prompt_input_variables",
+    "ChatVectorDBChain.raise_deprecation",
+    "ElasticsearchDatabaseChain.validate_indices",
+    "HypotheticalDocumentEmbedder.input_keys",
+    "LLMCheckerChain.raise_deprecation",
+    "LLMMathChain.raise_deprecation",
+    "LLMSummarizationCheckerChain.raise_deprecation",
+    "OpenAIModerationChain.validate_environment",
+    "NatBotChain.raise_deprecation",
+    "create_openai_fn_chain",
+    "create_structured_output_chain",
+    "create_extraction_chain",
+    "create_extraction_chain_pydantic",
+    "create_qa_with_structure_chain",
+    "create_tagging_chain_pydantic",
+    "create_extraction_chain_pydantic",
+    "BaseQAWithSourcesChain.validate_naming",
+    "VectorDBQAWithSourcesChain.raise_deprecation",
+    "VectorDBQA.raise_deprecation",
+    "VectorDBQA.validate_search_type",
+    "LLMRouterChain.validate_prompt",
+    "SequentialChain.validate_chains",
+    "SimpleSequentialChain.validate_chains",
+    "create_openai_fn_runnable",
+    "create_structured_output_runnable",
+    "init_chat_model",
+    "CombinedMemory.check_repeated_memory_variable",
+    "CombinedMemory.check_input_key",
+    "PandasDataFrameOutputParser.validate_dataframe",
+    "YamlOutputParser.parse",
+    "CohereRerank.validate_environment",
+    "EnsembleRetriever.set_weights",
+    "EnsembleRetriever.weighted_reciprocal_rank",
+    "MultiVectorRetriever.shim_docstore",
+    "SelfQueryRetriever.validate_translator",
+    "_merge_messages",
+    "ChatAnthropic.build_extra",
+    "ChatAnthropic.post_init",
+    "ChatAnthropic.bind_tools",
+    "ChatAnthropic.with_structured_output",
+    "_AnthropicCommon.build_extra",
+    "_AnthropicCommon.validate_environment",
+    "AnthropicLLM.raise_warning",
+    "BoxLoader.validate_box_loader_inputs",
+    "BoxRetriever.validate_box_loader_inputs",
+    "BoxAuth.validate_box_auth_inputs",
+    "BoxAuth._authorize",
+    "_BoxAPIWrapper.validate_box_api_inputs",
+    "ExaSearchRetriever.validate_environment",
+    "ExaSearchResults.validate_environment",
+    "ExaFindSimilarResults.validate_environment",
+    "ChatFireworks.build_extra",
+    "ChatFireworks.validate_environment",
+    "ChatFireworks._stream",
+    "ChatFireworks._create_chat_result",
+    "ChatFireworks._astream",
+    "ChatFireworks.with_structured_output",
+    "FireworksEmbeddings.validate_environment",
+    "FireworksEmbeddings.embed_documents",
+    "Fireworks.build_extra",
+    "Fireworks.validate_environment",
+    "ChatGroq.build_extra",
+    "ChatGroq.validate_environment",
+    "ChatGroq._stream",
+    "ChatGroq._astream",
+    "ChatGroq._create_chat_result",
+    "ChatGroq.with_structured_output",
+    "ChatHuggingFace.validate_llm",
+    "HuggingFaceEndpointEmbeddings.validate_environment",
+    "HuggingFaceEndpoint.build_extra",
+    "HuggingFaceEndpoint.validate_environment",
+    "ChatMistralAI.validate_environment",
+    "ChatMistralAI.with_structured_output",
+    "MistralAIEmbeddings.validate_environment",
+    "ChatOllama._set_clients",
+    "OllamaEmbeddings._set_clients",
+    "OllamaLLM._set_clients",
+    "AzureChatOpenAI.validate_environment",
+    "AzureChatOpenAI.with_structured_output",
+    "BaseChatOpenAI.build_extra",
+    "BaseChatOpenAI.validate_environment",
+    "BaseChatOpenAI.with_structured_output",
+    "AzureOpenAIEmbeddings.validate_environment",
+    "OpenAIEmbeddings.build_extra",
+    "OpenAIEmbeddings.validate_environment",
+    "AzureOpenAI.validate_environment",
+    "BaseOpenAI.build_extra",
+    "BaseOpenAI.validate_environment",
+    "PineconeEmbeddings.set_default_config",
+    "PineconeEmbeddings.validate_environment",
+    "VoyageAIEmbeddings.default_values",
+    "VoyageAIEmbeddings.validate_environment",
+    "VoyageAIRerank.validate_environment",
+    "ChatModelIntegrationTests.test_structured_output",
+    "ChatModelIntegrationTests.test_structured_output_pydantic_2_v1",
+    "ChatModelIntegrationTests.test_anthropic_inputs",
+    "generate_schema_pydantic_v1_from_2",
+    "generate_schema_pydantic",
+    "ChatModelUnitTests.test_bind_tool_pydantic",
+    "ChatModelUnitTests.test_standard_params"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 413,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "ComposioHQ/composio",
+   "fix_commit": "f496f7fa776335ae7825cad2991c9b38923271fc",
+   "broad": true,
+   "advisories": [
+    {
+     "advisory": "GHSA-8h93-28hg-fj84",
+     "cve": "CVE-2024-53526",
+     "cwes": [
+      "CWE-77"
+     ],
+     "summary": "Composio Command Execution vulnerability"
+    }
+   ],
+   "cwes": [
+    "CWE-77"
+   ],
+   "kind": "Command injection (CWE-77/78)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 1,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "ComposioToolSet.execute_action",
+    "ComposioToolSet.get_action_schemas",
+    "ComposioToolSet.register_tools",
+    "ComposioToolSet.get_tools",
+    "ComposioToolSet.get_tools",
+    "ComposioToolSet.get_tools",
+    "ComposioToolSet.get_tools",
+    "ComposioToolSet.get_tools",
+    "ComposioToolSet.get_tools",
+    "ComposioToolSet.get_tools",
+    "ComposioToolSet.get_tools",
+    "ComposioToolSet.get_tools",
+    "ComposioToolSet.get_tools"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 1,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "run-llama/llama_index",
+   "fix_commit": "35bd221e948e40458052d30c6ef2779bc965b6d0",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-339r-cjv9-x78g",
+     "cve": "CVE-2024-11958",
+     "cwes": [
+      "CWE-89"
+     ],
+     "summary": " LlamaIndex Retrievers Integration: DuckDBRetriever SQL Injection"
+    }
+   ],
+   "cwes": [
+    "CWE-89"
+   ],
+   "kind": "SQL injection (CWE-89)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "DuckDBLocalContext.__enter__",
+    "DuckDBLocalContext.__exit__",
+    "DuckDBRetriever.__init__",
+    "DuckDBRetriever._retrieve"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "B608",
+      "file": "llama-index-integrations/retrievers/llama-index-retrievers-duckdb-retriever/llama_index/retrievers/duckdb_retriever/base.py",
+      "line": 103,
+      "snippet": "102         query = query_bundle.query_str\n103         sql = f\"\"\"\n104                 SELECT\n105                     fts_main_{self._table_name}.match_bm25({self._node_id_column}, '{query}') AS score,"
+     }
+    ],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "berriai/litellm",
+   "fix_commit": "441c7275ed2715f47650a7c2e525055c804073a9",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-53gh-p8jc-7rg8",
+     "cve": "CVE-2024-6825",
+     "cwes": [
+      "CWE-77",
+      "CWE-94"
+     ],
+     "summary": "LiteLLM Vulnerable to Remote Code Execution (RCE)"
+    }
+   ],
+   "cwes": [
+    "CWE-77",
+    "CWE-94"
+   ],
+   "kind": "Command injection (CWE-77/78)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "get_instance_fn"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "explosion/spacy-llm",
+   "fix_commit": "8bde0490cc1e9de9dd2e84480b7b5cd18a94d739",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-793v-gxfp-9q9h",
+     "cve": "CVE-2025-25362",
+     "cwes": [
+      "CWE-1336",
+      "CWE-94"
+     ],
+     "summary": "Spacy-LLM Server-Side Template Injection (SSTI) vulnerability"
+    }
+   ],
+   "cwes": [
+    "CWE-1336",
+    "CWE-94"
+   ],
+   "kind": "Template injection (CWE-1336)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "BuiltinTask.generate_prompts"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "B701",
+      "file": "spacy_llm/tasks/builtin_task.py",
+      "line": 67,
+      "snippet": "66         \"\"\"\n67         environment = jinja2.Environment()\n68         _template = environment.from_string(self._template)"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B701",
+      "file": "spacy_llm/tasks/builtin_task.py",
+      "line": 67,
+      "snippet": "66         \"\"\"\n67         environment = jinja2.Environment()\n68         _template = environment.from_string(self._template)"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "eosphoros-ai/DB-GPT",
+   "fix_commit": "295cdb8723663d5b0954d5d1dfb4f02b7223b8ff",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-7gj6-22m4-qfhx",
+     "cve": "CVE-2024-10901",
+     "cwes": [
+      "CWE-434",
+      "CWE-89"
+     ],
+     "summary": "DB-GPT Arbitrary File Write vulnerability"
+    }
+   ],
+   "cwes": [
+    "CWE-434",
+    "CWE-89"
+   ],
+   "kind": "SQL injection (CWE-89)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "editor_chart_run"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "run-llama/llama_index",
+   "fix_commit": "bf282074e20e7dafd5e2066137dcd4cd17c3fb9e",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-jmgm-gx32-vp4w",
+     "cve": "CVE-2024-12911",
+     "cwes": [
+      "CWE-379",
+      "CWE-89"
+     ],
+     "summary": "LlamaIndex vulnerable to Creation of Temporary File in Directory with Insecure Permissions"
+    }
+   ],
+   "cwes": [
+    "CWE-379",
+    "CWE-89"
+   ],
+   "kind": "SQL injection (CWE-89)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "default_jsonalyzer",
+    "async_default_jsonalyzer",
+    "load_jsonalyzer",
+    "JSONalyzeQueryEngine.__init__",
+    "JSONalyzeQueryEngine._get_prompts",
+    "JSONalyzeQueryEngine._update_prompts",
+    "JSONalyzeQueryEngine._get_prompt_modules",
+    "JSONalyzeQueryEngine._query",
+    "JSONalyzeQueryEngine._aquery"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "langroid/langroid",
+   "fix_commit": "0d9e4a7bb3ae2eef8d38f2e970ff916599a2b2a6",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-22c2-9gwg-mj59",
+     "cve": "CVE-2025-46725",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "Langroid has a Code Injection vulnerability in LanceDocChatAgent through vector_store"
+    },
+    {
+     "advisory": "GHSA-jqq5-wc57-f8hj",
+     "cve": "CVE-2025-46724",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "Langroid has a Code Injection vulnerability in TableChatAgent"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 2,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "langroid/agent/special/table_chat_agent.py",
+      "line": 218,
+      "snippet": "eval_result = eval(exprn, {}, local_vars)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "langroid/vector_store/base.py",
+      "line": 166,
+      "snippet": "result = eval(calc, {}, {\"df\": df})  # type: ignore"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "langroid/agent/special/table_chat_agent.py",
+      "line": 218,
+      "snippet": "eval_result = eval(exprn, {}, local_vars)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "langroid/vector_store/base.py",
+      "line": 166,
+      "snippet": "result = eval(calc, {}, {\"df\": df})  # type: ignore"
+     }
+    ],
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "langroid/agent/special/table_chat_agent.py",
+      "line": 231,
+      "snippet": "code = compile(exprn, \"<calc>\", \"eval\")"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "langroid/agent/special/table_chat_agent.py",
+      "line": 232,
+      "snippet": "eval_result = eval(code, vars, {})"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "langroid/vector_store/base.py",
+      "line": 166,
+      "snippet": "code = compile(calc, \"<calc>\", \"eval\")"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "langroid/vector_store/base.py",
+      "line": 167,
+      "snippet": "result = eval(code, vars, {})"
+     }
+    ]
+   },
+   "changed_functions": [
+    "TableChatAgent.pandas_eval",
+    "VectorStore.compute_from_docs"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 2,
+    "hits": [
+     {
+      "rule_id": "B307",
+      "file": "langroid/agent/special/table_chat_agent.py",
+      "line": 218,
+      "snippet": "217         try:\n218             eval_result = eval(exprn, {}, local_vars)\n219         except Exception as e:"
+     },
+     {
+      "rule_id": "B307",
+      "file": "langroid/vector_store/base.py",
+      "line": 166,
+      "snippet": "165             # mitigating risks associated with executing untrusted `calc` strings.\n166             result = eval(calc, {}, {\"df\": df})  # type: ignore\n167         except Exception as e:"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B307",
+      "file": "langroid/agent/special/table_chat_agent.py",
+      "line": 218,
+      "snippet": "217         try:\n218             eval_result = eval(exprn, {}, local_vars)\n219         except Exception as e:"
+     },
+     {
+      "rule_id": "B307",
+      "file": "langroid/vector_store/base.py",
+      "line": 166,
+      "snippet": "165             # mitigating risks associated with executing untrusted `calc` strings.\n166             result = eval(calc, {}, {\"df\": df})  # type: ignore\n167         except Exception as e:"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "run-llama/llama_index",
+   "fix_commit": "b57e76738c53ca82d88658b82f2d82d1c7839c7d",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-g99h-56mw-8263",
+     "cve": "CVE-2025-1753",
+     "cwes": [
+      "CWE-78"
+     ],
+     "summary": "LLama-Index CLI OS command injection vulnerability"
+    }
+   ],
+   "cwes": [
+    "CWE-78"
+   ],
+   "kind": "Command injection (CWE-77/78)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "RagCLI.chat_engine_from_query_pipeline",
+    "RagCLI.handle_cli"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 2,
+    "hits": [
+     {
+      "rule_id": "B605",
+      "file": "llama-index-cli/llama_index/cli/rag/base.py",
+      "line": 200,
+      "snippet": "199                     return\n200                 os.system(f\"rm -rf {self.persist_dir}\")\n201             print(f\"Successfully cleared {self.persist_dir}\")"
+     },
+     {
+      "rule_id": "B605",
+      "file": "llama-index-cli/llama_index/cli/rag/base.py",
+      "line": 294,
+      "snippet": "293                             ]\n294                             os.system(\" \".join(command_args))\n295"
+     }
+    ],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "run-llama/llama_index",
+   "fix_commit": "369a2942df2efcf6b74461c45d20a0af1fbe4ae2",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-6mcc-q3mg-3qg6",
+     "cve": "CVE-2025-1750",
+     "cwes": [
+      "CWE-89"
+     ],
+     "summary": "LlamaIndex DuckDBVectorStore vulnerable to SQL injection through ref_doc_id"
+    }
+   ],
+   "cwes": [
+    "CWE-89"
+   ],
+   "kind": "SQL injection (CWE-89)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "DuckDBLocalContext.__enter__",
+    "DuckDBLocalContext.__exit__",
+    "DuckDBVectorStore.__init__",
+    "DuckDBVectorStore.from_local",
+    "DuckDBVectorStore.from_params",
+    "DuckDBVectorStore._initialize",
+    "DuckDBVectorStore.add",
+    "DuckDBVectorStore.delete",
+    "DuckDBVectorStore._build_metadata_filter_condition",
+    "DuckDBVectorStore.query"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 3,
+    "hits": [
+     {
+      "rule_id": "B608",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 322,
+      "snippet": "321         \"\"\"\n322         _ddb_query = f\"\"\"\n323             DELETE FROM {self.table_name}\n324             WHERE json_extract_string(metadata_, '$.ref_doc_id') = '{ref_doc_id}';\n325             \"\"\"\n3"
+     },
+     {
+      "rule_id": "B608",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 389,
+      "snippet": "388             _filter_string = self._build_metadata_filter_condition(query.filters)\n389             _ddb_query = f\"\"\"\n390             SELECT node_id, text, embedding, metadata_, score\n391           "
+     },
+     {
+      "rule_id": "B608",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 400,
+      "snippet": "399         else:\n400             _ddb_query = f\"\"\"\n401             SELECT node_id, text, embedding, metadata_, score\n402             FROM (\n403                 SELECT *, list_cosine_similarity(embedd"
+     }
+    ],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "langflow-ai/langflow",
+   "fix_commit": "faac4db133de32fcb6d483fa9ff52f40ce42bdc0",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-rvqx-wpfh-mfx7",
+     "cve": "CVE-2025-3248",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "Langflow Unauth RCE"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "post_validate_code"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "run-llama/llama_index",
+   "fix_commit": "0008041e8dde8e519621388e5d6f558bde6ef42e",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-v3c8-3pr6-gr7p",
+     "cve": "CVE-2025-1793",
+     "cwes": [
+      "CWE-89"
+     ],
+     "summary": "llama_index vulnerable to SQL Injection"
+    }
+   ],
+   "cwes": [
+    "CWE-89"
+   ],
+   "kind": "SQL injection (CWE-89)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "default_formatter"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "huggingface/smolagents",
+   "fix_commit": "33a942e62b6fbf6a35d41f1c735bda2d64c163d0",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-6v92-r5mx-h5fx",
+     "cve": "CVE-2025-5120",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "smolagents has Sandbox Escape Vulnerability in the local_python_executor.py Module"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "safer_eval",
+    "safer_eval._check_return",
+    "evaluate_name"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "langchain-ai/langgraph",
+   "fix_commit": "bc9d45b476101e441cb1cc602dea03eb29232de4",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-4h97-wpxp-3757",
+     "cve": "CVE-2025-8709",
+     "cwes": [
+      "CWE-89"
+     ],
+     "summary": "LangGraph's SQLite store implementation has a SQL Injection Vulnerability"
+    },
+    {
+     "advisory": "GHSA-7p73-8jqx-23r8",
+     "cve": "CVE-2025-64104",
+     "cwes": [
+      "CWE-89"
+     ],
+     "summary": "LangGraph SQLite Checkpoint Filter Key SQL Injection POC for SqliteStore"
+    }
+   ],
+   "cwes": [
+    "CWE-89"
+   ],
+   "kind": "SQL injection (CWE-89)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "BaseSqliteStore._prepare_batch_search_queries",
+    "BaseSqliteStore._get_filter_condition",
+    "SqliteStore._get_filter_condition"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 9,
+    "hits": [
+     {
+      "rule_id": "B608",
+      "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
+      "line": 451,
+      "snippet": "450                 # We use a CTE to compute scores, with a SQLite-compatible approach for distinct results\n451                 base_query = f\"\"\"\n452                     WITH scored AS (\n453         "
+     },
+     {
+      "rule_id": "B608",
+      "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
+      "line": 508,
+      "snippet": "507             ):\n508                 final_sql = f\"\"\"\n509                     WITH search_results AS (\n510                         {base_query}\n511                     ),\n512                     upd"
+     }
+    ],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "langchain-ai/langchain",
+   "fix_commit": "c4b6ba254e1a49ed91f2e268e6484011c540542a",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-6qv9-48xg-fc7f",
+     "cve": "CVE-2025-65106",
+     "cwes": [
+      "CWE-1336"
+     ],
+     "summary": "LangChain Vulnerable to Template Injection via Attribute Access in Prompt Templates"
+    }
+   ],
+   "cwes": [
+    "CWE-1336"
+   ],
+   "kind": "Template injection (CWE-1336)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "jinja2_formatter",
+    "_get_jinja2_variables_from_template",
+    "get_template_variables",
+    "_get_key"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "B701",
+      "file": "libs/core/langchain_core/prompts/string.py",
+      "line": 106,
+      "snippet": "105         raise ImportError(msg)\n106     env = Environment()  # noqa: S701\n107     ast = env.parse(template)"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B701",
+      "file": "libs/core/langchain_core/prompts/string.py",
+      "line": 106,
+      "snippet": "105         raise ImportError(msg)\n106     env = Environment()  # noqa: S701\n107     ast = env.parse(template)"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "open-webui/open-webui",
+   "fix_commit": "8af6a4cf21b756a66cd58378a01c60f74c39b7ca",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-cm35-v4vp-5xvx",
+     "cve": "CVE-2025-64496",
+     "cwes": [
+      "CWE-501",
+      "CWE-829",
+      "CWE-830",
+      "CWE-95"
+     ],
+     "summary": "Open WebUI Affected by an External Model Server (Direct Connections) Code Injection via SSE Events"
+    }
+   ],
+   "cwes": [
+    "CWE-501",
+    "CWE-829",
+    "CWE-830",
+    "CWE-95"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 2,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "process_chat_response.response_handler.stream_body_handler"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 5,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "langchain-ai/langgraph",
+   "fix_commit": "297242913f8ad2143ee3e2f72e67db0911d48e2a",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-9rwj-6rc7-p77c",
+     "cve": "CVE-2025-67644",
+     "cwes": [
+      "CWE-89"
+     ],
+     "summary": "LangGraph's SQLite is vulnerable to SQL injection via metadata filter key in SQLite checkpointer list method"
+    }
+   ],
+   "cwes": [
+    "CWE-89"
+   ],
+   "kind": "SQL injection (CWE-89)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "SqliteSaver.list",
+    "AsyncSqliteSaver.alist",
+    "_metadata_predicate",
+    "_validate_filter_key",
+    "BaseSqliteStore._prepare_batch_search_queries",
+    "BaseSqliteStore._get_filter_condition",
+    "SqliteStore.__init__",
+    "SqliteStore._get_filter_condition"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 13,
+    "hits": [
+     {
+      "rule_id": "B608",
+      "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+      "line": 328,
+      "snippet": "327         where, param_values = search_where(config, filter, before)\n328         query = f\"\"\"SELECT thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata\n329     "
+     },
+     {
+      "rule_id": "B608",
+      "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/aio.py",
+      "line": 424,
+      "snippet": "423         where, params = search_where(config, filter, before)\n424         query = f\"\"\"SELECT thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata\n425         FR"
+     },
+     {
+      "rule_id": "B608",
+      "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
+      "line": 472,
+      "snippet": "471                 # We use a CTE to compute scores, with a SQLite-compatible approach for distinct results\n472                 base_query = f\"\"\"\n473                     WITH scored AS (\n474         "
+     }
+    ],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "langflow-ai/langflow",
+   "fix_commit": "d8c6480daa17b2f2af0b5470cdf5c3d28dc9e508",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-3645-fxcv-hqr4",
+     "cve": "CVE-2026-27966",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "Langflow has Remote Code Execution in CSV Agent"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "CSVAgentComponent.build_agent_response",
+    "CSVAgentComponent.build_agent"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "langroid/langroid",
+   "fix_commit": "30abbc1a854dee22fbd2f8b2f575dfdabdb603ea",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-x34r-63hx-w57f",
+     "cve": "CVE-2026-25481",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "Langroid has WAF Bypass Leading to RCE in TableChatAgent"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "CommandValidator.visit_Call"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "langflow-ai/langflow",
+   "fix_commit": "73b6612e3ef25fdae0a752d75b0fabd47328d4f0",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-vwmf-pq79-vjvx",
+     "cve": "CVE-2026-33017",
+     "cwes": [
+      "CWE-306",
+      "CWE-94",
+      "CWE-95"
+     ],
+     "summary": "Unauthenticated Remote Code Execution in Langflow via Public Flow Build Endpoint"
+    }
+   ],
+   "cwes": [
+    "CWE-306",
+    "CWE-94",
+    "CWE-95"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "build_public_tmp"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "langchain-ai/langchain",
+   "fix_commit": "6bab0ba3c12328008ddca3e0d54ff5a6151cd27b",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-926x-3r5x-gfhw",
+     "cve": "CVE-2026-40087",
+     "cwes": [
+      "CWE-1336",
+      "CWE-20"
+     ],
+     "summary": "LangChain has incomplete f-string validation in prompt templates"
+    }
+   ],
+   "cwes": [
+    "CWE-1336",
+    "CWE-20"
+   ],
+   "kind": "Template injection (CWE-1336)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "check_valid_template",
+    "get_template_variables"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "MervinPraison/PraisonAI",
+   "fix_commit": "47bff65413beaa3c21bf633c1fae4e684348368c",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-9gm9-c8mq-vq7m",
+     "cve": "CVE-2026-34935",
+     "cwes": [
+      "CWE-78"
+     ],
+     "summary": "PraisonAI: OS Command Injection in MCPHandler.parse_mcp_command()"
+    },
+    {
+     "advisory": "GHSA-9qhq-v63v-fv3j",
+     "cve": "CVE-2026-41497",
+     "cwes": [
+      "CWE-77",
+      "CWE-78"
+     ],
+     "summary": "PraisonAI has an incomplete fix for CVE-2026-34935 - OS Command Injection "
+    }
+   ],
+   "cwes": [
+    "CWE-77",
+    "CWE-78"
+   ],
+   "kind": "Command injection (CWE-77/78)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "MCPHandler.parse_mcp_command",
+    "MCPHandler.create_mcp_tools"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "paipeline/MetaGPT",
+   "fix_commit": "d04ffc8dc67903e8b327f78ec121df5e190ffc7b",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-wp29-qmvj-frvp",
+     "cve": "CVE-2026-5972",
+     "cwes": [
+      "CWE-77"
+     ],
+     "summary": "FoundationAgents MetaGPT vulnerable to os command injection via the Terminal.run_command"
+    }
+   ],
+   "cwes": [
+    "CWE-77"
+   ],
+   "kind": "Command injection (CWE-77/78)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "Terminal._start_process",
+    "Terminal._check_state",
+    "Terminal.run_command",
+    "Terminal.execute_in_conda_env",
+    "Terminal.get_stdout_output",
+    "Terminal._read_and_process_output",
+    "Terminal.close",
+    "Bash.run"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 2,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "MervinPraison/PraisonAI",
+   "fix_commit": "0accebb2e3c3ec2fca66bbea0444fb7a35f0b4ef",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-x783-xp3g-mqhp",
+     "cve": "CVE-2026-40315",
+     "cwes": [
+      "CWE-89"
+     ],
+     "summary": "PraisonAI: SQLiteConversationStore didn't validate table_prefix when constructing SQL queries"
+    }
+   ],
+   "cwes": [
+    "CWE-89"
+   ],
+   "kind": "SQL injection (CWE-89)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "WebSocketGateway.__init__",
+    "SQLiteConversationStore.__init__"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 13,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "agno-agi/agno",
+   "fix_commit": "26a7439b803c0ccc9a58ee53572d8088a678923f",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-82m5-3pcp-hccq",
+     "cve": "CVE-2026-10105",
+     "cwes": [
+      "CWE-89"
+     ],
+     "summary": "agno contains a SQL injection vulnerability"
+    }
+   ],
+   "cwes": [
+    "CWE-89"
+   ],
+   "kind": "SQL injection (CWE-89)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "Clickhouse.delete_by_metadata"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 6,
+    "hits": [
+     {
+      "rule_id": "B608",
+      "file": "libs/agno/agno/vectordb/clickhouse/clickhousedb.py",
+      "line": 702,
+      "snippet": "701             self.client.command(\n702                 f\"DELETE FROM {{database_name:Identifier}}.{{table_name:Identifier}} WHERE {where_clause}\",\n703                 parameters=parameters,"
+     }
+    ],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "langflow-ai/langflow",
+   "fix_commit": "e7c33dbaade20b5295c7fa26bf83cc1ff68fba02",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-v798-mcc6-2m3m",
+     "cve": "CVE-2026-7873",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "Langflow: Code Injection Vulnerability in Code Validation Endpoint"
+    },
+    {
+     "advisory": "GHSA-w584-2h2r-2hvf",
+     "cve": "CVE-2026-51886",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "Langflow: Title Authenticated Remote Code Execution in  validate_code  via Malicious Decorators  Description"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 11,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/lfx/src/lfx/custom/validate.py",
+      "line": 63,
+      "snippet": "code_obj = compile(ast.Module(body=[node], type_ignores=[]), \"<string>\", \"exec\")"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/lfx/src/lfx/custom/validate.py",
+      "line": 67,
+      "snippet": "exec(code_obj, exec_globals)"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/lfx/src/lfx/custom/validate.py",
+      "line": 63,
+      "snippet": "code_obj = compile(ast.Module(body=[node], type_ignores=[]), \"<string>\", \"exec\")"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/lfx/src/lfx/custom/validate.py",
+      "line": 67,
+      "snippet": "exec(code_obj, exec_globals)"
+     }
+    ],
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/lfx/src/lfx/custom/validate.py",
+      "line": 73,
+      "snippet": "compile(ast.Module(body=[node], type_ignores=[]), \"<string>\", \"exec\")"
+     }
+    ]
+   },
+   "changed_functions": [
+    "validate_code",
+    "_create_langflow_execution_context"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 6,
+    "hits": [
+     {
+      "rule_id": "B102",
+      "file": "src/lfx/src/lfx/custom/validate.py",
+      "line": 67,
+      "snippet": "66                 exec_globals = _create_langflow_execution_context()\n67                 exec(code_obj, exec_globals)\n68             except Exception as e:  # noqa: BLE001"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B102",
+      "file": "src/lfx/src/lfx/custom/validate.py",
+      "line": 67,
+      "snippet": "66                 exec_globals = _create_langflow_execution_context()\n67                 exec(code_obj, exec_globals)\n68             except Exception as e:  # noqa: BLE001"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "BerriAI/litellm",
+   "fix_commit": "e50b4486d0f7aa0497185a1ebcdd2c91f1769eba",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-72m8-9m7m-h278",
+     "cve": "CVE-2026-59821",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "LiteLLM: Custom Code Guardrails production endpoints bypass code safety checks"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 2,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "litellm/proxy/guardrails/guardrail_endpoints.py",
+      "line": 1508,
+      "snippet": "exec(compile(request.custom_code, \"<guardrail>\", \"exec\"), exec_globals)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "litellm/proxy/guardrails/guardrail_hooks/custom_code/custom_code_guardrail.py",
+      "line": 162,
+      "snippet": "exec(compile(self.custom_code, \"<guardrail>\", \"exec\"), exec_globals)"
+     }
+    ],
+    "line_hits": [],
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "litellm/proxy/guardrails/guardrail_endpoints.py",
+      "line": 1526,
+      "snippet": "exec(compile(request.custom_code, \"<guardrail>\", \"exec\"), exec_globals)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "litellm/proxy/guardrails/guardrail_hooks/custom_code/custom_code_guardrail.py",
+      "line": 172,
+      "snippet": "exec(compile(self.custom_code, \"<guardrail>\", \"exec\"), exec_globals)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "litellm/proxy/guardrails/guardrail_hooks/custom_code/custom_code_guardrail.py",
+      "line": 422,
+      "snippet": "exec(compile(self.custom_code, \"<guardrail>\", \"exec\"), exec_globals)"
+     }
+    ]
+   },
+   "changed_functions": [
+    "_user_api_key_auth_builder",
+    "create_guardrail",
+    "update_guardrail",
+    "delete_guardrail",
+    "patch_guardrail",
+    "get_provider_specific_params",
+    "test_custom_code_guardrail",
+    "apply_guardrail",
+    "CustomCodeGuardrail._compile_custom_code",
+    "CustomCodeGuardrail.update_custom_code",
+    "ProxyConfig.load_config",
+    "ProxyConfig._init_non_llm_objects_in_db",
+    "ProxyConfig._check_and_reload_anthropic_beta_headers",
+    "ProxyStartupEvent.initialize_scheduled_background_jobs",
+    "get_favicon",
+    "reload_anthropic_beta_headers",
+    "cancel_anthropic_beta_headers_reload",
+    "get_anthropic_beta_headers_reload_status"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 19,
+    "hits": [
+     {
+      "rule_id": "B102",
+      "file": "litellm/proxy/guardrails/guardrail_endpoints.py",
+      "line": 1508,
+      "snippet": "1507         try:\n1508             exec(compile(request.custom_code, \"<guardrail>\", \"exec\"), exec_globals)\n1509         except SyntaxError as e:"
+     },
+     {
+      "rule_id": "B102",
+      "file": "litellm/proxy/guardrails/guardrail_hooks/custom_code/custom_code_guardrail.py",
+      "line": 162,
+      "snippet": "161                 # Execute the user code in the restricted environment\n162                 exec(compile(self.custom_code, \"<guardrail>\", \"exec\"), exec_globals)\n163"
+     }
+    ],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "open-webui/open-webui",
+   "fix_commit": "386ac958144dbbbf0aa6e268070d72b681a318aa",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-74h3-cxq7-vc5q",
+     "cve": "CVE-2026-59216",
+     "cwes": [
+      "CWE-200",
+      "CWE-639",
+      "CWE-862",
+      "CWE-94"
+     ],
+     "summary": "Open WebUI: Cross-user code-interpreter and tool execution via unvalidated Socket.IO event-caller session_id"
+    }
+   ],
+   "cwes": [
+    "CWE-200",
+    "CWE-639",
+    "CWE-862",
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "get_event_call.__event_caller__"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 2,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "langroid/langroid",
+   "fix_commit": "00b7dd7b79c5d03c94be284cf3459d98195ebfba",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-pmch-g965-grmr",
+     "cve": "CVE-2026-50180",
+     "cwes": [
+      "CWE-22",
+      "CWE-89"
+     ],
+     "summary": "Langroid: SQLChatAgent _validate_query blocklist misses pg_read_file family enabling arbitrary file read"
+    }
+   ],
+   "cwes": [
+    "CWE-22",
+    "CWE-89"
+   ],
+   "kind": "SQL injection (CWE-89)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 3,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 2,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "BerriAI/litellm",
+   "fix_commit": "d910a95661fce3cdd36f3b06c03ecf9c46c6457c",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-6wvf-77m9-58rm",
+     "cve": "CVE-2026-37004",
+     "cwes": [
+      "CWE-1336"
+     ],
+     "summary": "LiteLLM vulnerable to server-side template injection in the /prompts/test endpoint"
+    }
+   ],
+   "cwes": [
+    "CWE-1336"
+   ],
+   "kind": "Template injection (CWE-1336)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 3,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "PromptManager.__init__",
+    "_common_key_generation_helper",
+    "generate_key_fn",
+    "_validate_update_key_data",
+    "delete_verification_tokens",
+    "_rotate_master_key",
+    "validate_key_list_check",
+    "_fetch_user_team_objects",
+    "update_ui_theme_settings"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 8,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "MervinPraison/PraisonAI",
+   "fix_commit": "2f9677abb2ea68eab864ee8b6a828fd0141612e1",
+   "broad": true,
+   "advisories": [
+    {
+     "advisory": "GHSA-hxmv-c4g6-5fqc",
+     "cve": "CVE-2026-55522",
+     "cwes": [
+      "CWE-426",
+      "CWE-829",
+      "CWE-94"
+     ],
+     "summary": "PraisonAI workflow include bypasses tools.py autoload opt-in and executes included recipe code"
+    }
+   ],
+   "cwes": [
+    "CWE-426",
+    "CWE-829",
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 7,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "FileMemory.__init__",
+    "AgentServer._create_app.events",
+    "AgentServer._create_app.publish",
+    "_host_is_blocked",
+    "_crawl_with_httpx",
+    "web_crawl",
+    "AgentFlow._execute_include",
+    "BrowserServer._get_app",
+    "BrowserServer._handle_connection",
+    "ServeHandler._create_agents_app",
+    "ServeHandler._create_unified_app",
+    "is_path_within_directory",
+    "JobSubmitRequest.validate_webhook_url",
+    "Job.validate_webhook_url",
+    "create_app",
+    "MCPServer.__init__",
+    "MCPServer.handle_message",
+    "HTTPStreamTransport.__init__",
+    "HTTPStreamTransport._validate_origin",
+    "HTTPStreamTransport._create_app.mcp_post",
+    "create_auth_middleware.APIKeyAuthMiddleware.dispatch",
+    "create_auth_middleware.JWTAuthMiddleware.dispatch"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 13,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "Chainlit/chainlit",
+   "fix_commit": "0565fd0eccb915fce159929598b053ed79f6e0c9",
+   "broad": true,
+   "advisories": [
+    {
+     "advisory": "GHSA-w3fx-mc44-mf6j",
+     "cve": "CVE-2026-45018",
+     "cwes": [
+      "CWE-78"
+     ],
+     "summary": "Chainlit has command injection via MCP stdio transport that allows unauthenticated remote code execution"
+    }
+   ],
+   "cwes": [
+    "CWE-78"
+   ],
+   "kind": "Command injection (CWE-77/78)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "load_settings",
+    "validate_mcp_command",
+    "project_settings",
+    "connect_mcp",
+    "connect_mcp._mcp_session_runner",
+    "McpSession.close",
+    "chat_profile"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 4,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "mem0ai/mem0",
+   "fix_commit": "a2ffca32660537b7b304305f36774ae2a13452cb",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-7587-9684-52r6",
+     "cve": "CVE-2026-115324",
+     "cwes": [
+      "CWE-89"
+     ],
+     "summary": "mem0ai Databricks vector store vulnerable to SQL injection"
+    }
+   ],
+   "cwes": [
+    "CWE-89"
+   ],
+   "kind": "SQL injection (CWE-89)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "Databricks.insert",
+    "Databricks.delete",
+    "Databricks.update"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 4,
+    "hits": [
+     {
+      "rule_id": "B608",
+      "file": "mem0/vector_stores/databricks.py",
+      "line": 407,
+      "snippet": "406 \n407         insert_sql = f\"INSERT INTO {self.fully_qualified_table_name} ({', '.join(self.column_names)}) VALUES {', '.join(value_tuples)}\"\n408"
+     },
+     {
+      "rule_id": "B608",
+      "file": "mem0/vector_stores/databricks.py",
+      "line": 497,
+      "snippet": "496 \n497             delete_sql = f\"DELETE FROM {self.fully_qualified_table_name} WHERE memory_id = '{vector_id}'\"\n498"
+     },
+     {
+      "rule_id": "B608",
+      "file": "mem0/vector_stores/databricks.py",
+      "line": 522,
+      "snippet": "521 \n522         update_sql = f\"UPDATE {self.fully_qualified_table_name} SET \"\n523         set_clauses = []"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B608",
+      "file": "mem0/vector_stores/databricks.py",
+      "line": 497,
+      "snippet": "496 \n497             delete_sql = f\"DELETE FROM {self.fully_qualified_table_name} WHERE memory_id = '{vector_id}'\"\n498"
+     },
+     {
+      "rule_id": "B608",
+      "file": "mem0/vector_stores/databricks.py",
+      "line": 522,
+      "snippet": "521 \n522         update_sql = f\"UPDATE {self.fully_qualified_table_name} SET \"\n523         set_clauses = []"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "MervinPraison/PraisonAI",
+   "fix_commit": "1620b49f36945d8cc8ee5635b906c960df5097a0",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-79fv-7hq9-w7xg",
+     "cve": "CVE-2026-61433",
+     "cwes": [
+      "CWE-116",
+      "CWE-94",
+      "CWE-95"
+     ],
+     "summary": "PraisonAI: API deploy code generator embeds unescaped YAML fields into Python source"
+    }
+   ],
+   "cwes": [
+    "CWE-116",
+    "CWE-94",
+    "CWE-95"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "register_legacy_reply",
+    "register_legacy_reply.legacy_reply"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "langflow-ai/langflow",
+   "fix_commit": "2754c84aad1306f463db1c3bbb3e8ffbe85da77d",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-8qpj-27x8-pwpq",
+     "cve": "CVE-2026-10561",
+     "cwes": [
+      "CWE-266",
+      "CWE-94",
+      "CWE-95"
+     ],
+     "summary": "Langflow: PythonREPLComponent executes unsandboxed Python code, enabling authenticated RCE and privilege escalation"
+    }
+   ],
+   "cwes": [
+    "CWE-266",
+    "CWE-94",
+    "CWE-95"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "PythonREPLToolComponent.build_tool.run_python_code",
+    "PythonREPLComponent.run_python_repl"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "langflow-ai/langflow",
+   "fix_commit": "1641b28f33e2c47b9a0c6855922d44d1b8418b9d",
+   "broad": true,
+   "advisories": [
+    {
+     "advisory": "GHSA-9fpm-3445-2vx4",
+     "cve": "CVE-2026-7700",
+     "cwes": [
+      "CWE-94"
+     ],
+     "summary": "Langflow: Prompt injection in Langflow Smart Transform can lead to code execution"
+    }
+   ],
+   "cwes": [
+    "CWE-94"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 104,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/authz_roles.py",
+      "line": 88,
+      "snippet": "rows = (await session.exec(stmt)).all()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/authz_teams.py",
+      "line": 76,
+      "snippet": "rows = (await session.exec(stmt)).all()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/flows.py",
+      "line": 299,
+      "snippet": "flow = (await session.exec(select(Flow).where(Flow.id == flow_id))).first()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/monitor.py",
+      "line": 266,
+      "snippet": "messages = await session.exec(stmt)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/monitor.py",
+      "line": 558,
+      "snippet": "messages = await session.exec(stmt)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 468,
+      "snippet": "result = await session.exec("
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 557,
+      "snippet": "flows_ids = (await session.exec(select(Flow.id).where(Flow.folder_id == existing_project.id))).all()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 561,
+      "snippet": "my_collection_project = (await session.exec(select(Folder).where(Folder.name == DEFAULT_FOLDER_NAME))).first()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 594,
+      "snippet": "await session.exec(update_statement_my_collection)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 618,
+      "snippet": "await session.exec(update_statement_components)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 574,
+      "snippet": "await session.exec("
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 598,
+      "snippet": "await session.exec("
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/users.py",
+      "line": 93,
+      "snippet": "users = (await session.exec(query)).fetchall()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/users.py",
+      "line": 94,
+      "snippet": "total_count = (await session.exec(count_query)).first()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v2/mcp.py",
+      "line": 267,
+      "snippet": "variables = list((await session.exec(stmt)).all())"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/helpers/flow.py",
+      "line": 511,
+      "snippet": "flow = (await session.exec(stmt)).first()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/memory.py",
+      "line": 117,
+      "snippet": "messages = await session.exec(stmt)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/services/tracing/repository.py",
+      "line": 190,
+      "snippet": "total = (await session.exec(count_stmt)).one()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/services/tracing/repository.py",
+      "line": 191,
+      "snippet": "traces = (await session.exec(stmt)).all()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/services/variable/service.py",
+      "line": 354,
+      "snippet": "db_variable = (await session.exec(query)).one()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/services/variable/service.py",
+      "line": 236,
+      "snippet": "variables = list((await session.exec(stmt)).all())"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/lfx/src/lfx/components/llm_operations/lambda_filter.py",
+      "line": 242,
+      "snippet": "return eval(lambda_text)  # noqa: S307"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/lfx/src/lfx/components/llm_operations/lambda_filter.py",
+      "line": 242,
+      "snippet": "return eval(lambda_text)  # noqa: S307"
+     }
+    ],
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/authz_roles.py",
+      "line": 89,
+      "snippet": "rows = (await session.exec(stmt)).all()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/authz_teams.py",
+      "line": 79,
+      "snippet": "rows = (await session.exec(stmt)).all()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/flows.py",
+      "line": 305,
+      "snippet": "flow = (await session.exec(select(Flow).where(Flow.id == flow_id))).first()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/monitor.py",
+      "line": 273,
+      "snippet": "messages = await session.exec(stmt)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/monitor.py",
+      "line": 566,
+      "snippet": "messages = await session.exec(stmt)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 468,
+      "snippet": "result = await session.exec("
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 566,
+      "snippet": "flows_ids = (await session.exec(select(Flow.id).where(Flow.folder_id == existing_project.id))).all()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 570,
+      "snippet": "my_collection_project = (await session.exec(select(Folder).where(Folder.name == DEFAULT_FOLDER_NAME))).first()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 603,
+      "snippet": "await session.exec(update_statement_my_collection)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 627,
+      "snippet": "await session.exec(update_statement_components)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 512,
+      "snippet": "await session.exec("
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 583,
+      "snippet": "await session.exec("
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/projects.py",
+      "line": 607,
+      "snippet": "await session.exec("
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/users.py",
+      "line": 94,
+      "snippet": "users = (await session.exec(query)).fetchall()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v1/users.py",
+      "line": 95,
+      "snippet": "total_count = (await session.exec(count_query)).first()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/api/v2/mcp.py",
+      "line": 267,
+      "snippet": "variables = list((await session.exec(stmt)).all())"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/helpers/flow.py",
+      "line": 520,
+      "snippet": "flow = (await session.exec(stmt)).first()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/memory.py",
+      "line": 145,
+      "snippet": "messages = await session.exec(stmt)"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/services/tracing/repository.py",
+      "line": 191,
+      "snippet": "total = (await session.exec(count_stmt)).one()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/services/tracing/repository.py",
+      "line": 192,
+      "snippet": "traces = (await session.exec(stmt)).all()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/services/variable/service.py",
+      "line": 236,
+      "snippet": "variables = list((await session.exec(stmt)).all())"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/backend/base/langflow/services/variable/service.py",
+      "line": 364,
+      "snippet": "db_variable = (await session.exec(query)).one()"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "src/lfx/src/lfx/components/llm_operations/lambda_filter.py",
+      "line": 254,
+      "snippet": "return eval(lambda_text, {\"__builtins__\": safe_builtins()})  # noqa: S307"
+     }
+    ]
+   },
+   "changed_functions": [
+    "execute_named_flow",
+    "assist",
+    "assist_stream",
+    "validate_component_runtime",
+    "create_flow_from_template",
+    "visualize_flow_graph",
+    "get_flow_ascii_diagram",
+    "get_flow_text_representation",
+    "get_flow_structure_summary",
+    "get_flow_component_details",
+    "get_flow_component_field_value",
+    "update_flow_component_field",
+    "list_flow_component_fields",
+    "run_assistant",
+    "load_registry_with_user_overlay",
+    "_include_agentic_router",
+    "list_roles",
+    "list_teams",
+    "download_image",
+    "read_public_flow",
+    "_resolve_kb_path",
+    "create_knowledge_base",
+    "get_client_ip",
+    "get_messages",
+    "get_shared_messages",
+    "_escape_like",
+    "update_project",
+    "read_all_users",
+    "get_servers.check_server",
+    "MCPServerConfig.validate_command",
+    "MCPServerConfig.validate_shell_wrapper_args",
+    "MCPServerConfig.validate_args",
+    "MCPServerConfig.validate_env",
+    "MCPServerConfig.validate_docker_args",
+    "_extract_base_command",
+    "get_flow_by_id_or_endpoint_name",
+    "instantiate_class",
+    "update_params_with_load_from_db_fields",
+    "_get_variable_query",
+    "get_messages",
+    "aget_messages",
+    "add_messages",
+    "aadd_messages",
+    "store_message",
+    "astore_message",
+    "build_orchestrate_run_payload",
+    "MessageBase.from_message",
+    "fetch_traces",
+    "DatabaseVariableService.get_all",
+    "DatabaseVariableService.update_variable_fields",
+    "AstraDBCQLToolComponent.astra_rest",
+    "ChromaVectorStoreComponent.build_vector_store",
+    "LocalDBComponent.build_vector_store",
+    "ClickhouseVectorStoreComponent.build_vector_store",
+    "ElasticsearchVectorStoreComponent.build_vector_store",
+    "FaissVectorStoreComponent.get_persist_directory",
+    "GitLoaderComponent.build_gitloader",
+    "GitExtractorComponent.temp_git_repo",
+    "MilvusVectorStoreComponent.build_vector_store",
+    "QdrantVectorStoreComponent.build_vector_store",
+    "UpstashVectorStoreComponent.build_vector_store",
+    "BaseFileComponent._validate_and_resolve_paths.add_file",
+    "BaseVectorStoreBackend.resolve_secret",
+    "KBConnectorSource.resolve_secret",
+    "update_tools",
+    "GroqModelDiscovery._fetch_available_models",
+    "is_valid_ollama_url",
+    "get_ollama_models",
+    "get_watsonx_llm_models",
+    "get_watsonx_embedding_models",
+    "get_api_key_for_provider",
+    "get_api_key_for_provider._resolve_var_name",
+    "validate_model_provider_key",
+    "CSVToDataComponent.load_csv_to_data",
+    "JSONToDataComponent.convert_json_to_data",
+    "SQLComponent.maybe_create_db",
+    "WebSearchComponent.perform_web_search",
+    "MCPStdio.build_output",
+    "DirectoryComponent.load_directory",
+    "FileComponent._validate_and_resolve_paths",
+    "SaveToFileComponent._save_to_local",
+    "CSVAgentComponent._get_local_path",
+    "JsonAgentComponent._get_local_path",
+    "OpenAPIAgentComponent.build_agent",
+    "SQLAgentComponent.build_agent",
+    "SQLDatabaseComponent.build_sqldatabase",
+    "LambdaFilterComponent._parse_lambda_from_response",
+    "AgentComponent.get_memory_data",
+    "MCPToolsComponent.update_tool_list",
+    "aget_agent_chat_history",
+    "MemoryComponent.store_message",
+    "MemoryComponent.retrieve_messages",
+    "MessageStoreComponent.store_message",
+    "Component._store_message",
+    "instantiate_class",
+    "load_from_env_vars",
+    "update_table_params_with_load_from_db_fields",
+    "update_params_with_load_from_db_fields",
+    "astore_message",
+    "store_message",
+    "aget_messages",
+    "get_messages",
+    "aadd_messages",
+    "VariableService.get_variable",
+    "validate_flow_for_current_settings",
+    "_collect_blocked_components",
+    "validate_url_for_ssrf",
+    "validate_and_resolve_url"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 9,
+    "hits": [
+     {
+      "rule_id": "B307",
+      "file": "src/lfx/src/lfx/components/llm_operations/lambda_filter.py",
+      "line": 242,
+      "snippet": "241 \n242         return eval(lambda_text)  # noqa: S307\n243"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B307",
+      "file": "src/lfx/src/lfx/components/llm_operations/lambda_filter.py",
+      "line": 242,
+      "snippet": "241 \n242         return eval(lambda_text)  # noqa: S307\n243"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "agno-agi/agno",
+   "fix_commit": "cbf675521d4d2281925a051784a3b94172e56416",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-m4w4-3r8h-jw98",
+     "cve": "CVE-2026-35002",
+     "cwes": [
+      "CWE-95"
+     ],
+     "summary": "Agno: Arbitrary code execution via `eval()` on `field_type` in `FunctionCall`"
+    }
+   ],
+   "cwes": [
+    "CWE-95"
+   ],
+   "kind": "Code execution (CWE-94/95)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 3,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/agno/agno/models/base.py",
+      "line": 2034,
+      "snippet": "python_type = eval(field_type) if isinstance(field_type, str) else field_type"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/agno/agno/models/base.py",
+      "line": 2189,
+      "snippet": "python_type = eval(field_type) if isinstance(field_type, str) else field_type"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/agno/agno/tools/function.py",
+      "line": 59,
+      "snippet": "field_type=eval(data[\"field_type\"]),  # Convert string type name to actual type"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/agno/agno/models/base.py",
+      "line": 2034,
+      "snippet": "python_type = eval(field_type) if isinstance(field_type, str) else field_type"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/agno/agno/models/base.py",
+      "line": 2189,
+      "snippet": "python_type = eval(field_type) if isinstance(field_type, str) else field_type"
+     },
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "libs/agno/agno/tools/function.py",
+      "line": 59,
+      "snippet": "field_type=eval(data[\"field_type\"]),  # Convert string type name to actual type"
+     }
+    ],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "Model.run_function_calls",
+    "Model.arun_function_calls",
+    "UserInputField.from_dict"
+   ],
+   "bandit": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 7,
+    "hits": [
+     {
+      "rule_id": "B307",
+      "file": "libs/agno/agno/models/base.py",
+      "line": 2034,
+      "snippet": "2033                     try:\n2034                         python_type = eval(field_type) if isinstance(field_type, str) else field_type\n2035                     except (NameError, SyntaxError):"
+     },
+     {
+      "rule_id": "B307",
+      "file": "libs/agno/agno/models/base.py",
+      "line": 2189,
+      "snippet": "2188                     try:\n2189                         python_type = eval(field_type) if isinstance(field_type, str) else field_type\n2190                     except (NameError, SyntaxError):"
+     },
+     {
+      "rule_id": "B307",
+      "file": "libs/agno/agno/tools/function.py",
+      "line": 59,
+      "snippet": "58             name=data[\"name\"],\n59             field_type=eval(data[\"field_type\"]),  # Convert string type name to actual type\n60             description=data[\"description\"],"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "B307",
+      "file": "libs/agno/agno/models/base.py",
+      "line": 2034,
+      "snippet": "2033                     try:\n2034                         python_type = eval(field_type) if isinstance(field_type, str) else field_type\n2035                     except (NameError, SyntaxError):"
+     },
+     {
+      "rule_id": "B307",
+      "file": "libs/agno/agno/models/base.py",
+      "line": 2189,
+      "snippet": "2188                     try:\n2189                         python_type = eval(field_type) if isinstance(field_type, str) else field_type\n2190                     except (NameError, SyntaxError):"
+     },
+     {
+      "rule_id": "B307",
+      "file": "libs/agno/agno/tools/function.py",
+      "line": 59,
+      "snippet": "58             name=data[\"name\"],\n59             field_type=eval(data[\"field_type\"]),  # Convert string type name to actual type\n60             description=data[\"description\"],"
+     }
+    ]
+   }
+  },
+  {
+   "repo": "langflow-ai/langflow",
+   "fix_commit": "eba285edf1dd4a33bf23a9cb8113c991fcdf3d1d",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-w794-rj3p-xv45",
+     "cve": "CVE-2026-105697",
+     "cwes": [
+      "CWE-78"
+     ],
+     "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration"
+    }
+   ],
+   "cwes": [
+    "CWE-78"
+   ],
+   "kind": "Command injection (CWE-77/78)",
+   "canary_agent": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 1,
+    "hits": [],
+    "line_hits": [],
+    "after_fix": "no flag left",
+    "left_after_fix": []
+   },
+   "changed_functions": [
+    "MCPServerConfig.validate_command",
+    "MCPServerConfig.validate_shell_wrapper_args",
+    "MCPServerConfig.validate_args",
+    "MCPServerConfig.validate_env",
+    "MCPServerConfig.validate_docker_args",
+    "_extract_base_command",
+    "is_dangerous_mcp_env_var",
+    "_validate_mcp_stdio_env",
+    "MCPStdioClient._connect_to_server",
+    "update_tools",
+    "MCPStdio.build_output"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": false,
+    "findings_on_vulnerable_files": 0,
+    "hits": [],
+    "line_hits": []
+   }
+  },
+  {
+   "repo": "ag2ai/ag2",
+   "fix_commit": "3cd86726bb731eb11d6270f0ef9e50e42b5abb39",
+   "broad": false,
+   "advisories": [
+    {
+     "advisory": "GHSA-2h4w-29cv-2cmv",
+     "cve": "CVE-2026-113663",
+     "cwes": [
+      "CWE-184",
+      "CWE-78"
+     ],
+     "summary": "AG2: Newline injection in SandboxShellTool bypasses allowed=[...] and readonly=True, enabling arbitrary command execution"
+    }
+   ],
+   "cwes": [
+    "CWE-184",
+    "CWE-78"
+   ],
+   "kind": "Command injection (CWE-77/78)",
+   "canary_agent": {
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "ag2/tools/sandbox/adapter/shell.py",
+      "line": 125,
+      "snippet": "return await sandbox.exec(argv, env=self._env, timeout=self._timeout)"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "ag2/tools/sandbox/adapter/shell.py",
+      "line": 125,
+      "snippet": "return await sandbox.exec(argv, env=self._env, timeout=self._timeout)"
+     }
+    ],
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-ASI5-001",
+      "file": "ag2/tools/sandbox/adapter/shell.py",
+      "line": 138,
+      "snippet": "result = await sandbox.exec(argv, env=self._env, timeout=self._timeout)"
+     }
+    ]
+   },
+   "changed_functions": [
+    "ShellAdapter._filter",
+    "ShellAdapter.run",
+    "ShellAdapter._exec_async",
+    "contains_shell_operator",
+    "check_ignore",
+    "SandboxShellTool.__init__"
+   ],
+   "bandit": {
+    "function_hit": false,
+    "line_hit": false,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [],
+    "line_hits": []
+   }
+  }
+ ]
+}
