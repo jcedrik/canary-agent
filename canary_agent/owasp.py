@@ -32,6 +32,10 @@ ASI_MAP = {
     "CANARY-TAINT-SHELL": ("ASI-02", "Tool Misuse"),
     "CANARY-TAINT-SQL": ("ASI-02", "Tool Misuse"),
     "CANARY-TAINT-PROMPT": ("ASI-01", "Agent Goal Hijack"),
+    # classic injection sinks (injection_rules.py); SQL and str.format
+    # templates are not agent-specific and stay unmapped
+    "CANARY-SSTI-001": ("ASI-05", "Code Execution"),
+    "CANARY-SHELL-001": ("ASI-05", "Code Execution"),
 }
 
 

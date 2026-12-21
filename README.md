@@ -54,6 +54,15 @@ detectors and merges everything into one scan (`rescan.scan_all`):
 - **Agentic rules** (`agentic_rules.py`) flag patterns a pattern scanner misses:
   unbounded agent loops (ASI-08), `eval`/`exec` on dynamic input (ASI-05),
   untrusted writes into a vector/memory store (ASI-06).
+- **Injection sinks** (`injection_rules.py`) flag the classic sinks that need
+  no known source, because library code gets model output through ordinary
+  parameters: SQL built from strings (CANARY-SQL-001, CWE-89, bandit B608's
+  regex plus Semgrep's `formatted-sql-query` idea), a Jinja/Mako/Django
+  template compiled from a non-constant string (CANARY-SSTI-001, CWE-1336, the
+  sinks of CodeQL's `py/template-injection`, sandboxed environments skipped),
+  a caller's `str.format` template (CANARY-SSTI-002, CWE-134), and a shell
+  command built from a non-constant value anywhere, not only in agent tools
+  (CANARY-SHELL-001, CWE-78, bandit B602/B605).
 - **JS/TS** (`jsts_rules.py`) parses with tree-sitter and flags untrusted values
   interpolated into a prompt template - real parsing, not a regex.
 
@@ -136,15 +145,27 @@ measures something harder: published CVEs in LLM and agent frameworks
 GitHub Advisory Database, replayed before and after their fix, with bandit on
 the same files as a baseline.
 
-Scanner only, on 48 distinct fixes (7 broad fixes left out): canary-agent has
-an injection finding inside a function the fix changed for **14**, bandit for
-**24**. The one fix canary-agent hits and bandit does not is a name match.
-canary-agent raises fewer findings (54 vs 186) and catches `eval`/`exec`
-called on a non-constant value; it misses SQL built from strings, template
-injection, shell calls outside agent tools, and fixes that harden a validator,
-a sandbox or a login instead of the call itself. Those misses are the next
-detectors to write. Triage on these CVEs has not been run yet (no model
-credits spent); `--triage` runs it.
+Scanner only, on 48 distinct fixes (7 broad fixes left out):
+
+| | canary-agent before | canary-agent now | bandit |
+|---|---|---|---|
+| Injection finding inside a function the fix changed | 14 / 48 | **25 / 48** | 24 / 48 |
+| Injection finding on a line the fix changed | 12 / 48 | **16 / 48** | 16 / 48 |
+| Findings raised on the vulnerable files | 54 | 116 | 186 |
+
+"Before" is commit `d4947a5`; "now" adds the SQL, template and shell rules
+above, which flipped 11 fixes from miss to hit (7 by the SQL rule, 3 by the
+template rule, 1 by the shell rule). It raises 70 fewer findings than bandit.
+Both columns come from the same command, `python eval/cve/run_cve.py --cache
+/tmp/cve-git --baseline`, run on each commit. The new rules do not tell a fixed
+version from a vulnerable one: on the same files after the fix, 49 of their 62
+findings are still there (46 of 49 for SQL), by `python eval/cve/count_fixed.py
+--cache /tmp/cve-git`. The cost shows in the benchmark too: after the fix, 13
+of the 25 still have an injection finding in the changed functions (5 of 14
+before), mostly SQL fixes that keep the f-string and add an allow-list the
+pattern cannot see. It still misses fixes that harden a validator, a sandbox or
+a login instead of the call itself. Triage on these CVEs has not been run yet
+(no model credits spent); `--triage` runs it.
 
 ## Tested on real-world projects
 
@@ -163,14 +184,18 @@ the highest-risk findings are in [`eval/WILD.md`](eval/WILD.md).
 | False positives filtered out | 82 |
 
 These are candidate findings the agent triaged, not confirmed or disclosed
-vulnerabilities - a benchmark of the triage, not a security advisory.
+vulnerabilities - a benchmark of the triage, not a security advisory. The 119
+findings come from canary alone, before the in-repo SQL, template and shell
+rules existed; the projects have not been rescanned with them.
 
 ## Standards
 
 Every finding carries its OWASP LLM Top 10 (2025) category (from canary) and,
 where it maps cleanly, its OWASP Top 10 for Agentic Applications (2026) class:
 ASI-01 Agent Goal Hijack (prompt injection), ASI-02 Tool Misuse (a tool wired to
-a shell), ASI-03 Identity & Privilege Abuse (a leaked key).
+a shell), ASI-03 Identity & Privilege Abuse (a leaked key), ASI-05 Code
+Execution (eval/exec, a shell command or a template compiled from a
+non-constant string). The taint and injection rules also carry a CWE.
 
 ## Status
 
@@ -184,6 +209,8 @@ a shell), ASI-03 Identity & Privilege Abuse (a leaked key).
   (ASI-05), untrusted writes to a vector/memory store (ASI-06)
 - [x] Deterministic intra-procedural taint: untrusted source -> sink, with the
   source->sink line path (`canary_agent/taint.py`)
+- [x] SQL, template and shell injection rules that need no taint source, measured
+  on 48 CVE fixes (`canary_agent/injection_rules.py`, `eval/cve/CVE.md`)
 - [x] Real JS/TS AST detection with tree-sitter, not regex (`canary_agent/jsts_rules.py`)
 - [x] Behavior preservation: run the project's tests after a fix, keep it only
   if they still pass (`canary_agent/verify_tests.py`)

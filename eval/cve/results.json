@@ -533,14 +533,28 @@
    ],
    "kind": "Code execution (CWE-94/95)",
    "canary_agent": {
-    "function_hit": false,
+    "function_hit": true,
     "line_hit": false,
-    "function_hit_any_rule": false,
-    "findings_on_vulnerable_files": 0,
-    "hits": [],
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "libs/langchain/langchain/prompts/base.py",
+      "line": 24,
+      "snippet": "return Template(template).render(**kwargs)"
+     }
+    ],
     "line_hits": [],
-    "after_fix": "no flag left",
-    "left_after_fix": []
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "libs/langchain/langchain/prompts/base.py",
+      "line": 29,
+      "snippet": "return Template(template).render(**kwargs)"
+     }
+    ]
    },
    "changed_functions": [
     "jinja2_formatter",
@@ -1109,12 +1123,26 @@
    ],
    "kind": "SQL injection (CWE-89)",
    "canary_agent": {
-    "function_hit": false,
-    "line_hit": false,
-    "function_hit_any_rule": false,
-    "findings_on_vulnerable_files": 3,
-    "hits": [],
-    "line_hits": [],
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 6,
+    "hits": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "litellm/proxy/proxy_server.py",
+      "line": 8697,
+      "snippet": "\"\"\""
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "litellm/proxy/proxy_server.py",
+      "line": 8697,
+      "snippet": "\"\"\""
+     }
+    ],
     "after_fix": "no flag left",
     "left_after_fix": []
    },
@@ -1232,12 +1260,104 @@
    ],
    "kind": "Template injection (CWE-1336)",
    "canary_agent": {
-    "function_hit": false,
-    "line_hit": false,
-    "function_hit_any_rule": false,
-    "findings_on_vulnerable_files": 0,
-    "hits": [],
-    "line_hits": [],
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 8,
+    "hits": [
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/components/builders/chat_prompt_builder.py",
+      "line": 130,
+      "snippet": "msg_template = Template(message.content)"
+     },
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/components/builders/chat_prompt_builder.py",
+      "line": 197,
+      "snippet": "compiled_template = Template(message.content)"
+     },
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/components/builders/prompt_builder.py",
+      "line": 161,
+      "snippet": "self.template = Template(template)"
+     },
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/components/builders/prompt_builder.py",
+      "line": 220,
+      "snippet": "compiled_template = Template(template)"
+     },
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/components/converters/output_adapter.py",
+      "line": 100,
+      "snippet": "adapted_output_template = env.from_string(self.template)"
+     },
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/components/routers/conditional_router.py",
+      "line": 202,
+      "snippet": "t = env.from_string(route[\"condition\"])"
+     },
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/components/routers/conditional_router.py",
+      "line": 205,
+      "snippet": "t_output = env.from_string(route[\"output\"])"
+     },
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/core/pipeline/template.py",
+      "line": 81,
+      "snippet": "self._template = env.from_string(template_content)"
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/components/builders/chat_prompt_builder.py",
+      "line": 130,
+      "snippet": "msg_template = Template(message.content)"
+     },
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/components/builders/chat_prompt_builder.py",
+      "line": 197,
+      "snippet": "compiled_template = Template(message.content)"
+     },
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/components/builders/prompt_builder.py",
+      "line": 161,
+      "snippet": "self.template = Template(template)"
+     },
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/components/builders/prompt_builder.py",
+      "line": 220,
+      "snippet": "compiled_template = Template(template)"
+     },
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/components/converters/output_adapter.py",
+      "line": 100,
+      "snippet": "adapted_output_template = env.from_string(self.template)"
+     },
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/components/routers/conditional_router.py",
+      "line": 202,
+      "snippet": "t = env.from_string(route[\"condition\"])"
+     },
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "haystack/components/routers/conditional_router.py",
+      "line": 205,
+      "snippet": "t_output = env.from_string(route[\"output\"])"
+     }
+    ],
     "after_fix": "no flag left",
     "left_after_fix": []
    },
@@ -1437,7 +1557,7 @@
     "function_hit": false,
     "line_hit": false,
     "function_hit_any_rule": true,
-    "findings_on_vulnerable_files": 338,
+    "findings_on_vulnerable_files": 359,
     "hits": [],
     "line_hits": [],
     "after_fix": "no flag left",
@@ -2035,14 +2155,52 @@
    ],
    "kind": "SQL injection (CWE-89)",
    "canary_agent": {
-    "function_hit": false,
+    "function_hit": true,
     "line_hit": false,
-    "function_hit_any_rule": false,
-    "findings_on_vulnerable_files": 0,
-    "hits": [],
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 3,
+    "hits": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/retrievers/llama-index-retrievers-duckdb-retriever/llama_index/retrievers/duckdb_retriever/base.py",
+      "line": 35,
+      "snippet": "self._conn.execute(f\"SET home_directory='{self._home_dir}';\")"
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/retrievers/llama-index-retrievers-duckdb-retriever/llama_index/retrievers/duckdb_retriever/base.py",
+      "line": 90,
+      "snippet": "sql = f\"\"\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/retrievers/llama-index-retrievers-duckdb-retriever/llama_index/retrievers/duckdb_retriever/base.py",
+      "line": 103,
+      "snippet": "sql = f\"\"\""
+     }
+    ],
     "line_hits": [],
-    "after_fix": "no flag left",
-    "left_after_fix": []
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/retrievers/llama-index-retrievers-duckdb-retriever/llama_index/retrievers/duckdb_retriever/base.py",
+      "line": 29,
+      "snippet": "self._conn.execute(f\"SET home_directory='{self._home_dir}';\")"
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/retrievers/llama-index-retrievers-duckdb-retriever/llama_index/retrievers/duckdb_retriever/base.py",
+      "line": 82,
+      "snippet": "sql = f\"\"\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/retrievers/llama-index-retrievers-duckdb-retriever/llama_index/retrievers/duckdb_retriever/base.py",
+      "line": 95,
+      "snippet": "sql = f\"\"\""
+     }
+    ]
    },
    "changed_functions": [
     "DuckDBLocalContext.__enter__",
@@ -2129,11 +2287,18 @@
    ],
    "kind": "Template injection (CWE-1336)",
    "canary_agent": {
-    "function_hit": false,
+    "function_hit": true,
     "line_hit": false,
-    "function_hit_any_rule": false,
-    "findings_on_vulnerable_files": 0,
-    "hits": [],
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 1,
+    "hits": [
+     {
+      "rule_id": "CANARY-SSTI-001",
+      "file": "spacy_llm/tasks/builtin_task.py",
+      "line": 68,
+      "snippet": "_template = environment.from_string(self._template)"
+     }
+    ],
     "line_hits": [],
     "after_fix": "no flag left",
     "left_after_fix": []
@@ -2401,14 +2566,40 @@
    ],
    "kind": "Command injection (CWE-77/78)",
    "canary_agent": {
-    "function_hit": false,
+    "function_hit": true,
     "line_hit": false,
-    "function_hit_any_rule": false,
-    "findings_on_vulnerable_files": 0,
-    "hits": [],
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 2,
+    "hits": [
+     {
+      "rule_id": "CANARY-SHELL-001",
+      "file": "llama-index-cli/llama_index/cli/rag/base.py",
+      "line": 200,
+      "snippet": "os.system(f\"rm -rf {self.persist_dir}\")"
+     },
+     {
+      "rule_id": "CANARY-SHELL-001",
+      "file": "llama-index-cli/llama_index/cli/rag/base.py",
+      "line": 294,
+      "snippet": "os.system(\" \".join(command_args))"
+     }
+    ],
     "line_hits": [],
-    "after_fix": "no flag left",
-    "left_after_fix": []
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-SHELL-001",
+      "file": "llama-index-cli/llama_index/cli/rag/base.py",
+      "line": 201,
+      "snippet": "os.system(f\"rm -rf {self.persist_dir}\")"
+     },
+     {
+      "rule_id": "CANARY-SHELL-001",
+      "file": "llama-index-cli/llama_index/cli/rag/base.py",
+      "line": 296,
+      "snippet": "os.system(\" \".join(command_args))"
+     }
+    ]
    },
    "changed_functions": [
     "RagCLI.chat_engine_from_query_pipeline",
@@ -2455,14 +2646,112 @@
    ],
    "kind": "SQL injection (CWE-89)",
    "canary_agent": {
-    "function_hit": false,
+    "function_hit": true,
     "line_hit": false,
-    "function_hit_any_rule": false,
-    "findings_on_vulnerable_files": 0,
-    "hits": [],
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 8,
+    "hits": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 45,
+      "snippet": "self._conn.execute(f\"SET home_directory='{self._home_dir}';\")"
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 126,
+      "snippet": "conn.execute(f\"SET home_directory='{_home_dir}';\")"
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 177,
+      "snippet": "_table_info = _conn.execute(f\"SHOW {table_name};\").fetchall()"
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 246,
+      "snippet": "_query = f\"\"\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 255,
+      "snippet": "_query = f\"\"\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 322,
+      "snippet": "_ddb_query = f\"\"\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 389,
+      "snippet": "_ddb_query = f\"\"\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 400,
+      "snippet": "_ddb_query = f\"\"\""
+     }
+    ],
     "line_hits": [],
-    "after_fix": "no flag left",
-    "left_after_fix": []
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 45,
+      "snippet": "self._conn.execute(f\"SET home_directory='{self._home_dir}';\")"
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 123,
+      "snippet": "conn.execute(f\"SET home_directory='{_home_dir}';\")"
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 173,
+      "snippet": "_table_info = _conn.execute(f\"SHOW {table_name};\").fetchall()"
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 242,
+      "snippet": "_query = f\"\"\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 251,
+      "snippet": "_query = f\"\"\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 319,
+      "snippet": "_ddb_query = f\"\"\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 388,
+      "snippet": "_ddb_query = f\"\"\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
+      "line": 404,
+      "snippet": "_ddb_query = f\"\"\""
+     }
+    ]
    },
    "changed_functions": [
     "DuckDBLocalContext.__enter__",
@@ -2653,14 +2942,40 @@
    ],
    "kind": "SQL injection (CWE-89)",
    "canary_agent": {
-    "function_hit": false,
+    "function_hit": true,
     "line_hit": false,
-    "function_hit_any_rule": false,
-    "findings_on_vulnerable_files": 0,
-    "hits": [],
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 4,
+    "hits": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
+      "line": 451,
+      "snippet": "base_query = f\"\"\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
+      "line": 508,
+      "snippet": "final_sql = f\"\"\""
+     }
+    ],
     "line_hits": [],
-    "after_fix": "no flag left",
-    "left_after_fix": []
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
+      "line": 471,
+      "snippet": "base_query = f\"\"\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
+      "line": 528,
+      "snippet": "final_sql = f\"\"\""
+     }
+    ]
    },
    "changed_functions": [
     "BaseSqliteStore._prepare_batch_search_queries",
@@ -2811,14 +3126,77 @@
    ],
    "kind": "SQL injection (CWE-89)",
    "canary_agent": {
-    "function_hit": false,
-    "line_hit": false,
-    "function_hit_any_rule": false,
-    "findings_on_vulnerable_files": 0,
-    "hits": [],
-    "line_hits": [],
-    "after_fix": "no flag left",
-    "left_after_fix": []
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 7,
+    "hits": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+      "line": 328,
+      "snippet": "query = f\"\"\"SELECT thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata"
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+      "line": 333,
+      "snippet": "query += f\" LIMIT {limit}\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/aio.py",
+      "line": 424,
+      "snippet": "query = f\"\"\"SELECT thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata"
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/aio.py",
+      "line": 429,
+      "snippet": "query += f\" LIMIT {limit}\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
+      "line": 472,
+      "snippet": "base_query = f\"\"\""
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+      "line": 333,
+      "snippet": "query += f\" LIMIT {limit}\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/aio.py",
+      "line": 429,
+      "snippet": "query += f\" LIMIT {limit}\""
+     }
+    ],
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+      "line": 328,
+      "snippet": "query = f\"\"\"SELECT thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata"
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/aio.py",
+      "line": 424,
+      "snippet": "query = f\"\"\"SELECT thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata"
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
+      "line": 474,
+      "snippet": "base_query = f\"\"\""
+     }
+    ]
    },
    "changed_functions": [
     "SqliteSaver.list",
@@ -3146,7 +3524,7 @@
     "function_hit": false,
     "line_hit": false,
     "function_hit_any_rule": false,
-    "findings_on_vulnerable_files": 0,
+    "findings_on_vulnerable_files": 16,
     "hits": [],
     "line_hits": [],
     "after_fix": "no flag left",
@@ -3184,14 +3562,28 @@
    ],
    "kind": "SQL injection (CWE-89)",
    "canary_agent": {
-    "function_hit": false,
+    "function_hit": true,
     "line_hit": false,
-    "function_hit_any_rule": false,
-    "findings_on_vulnerable_files": 0,
-    "hits": [],
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 3,
+    "hits": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/agno/agno/vectordb/clickhouse/clickhousedb.py",
+      "line": 702,
+      "snippet": "f\"DELETE FROM {{database_name:Identifier}}.{{table_name:Identifier}} WHERE {where_clause}\","
+     }
+    ],
     "line_hits": [],
-    "after_fix": "no flag left",
-    "left_after_fix": []
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "libs/agno/agno/vectordb/clickhouse/clickhousedb.py",
+      "line": 718,
+      "snippet": "f\"DELETE FROM {{database_name:Identifier}}.{{table_name:Identifier}} WHERE {where_clause}\","
+     }
+    ]
    },
    "changed_functions": [
     "Clickhouse.delete_by_metadata"
@@ -3518,7 +3910,7 @@
     "function_hit": false,
     "line_hit": false,
     "function_hit_any_rule": false,
-    "findings_on_vulnerable_files": 3,
+    "findings_on_vulnerable_files": 6,
     "hits": [],
     "line_hits": [],
     "after_fix": "no flag left",
@@ -3674,14 +4066,65 @@
    ],
    "kind": "SQL injection (CWE-89)",
    "canary_agent": {
-    "function_hit": false,
-    "line_hit": false,
-    "function_hit_any_rule": false,
-    "findings_on_vulnerable_files": 0,
-    "hits": [],
-    "line_hits": [],
-    "after_fix": "no flag left",
-    "left_after_fix": []
+    "function_hit": true,
+    "line_hit": true,
+    "function_hit_any_rule": true,
+    "findings_on_vulnerable_files": 3,
+    "hits": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "mem0/vector_stores/databricks.py",
+      "line": 407,
+      "snippet": "insert_sql = f\"INSERT INTO {self.fully_qualified_table_name} ({', '.join(self.column_names)}) VALUES {', '.join(value_tuples)}\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "mem0/vector_stores/databricks.py",
+      "line": 497,
+      "snippet": "delete_sql = f\"DELETE FROM {self.fully_qualified_table_name} WHERE memory_id = '{vector_id}'\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "mem0/vector_stores/databricks.py",
+      "line": 522,
+      "snippet": "update_sql = f\"UPDATE {self.fully_qualified_table_name} SET \""
+     }
+    ],
+    "line_hits": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "mem0/vector_stores/databricks.py",
+      "line": 497,
+      "snippet": "delete_sql = f\"DELETE FROM {self.fully_qualified_table_name} WHERE memory_id = '{vector_id}'\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "mem0/vector_stores/databricks.py",
+      "line": 522,
+      "snippet": "update_sql = f\"UPDATE {self.fully_qualified_table_name} SET \""
+     }
+    ],
+    "after_fix": "flag left",
+    "left_after_fix": [
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "mem0/vector_stores/databricks.py",
+      "line": 427,
+      "snippet": "insert_sql = f\"INSERT INTO {self.fully_qualified_table_name} ({', '.join(self.column_names)}) VALUES {', '.join(value_tuples)}\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "mem0/vector_stores/databricks.py",
+      "line": 520,
+      "snippet": "delete_sql = f\"DELETE FROM {self.fully_qualified_table_name} WHERE memory_id = :vector_id\""
+     },
+     {
+      "rule_id": "CANARY-SQL-001",
+      "file": "mem0/vector_stores/databricks.py",
+      "line": 577,
+      "snippet": "update_sql = f\"UPDATE {self.fully_qualified_table_name} SET \""
+     }
+    ]
    },
    "changed_functions": [
     "Databricks.insert",

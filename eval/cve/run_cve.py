@@ -53,9 +53,11 @@ from canary_agent.rescan import scan_all  # noqa: E402
 # function (a bare except, an assert, a weak hash) is not a detection.
 RELEVANT_RULES = {
     # canary-agent: eval/exec/compile (ASI5), shell or eval sinks inside agent
-    # tools (EA-001), and the exec/shell/SQL taint rules.
+    # tools (EA-001), the exec/shell/SQL taint rules, and the source-less SQL,
+    # template and shell rules (injection_rules.py).
     "canary-agent": ("CANARY-ASI5-", "CANARY-EA-001", "CANARY-TAINT-EXEC",
-                     "CANARY-TAINT-SHELL", "CANARY-TAINT-SQL"),
+                     "CANARY-TAINT-SHELL", "CANARY-TAINT-SQL", "CANARY-SQL-001",
+                     "CANARY-SSTI-", "CANARY-SHELL-001"),
     # bandit: exec (B102), eval (B307), shell and process calls (B601-B607),
     # SQL built from strings (B608-B611), template environments (B701, B702).
     "bandit": ("B102", "B307", "B601", "B602", "B603", "B604", "B605", "B606",
