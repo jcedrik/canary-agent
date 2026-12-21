@@ -179,7 +179,7 @@ def _is_static(node: Optional[ast.AST], consts: Dict[str, str]) -> bool:
 
 def _finding(rule, sev, cwe, asi, line, filename, msg):
     return {"rule_id": rule, "severity": sev, "cwe": cwe, "owasp_agentic": asi,
-            "owasp_llm": "LLM05:2025 Improper Output Handling",
+            "owasp_llm": "LLM05",  # Improper Output Handling (2025)
             "file": filename, "line": line, "message": msg}
 
 
@@ -355,8 +355,9 @@ def _scan_sql(tree, consts, parents, filename) -> List[Dict[str, Any]]:
         for n in nodes:
             if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
                 stores[n.id] = stores.get(n.id, 0) + 1
+        params = _params(scope)
         safe_names = {k for k, vals in assigned.items()
-                      if k not in _params(scope) and stores.get(k, 0) == len(vals)
+                      if k not in params and stores.get(k, 0) == len(vals)
                       and all(_safe_piece(v, consts) for v in vals)}
         for n in nodes:
             built = _sql_build(n, consts)
