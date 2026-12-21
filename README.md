@@ -154,15 +154,18 @@ Scanner only, on 48 distinct fixes (7 broad fixes left out):
 | Findings raised on the vulnerable files | 54 | 116 | 186 |
 
 "Before" is commit `d4947a5`; "now" adds the SQL, template and shell rules
-above, which flipped 11 fixes from miss to hit (7 SQL, 3 template, 1 shell).
-It raises 70 fewer findings than bandit. Both columns come from the same
-command, `python eval/cve/run_cve.py --cache /tmp/cve-git --baseline`, run on
-each commit. The cost: after
-the fix, 13 of the 25 still have an injection finding in the changed
-functions (5 of 14 before), mostly SQL fixes that keep the f-string and add an
-allow-list the pattern cannot see. It still misses fixes that harden a
-validator, a sandbox or a login instead of the call itself. Triage on these
-CVEs has not been run yet (no model credits spent); `--triage` runs it.
+above, which flipped 11 fixes from miss to hit (7 by the SQL rule, 3 by the
+template rule, 1 by the shell rule). It raises 70 fewer findings than bandit.
+Both columns come from the same command, `python eval/cve/run_cve.py --cache
+/tmp/cve-git --baseline`, run on each commit. The new rules do not tell a fixed
+version from a vulnerable one: on the same files after the fix, 49 of their 62
+findings are still there (46 of 49 for SQL), by `python eval/cve/count_fixed.py
+--cache /tmp/cve-git`. The cost shows in the benchmark too: after the fix, 13
+of the 25 still have an injection finding in the changed functions (5 of 14
+before), mostly SQL fixes that keep the f-string and add an allow-list the
+pattern cannot see. It still misses fixes that harden a validator, a sandbox or
+a login instead of the call itself. Triage on these CVEs has not been run yet
+(no model credits spent); `--triage` runs it.
 
 ## Tested on real-world projects
 
@@ -192,7 +195,7 @@ where it maps cleanly, its OWASP Top 10 for Agentic Applications (2026) class:
 ASI-01 Agent Goal Hijack (prompt injection), ASI-02 Tool Misuse (a tool wired to
 a shell), ASI-03 Identity & Privilege Abuse (a leaked key), ASI-05 Code
 Execution (eval/exec, a shell command or a template compiled from a
-non-constant string). The in-repo detectors also carry a CWE.
+non-constant string). The taint and injection rules also carry a CWE.
 
 ## Status
 
