@@ -47,16 +47,17 @@ def _snippet_for(filename: str, line: int) -> str:
 
 
 def detectors(path: str) -> List[dict]:
-    """Findings from the in-repo AST detectors (agentic rules, taint, JS/TS).
+    """Findings from the in-repo AST detectors (agentic rules, taint, classic
+    injection sinks, JS/TS).
 
     These complement canary: they catch agentic-specific patterns and follow
     intra-procedural taint that a pattern scanner misses. Each is normalised to
     canary's finding shape (file_path / line / rule_id / severity / snippet /
     explanation) so triage and the CI gate treat them uniformly."""
-    from . import agentic_rules, taint, jsts_rules
+    from . import agentic_rules, injection_rules, taint, jsts_rules
 
     out: List[dict] = []
-    for mod in (agentic_rules, taint, jsts_rules):
+    for mod in (agentic_rules, taint, injection_rules, jsts_rules):
         try:
             found = mod.scan_path(path)
         except Exception:
@@ -71,7 +72,8 @@ def detectors(path: str) -> List[dict]:
                 "line": ln,
                 "snippet": _snippet_for(fn, ln),
                 "explanation": f.get("message", ""),
-                "owasp": f.get("owasp_agentic", ""),
+                "owasp": f.get("owasp_agentic") or f.get("owasp_llm", ""),
+                "cwe": f.get("cwe", ""),
                 "source": "canary-agent",
                 "source_line": f.get("source_line"),
             })
