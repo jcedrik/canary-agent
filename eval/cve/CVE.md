@@ -55,8 +55,9 @@ plus the in-repo detectors, the same scan the CI gate uses).
 
 - A **hit** is a finding of an injection rule (`RELEVANT_RULES`: for
   canary-agent the eval/exec/compile rule, shell calls inside agent tools
-  (EA-001) and the shell/SQL/exec taint rules; for bandit exec, eval, shell
-  and process calls, SQL strings and template environments).
+  (EA-001), the shell/SQL/exec taint rules, and the SQL, template and shell
+  rules of `injection_rules.py`; for bandit exec, eval, shell and process
+  calls, SQL strings and template environments).
   A finding of another rule (a bare `except`, an `assert`) is not a hit; the
   any-rule count is reported separately as a looser number.
 - **Function hit**: a hit inside a changed function. This is a loose match: a
@@ -80,62 +81,104 @@ says little.
 ## Results (scanner only, no model)
 
 canary-sast 0.2.1 with this repository's detectors and bandit 1.8.6 (versions
-recorded in `RESULTS.md`), on the 48 headline fixes. Every number below is in
-[`RESULTS.md`](RESULTS.md), which `run_cve.py` generates, with the full
-per-fix table. The triage model has not been run on these CVEs yet.
+recorded in `RESULTS.md`), on the 48 headline fixes. Every number in the
+"now" column is in [`RESULTS.md`](RESULTS.md), which `run_cve.py` generates,
+with the full per-fix table. The "before" column is the same command run on
+commit `d4947a5`, before the rules of `injection_rules.py` existed. The triage
+model has not been run on these CVEs yet.
 
-| | canary-agent | bandit |
-|---|---|---|
-| Hit inside a function the fix changed | 14 / 48 | 24 / 48 |
-| Hit on a line the fix changed | 12 / 48 | 16 / 48 |
-| Function hit by this tool only | 1 / 48 | 11 / 48 |
-| Findings raised on the vulnerable files (all rules) | 54 | 186 |
+| | canary-agent before | canary-agent now | bandit |
+|---|---|---|---|
+| Hit inside a function the fix changed | 14 / 48 | 25 / 48 | 24 / 48 |
+| Hit on a line the fix changed | 12 / 48 | 16 / 48 | 16 / 48 |
+| Findings raised on the vulnerable files (all rules) | 54 | 116 | 186 |
+| Fixes hit by canary-agent, not by bandit | 1 / 48 | 2 / 48 | |
+| Fixes hit by bandit, not by canary-agent | 11 / 48 | 1 / 48 | |
 
-On these CVEs, canary-agent's deterministic layer is weaker than bandit. The
-one fix it hits and bandit does not (AG2, CVE-2026-113663) is a method that
-happens to be named `exec`, so it counts by the rule above but is a name match,
-not an understanding of the shell command. It raises fewer findings in total
-(54 vs 186).
+```bash
+python eval/cve/run_cve.py --cache /tmp/cve-git --baseline   # "now" and bandit
+git checkout d4947a5 && python eval/cve/run_cve.py --cache /tmp/cve-git --baseline   # "before"
+```
 
-What it catches: `eval`/`exec`/`compile` called on a non-constant argument.
-The rule does not track where the value comes from, and it matches any method
-named `exec` or `compile`. CANARY-ASI5-001 raises all 23 findings behind the 14
-function hits. After the fix, 8 of those 14 fixes have no injection finding
-left in the changed functions, 1 deleted them, and 5 still have one.
+canary-agent now hits one more fix than bandit inside the changed functions
+(25 vs 24, one of the 25 being the AG2 name match below), the same number on
+the changed lines (16 vs 16), and raises 70 fewer findings (116 vs 186). The
+"before" run reproduces the `RESULTS.md` committed at `d4947a5` byte for byte. The two fixes it hits and bandit does not: AG2
+CVE-2026-113663, a method that happens to be named `exec` (a name match, not an
+understanding of the shell command), and LangChain CVE-2023-36281, where
+`jinja2.Template(template)` compiles a caller's template. The one fix bandit
+hits and canary-agent does not is LangChain CVE-2025-65106 (B701 on an
+`Environment()` that only parses the template).
+
+What it catches:
+
+- `eval`/`exec`/`compile` called on a non-constant argument
+  (CANARY-ASI5-001, 23 findings behind 14 function hits). The rule does not
+  track where the value comes from, and it matches any method named `exec` or
+  `compile`.
+- SQL text built with `+`, `%`, `.format()` or an f-string from a non-constant
+  value (CANARY-SQL-001, 23 findings behind 7 function hits). Same keyword
+  regex as bandit's B608; like Semgrep's `formatted-sql-query`, a built string
+  that reaches `execute()` in the same function counts even without a SQL
+  keyword.
+- A Jinja, Mako or Django template compiled from a non-constant string
+  (CANARY-SSTI-001, 10 findings behind 3 function hits), the sinks of CodeQL's
+  `py/template-injection`. A `SandboxedEnvironment` is not reported.
+- A shell command built from a non-constant value, anywhere
+  (CANARY-SHELL-001, 2 findings behind 1 function hit): bandit's B602/B605
+  call lists.
+
+The 11 fixes that flipped from miss to hit: LiteLLM CVE-2024-5225, LlamaIndex
+CVE-2024-11958 and CVE-2025-1750, LangGraph CVE-2025-8709 and CVE-2025-67644,
+Agno CVE-2026-10105 and mem0 CVE-2026-115324 (SQL); Haystack CVE-2024-41950,
+spaCy-LLM CVE-2025-25362 and LangChain CVE-2023-36281 (templates); LlamaIndex
+CVE-2025-1753 (shell).
+
+The cost is a weaker "after the fix" signal. Of the 25 fixes hit, 11 have no
+injection finding left in the changed functions, 1 deleted them, and 13 still
+have one; before, it was 8, 1 and 5 of 14. Of the 8 new "flag left", all are
+SQL, template or shell findings: most SQL fixes keep the f-string and add an
+allow-list or a key check around it (LangGraph `_validate_filter_key`), which
+a pattern on the string cannot see. 34 injection findings are left in the
+changed functions after the fixes: 20 CANARY-SQL-001, 11 CANARY-ASI5-001, 2
+CANARY-SHELL-001, 1 CANARY-SSTI-001 (from `results.json`). Telling a fixed
+query from a vulnerable one is the triage model's job.
 
 What it misses, by kind (each fix under the first matching class: SQL,
 template, command, code execution):
 
-| Kind | Fixes | canary-agent misses | bandit hits among those |
-|---|---|---|---|
-| SQL injection (CWE-89) | 12 | 12 | 7 |
-| Template injection (CWE-1336) | 5 | 5 | 3 |
-| Command injection (CWE-77/78) | 8 | 6 | 1 |
-| Code execution (CWE-94/95) | 23 | 11 | 0 |
+| Kind | Fixes | canary-agent misses (before) | canary-agent misses (now) | bandit hits among the misses now |
+|---|---|---|---|---|
+| SQL injection (CWE-89) | 12 | 12 | 5 | 0 |
+| Template injection (CWE-1336) | 5 | 5 | 3 | 1 |
+| Command injection (CWE-77/78) | 8 | 6 | 5 | 0 |
+| Code execution (CWE-94/95) | 23 | 11 | 10 | 0 |
 
-- **SQL**: canary-agent has no pattern rule for SQL built from strings like
-  bandit's B608. Its taint rule CANARY-TAINT-SQL needs a known source
-  (`input()`, `request.*`, tool parameters), and library code receives model
-  output through ordinary parameters.
-- **Templates**: no rule for rendering a non-constant template. bandit's B701
-  (autoescape off, an XSS rule) fires in 3 of the 5, on the `Environment(...)`
-  line the fixes replaced with a sandboxed environment.
-- **Shell calls outside agent tools**: `os.system` on a joined string in a CLI
-  (LlamaIndex CVE-2025-1753), which bandit's B605 flags. EA-001 only looks
-  inside agent tool functions, and the shell taint rule needs a known source.
-- **Command and code execution** (17 misses, bandit catches 1): in 4 of them
-  the fix changed a validator or a sandbox, not the line that runs the code
-  (LlamaIndex `DunderVisitor`, smolagents `safer_eval`, Langroid
+- **SQL** (5 misses): the injectable SQL is in a function the fix did not
+  change (PraisonAI CVE-2026-40315: the fix validates `table_prefix` in
+  `__init__`, the f-string queries that use it are flagged in other methods),
+  in module-level code (Langroid CVE-2026-50180), or the advisory is not about
+  a SQL string in the changed code (DB-GPT CVE-2024-10901 is an arbitrary
+  file write, LlamaIndex CVE-2024-12911 an insecure temporary file, LlamaIndex
+  CVE-2025-1793 changes a prompt formatter).
+- **Templates** (3 misses): LiteLLM CVE-2026-37004 compiles the template with
+  `self.jinja_env.from_string(...)`, which CANARY-SSTI-001 flags, but in a
+  method the fix did not change (the fix changed `__init__`, where the
+  environment is created). LangChain CVE-2025-65106 and CVE-2026-40087 are
+  about attribute access through a sandboxed environment or an f-string
+  template validator: there is no unsandboxed compile to point at.
+- **Command and code execution** (15 misses, bandit catches none): in 4 of
+  them the fix changed a validator or a sandbox, not the line that runs the
+  code (LlamaIndex `DunderVisitor`, smolagents `safer_eval`, Langroid
   `CommandValidator`, Langflow MCP `validate_command`), and in 2 the advisory
   is about unauthenticated access (Langflow CVE-2025-3248 and CVE-2026-33017).
   A rule on the `eval` or `subprocess` line cannot point at a weak check or a
-  missing login in another function. The other 10 are not classified here;
+  missing login in another function. The other 9 are not classified here;
   their changed functions are listed in `RESULTS.md`.
 
-These misses are the work list: an SQL-from-strings rule, a template rule, a
-shell rule outside agent tools, and
-reasoning about checks rather than sinks (where the triage model, given more
-context, has to do better than a pattern).
+The rest of the work list is reasoning about checks rather than sinks (where
+the triage model, given more context, has to do better than a pattern), and
+following a value across functions.
 
 ## How to run
 

@@ -13,15 +13,15 @@ A hit is a finding of an injection rule (`RELEVANT_RULES` in `run_cve.py`).
 
 | Measure | canary-agent | bandit |
 |---|---|---|
-| Hit inside a function the fix changed | 14 / 48 | 24 / 48 |
-| Hit on a line the fix changed | 12 / 48 | 16 / 48 |
-| Any rule inside a function the fix changed (looser) | 15 / 48 | 26 / 48 |
-| Function hit by this tool only | 1 / 48 | 11 / 48 |
-| Findings raised on the vulnerable files (all rules) | 54 | 186 |
+| Hit inside a function the fix changed | 25 / 48 | 24 / 48 |
+| Hit on a line the fix changed | 16 / 48 | 16 / 48 |
+| Any rule inside a function the fix changed (looser) | 26 / 48 | 26 / 48 |
+| Function hit by this tool only | 2 / 48 | 1 / 48 |
+| Findings raised on the vulnerable files (all rules) | 116 | 186 |
 
-After the fix, for the 14 fixes canary-agent hits: 8 with no injection finding left in the changed functions, 1 where the fix deleted those functions, 5 with a finding still there.
+After the fix, for the 25 fixes canary-agent hits: 11 with no injection finding left in the changed functions, 1 where the fix deleted those functions, 13 with a finding still there.
 
-canary-agent rules behind the function hits: CANARY-ASI5-001 (23)
+canary-agent rules behind the function hits: CANARY-ASI5-001 (23), CANARY-SQL-001 (23), CANARY-SSTI-001 (10), CANARY-SHELL-001 (2)
 
 bandit rules behind the function hits: B608 (14), B307 (13), B102 (7), B701 (3), B605 (2)
 
@@ -32,10 +32,10 @@ template, command, code execution.
 
 | Kind | Fixes | canary-agent misses | bandit hits among those misses |
 |---|---|---|---|
-| SQL injection (CWE-89) | 12 | 12 | 7 |
-| Template injection (CWE-1336) | 5 | 5 | 3 |
-| Command injection (CWE-77/78) | 8 | 6 | 1 |
-| Code execution (CWE-94/95) | 23 | 11 | 0 |
+| SQL injection (CWE-89) | 12 | 5 | 0 |
+| Template injection (CWE-1336) | 5 | 3 | 1 |
+| Command injection (CWE-77/78) | 8 | 5 | 0 |
+| Code execution (CWE-94/95) | 23 | 10 | 0 |
 
 ## Per fix
 
@@ -43,38 +43,38 @@ template, command, code execution.
 |---|---|---|---|---|---|---|
 | CVE-2023-34540 | langchain-ai/langchain | Command injection (CWE-77/78) | yes / yes | no flag left | yes / yes | `JiraAPIWrapper.other` |
 | CVE-2023-36258, CVE-2023-38896, CVE-2023-36095 | langchain-ai/langchain | Code execution (CWE-94/95) | yes / yes | no flag left | yes / yes | `PALChain._call`, `PALChain.from_math_prompt`, `PALChain.from_colored_object_prompt`, `PythonREPL.run` |
-| CVE-2023-36281 | langchain-ai/langchain | Code execution (CWE-94/95) | no / no |  | no / no | `jinja2_formatter`, `_load_prompt` |
+| CVE-2023-36281 | langchain-ai/langchain | Code execution (CWE-94/95) | yes / no | flag left | no / no | `jinja2_formatter`, `_load_prompt` |
 | CVE-2023-39631 | pydata/numexpr | Code execution (CWE-94/95) | yes / no | flag left | yes / no | `stringToExpression`, `NumExpr`, `evaluate` |
 | CVE-2023-39660 | gventuri/pandas-ai | Code execution (CWE-94/95) | no / no |  | no / no | `PandasAI._clean_code` |
 | CVE-2023-39662 | run-llama/llama_index | Code execution (CWE-94/95) | yes / yes | no flag left | yes / yes | `default_output_processor` |
 | CVE-2024-10901 | eosphoros-ai/DB-GPT | SQL injection (CWE-89) | no / no |  | no / no | `editor_chart_run` |
-| CVE-2024-11958 | run-llama/llama_index | SQL injection (CWE-89) | no / no |  | yes / no | `DuckDBLocalContext.__enter__`, `DuckDBLocalContext.__exit__`, `DuckDBRetriever.__init__`, `DuckDBRetriever._retrieve` |
+| CVE-2024-11958 | run-llama/llama_index | SQL injection (CWE-89) | yes / no | flag left | yes / no | `DuckDBLocalContext.__enter__`, `DuckDBLocalContext.__exit__`, `DuckDBRetriever.__init__`, `DuckDBRetriever._retrieve` |
 | CVE-2024-12911 | run-llama/llama_index | SQL injection (CWE-89) | no / no |  | no / no | `default_jsonalyzer`, `async_default_jsonalyzer`, `load_jsonalyzer`, `JSONalyzeQueryEngine.__init__` (+5) |
 | CVE-2024-21513 | langchain-ai/langchain | Code execution (CWE-94/95) | yes / yes | removed | yes / yes | `_try_eval`, `get_result_from_sqldb` |
 | CVE-2024-3271, CVE-2024-3098 | run-llama/llama_index | Command injection (CWE-77/78) | no / no |  | no / no | `DunderVisitor.visit_Name`, `DunderVisitor.visit_Attribute`, `_contains_protected_access`, `_verify_source_safety` |
 | CVE-2024-4181 | run-llama/llama_index | Code execution (CWE-94/95) | yes / yes | no flag left | yes / yes | `CogniswitchQueryEngine.query_knowledge`, `RunGptLLM.stream_complete.gen`, `RunGptLLM.stream_chat.gen`, `CogniswitchToolSpec.store_data` (+2) |
-| CVE-2024-41950 | deepset-ai/haystack | Template injection (CWE-1336) | no / no |  | yes / yes | `ChatPromptBuilder.__init__`, `ChatPromptBuilder.run`, `PromptBuilder.__init__`, `PromptBuilder.run` (+7) |
+| CVE-2024-41950 | deepset-ai/haystack | Template injection (CWE-1336) | yes / yes | no flag left | yes / yes | `ChatPromptBuilder.__init__`, `ChatPromptBuilder.run`, `PromptBuilder.__init__`, `PromptBuilder.run` (+7) |
 | CVE-2024-45201 | run-llama/llama_index | Code execution (CWE-94/95) | yes / yes | no flag left | yes / yes | `download_integration` |
 | CVE-2024-45858 | guardrails-ai/guardrails | Code execution (CWE-94/95) | yes / yes | no flag left | yes / yes | `parse_rail_arguments` |
-| CVE-2024-5225 | BerriAI/litellm | SQL injection (CWE-89) | no / no |  | yes / yes | `global_spend_logs` |
+| CVE-2024-5225 | BerriAI/litellm | SQL injection (CWE-89) | yes / yes | no flag left | yes / yes | `global_spend_logs` |
 | CVE-2024-5751 | BerriAI/litellm | Code execution (CWE-94/95) | yes / yes | no flag left | yes / yes | `get_secret` |
 | CVE-2024-6825 | berriai/litellm | Command injection (CWE-77/78) | no / no |  | no / no | `get_instance_fn` |
-| CVE-2025-1750 | run-llama/llama_index | SQL injection (CWE-89) | no / no |  | yes / no | `DuckDBLocalContext.__enter__`, `DuckDBLocalContext.__exit__`, `DuckDBVectorStore.__init__`, `DuckDBVectorStore.from_local` (+6) |
-| CVE-2025-1753 | run-llama/llama_index | Command injection (CWE-77/78) | no / no |  | yes / no | `RagCLI.chat_engine_from_query_pipeline`, `RagCLI.handle_cli` |
+| CVE-2025-1750 | run-llama/llama_index | SQL injection (CWE-89) | yes / no | flag left | yes / no | `DuckDBLocalContext.__enter__`, `DuckDBLocalContext.__exit__`, `DuckDBVectorStore.__init__`, `DuckDBVectorStore.from_local` (+6) |
+| CVE-2025-1753 | run-llama/llama_index | Command injection (CWE-77/78) | yes / no | flag left | yes / no | `RagCLI.chat_engine_from_query_pipeline`, `RagCLI.handle_cli` |
 | CVE-2025-1793 | run-llama/llama_index | SQL injection (CWE-89) | no / no |  | no / no | `default_formatter` |
-| CVE-2025-25362 | explosion/spacy-llm | Template injection (CWE-1336) | no / no |  | yes / yes | `BuiltinTask.generate_prompts` |
+| CVE-2025-25362 | explosion/spacy-llm | Template injection (CWE-1336) | yes / no | no flag left | yes / yes | `BuiltinTask.generate_prompts` |
 | CVE-2025-3248 | langflow-ai/langflow | Code execution (CWE-94/95) | no / no |  | no / no | `post_validate_code` |
 | CVE-2025-46725, CVE-2025-46724 | langroid/langroid | Code execution (CWE-94/95) | yes / yes | flag left | yes / yes | `TableChatAgent.pandas_eval`, `VectorStore.compute_from_docs` |
 | CVE-2025-5120 | huggingface/smolagents | Code execution (CWE-94/95) | no / no |  | no / no | `safer_eval`, `safer_eval._check_return`, `evaluate_name` |
 | CVE-2025-64496 | open-webui/open-webui | Code execution (CWE-94/95) | no / no |  | no / no | `process_chat_response.response_handler.stream_body_handler` |
 | CVE-2025-65106 | langchain-ai/langchain | Template injection (CWE-1336) | no / no |  | yes / yes | `jinja2_formatter`, `_get_jinja2_variables_from_template`, `get_template_variables`, `_get_key` |
-| CVE-2025-67644 | langchain-ai/langgraph | SQL injection (CWE-89) | no / no |  | yes / no | `SqliteSaver.list`, `AsyncSqliteSaver.alist`, `_metadata_predicate`, `_validate_filter_key` (+4) |
-| CVE-2025-8709, CVE-2025-64104 | langchain-ai/langgraph | SQL injection (CWE-89) | no / no |  | yes / no | `BaseSqliteStore._prepare_batch_search_queries`, `BaseSqliteStore._get_filter_condition`, `SqliteStore._get_filter_condition` |
-| CVE-2026-10105 | agno-agi/agno | SQL injection (CWE-89) | no / no |  | yes / no | `Clickhouse.delete_by_metadata` |
+| CVE-2025-67644 | langchain-ai/langgraph | SQL injection (CWE-89) | yes / yes | flag left | yes / no | `SqliteSaver.list`, `AsyncSqliteSaver.alist`, `_metadata_predicate`, `_validate_filter_key` (+4) |
+| CVE-2025-8709, CVE-2025-64104 | langchain-ai/langgraph | SQL injection (CWE-89) | yes / no | flag left | yes / no | `BaseSqliteStore._prepare_batch_search_queries`, `BaseSqliteStore._get_filter_condition`, `SqliteStore._get_filter_condition` |
+| CVE-2026-10105 | agno-agi/agno | SQL injection (CWE-89) | yes / no | flag left | yes / no | `Clickhouse.delete_by_metadata` |
 | CVE-2026-10561 | langflow-ai/langflow | Code execution (CWE-94/95) | no / no |  | no / no | `PythonREPLToolComponent.build_tool.run_python_code`, `PythonREPLComponent.run_python_repl` |
 | CVE-2026-105697 | langflow-ai/langflow | Command injection (CWE-77/78) | no / no |  | no / no | `MCPServerConfig.validate_command`, `MCPServerConfig.validate_shell_wrapper_args`, `MCPServerConfig.validate_args`, `MCPServerConfig.validate_env` (+7) |
 | CVE-2026-113663 | ag2ai/ag2 | Command injection (CWE-77/78) | yes / yes | flag left | no / no | `ShellAdapter._filter`, `ShellAdapter.run`, `ShellAdapter._exec_async`, `contains_shell_operator` (+2) |
-| CVE-2026-115324 | mem0ai/mem0 | SQL injection (CWE-89) | no / no |  | yes / yes | `Databricks.insert`, `Databricks.delete`, `Databricks.update` |
+| CVE-2026-115324 | mem0ai/mem0 | SQL injection (CWE-89) | yes / yes | flag left | yes / yes | `Databricks.insert`, `Databricks.delete`, `Databricks.update` |
 | CVE-2026-25481 | langroid/langroid | Code execution (CWE-94/95) | no / no |  | no / no | `CommandValidator.visit_Call` |
 | CVE-2026-27966 | langflow-ai/langflow | Code execution (CWE-94/95) | no / no |  | no / no | `CSVAgentComponent.build_agent_response`, `CSVAgentComponent.build_agent` |
 | CVE-2026-33017 | langflow-ai/langflow | Code execution (CWE-94/95) | no / no |  | no / no | `build_public_tmp` |
