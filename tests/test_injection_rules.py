@@ -83,11 +83,36 @@ def test_sql_safe_lookalikes(src):
 
 
 def test_sql_severity_depends_on_reaching_execute():
-    executed = scan_source('def f(c, t):\n    c.execute(f"SELECT * FROM {t}")\n', "t.py")[0]
+    executed = scan_source('def f(cur, t):\n    cur.execute(f"SELECT * FROM {t}")\n', "t.py")[0]
     built = scan_source('def f(t):\n    return f"SELECT * FROM {t}"\n', "t.py")[0]
     assert executed["severity"] == "High" and "line 2" in executed["message"]
     assert built["severity"] == "Medium"
     assert executed["cwe"] == "CWE-89"
+
+
+@pytest.mark.parametrize("src,line", [
+    # database-like receivers count as SQL sinks even without a SQL keyword
+    ('def f(self, d):\n    self._conn.execute(f"SET home_directory=\'{d}\';")\n', 2),
+    ('def f(_conn, t):\n    return _conn.execute(f"SHOW {t};").fetchall()\n', 2),
+    ('def f(conn, w):\n    conn.cursor().execute("PRAGMA " + w)\n', 2),
+    ('def f(db_session, w):\n    db_session.execute(f"VACUUM {w}")\n', 2),
+])
+def test_sql_execute_on_database_receiver(src, line):
+    assert ("CANARY-SQL-001", line) in _hits(src)
+
+
+@pytest.mark.parametrize("src", [
+    # an agent or a code executor also has execute(): not SQL without a keyword
+    'def f(agent, task):\n    return agent.execute(f"Plan the trip to {task}")\n',
+    'def f(executor, code):\n    executor.execute(code + "\\n")\n',
+])
+def test_execute_on_non_database_receiver_is_not_sql(src):
+    assert "CANARY-SQL-001" not in _rules(src)
+
+
+def test_sql_keyword_on_non_database_receiver_is_medium():
+    f = scan_source('def f(client, t):\n    client.execute(f"SELECT * FROM {t}")\n', "t.py")
+    assert [(x["rule_id"], x["severity"]) for x in f] == [("CANARY-SQL-001", "Medium")]
 
 
 def test_sql_one_finding_per_build():
@@ -133,6 +158,34 @@ def test_ssti_true_positives(src, line):
     'from flask import render_template\ndef v(name):\n    return render_template("page.html", name=name)\n',
 ])
 def test_ssti_safe_lookalikes(src):
+    assert "CANARY-SSTI-001" not in _rules(src)
+
+
+@pytest.mark.parametrize("src,line", [
+    # sandboxed in one function, a plain Environment in another
+    ('from jinja2 import Environment\nfrom jinja2.sandbox import SandboxedEnvironment\n'
+     'def a(t):\n    env = SandboxedEnvironment()\n    return env.from_string(t)\n'
+     'def b(t):\n    env = Environment()\n    return env.from_string(t)\n', 8),
+    # sandboxed, then reassigned to a plain Environment in the same scope
+    ('from jinja2 import Environment\nfrom jinja2.sandbox import SandboxedEnvironment\n'
+     'def f(t):\n    env = SandboxedEnvironment()\n    env = Environment()\n'
+     '    return env.from_string(t)\n', 6),
+    # self.env sandboxed in one class, plain in another
+    ('from jinja2 import Environment\nfrom jinja2.sandbox import SandboxedEnvironment\n'
+     'class A:\n    def __init__(self):\n        self.env = SandboxedEnvironment()\n'
+     '    def r(self, t):\n        return self.env.from_string(t)\n'
+     'class B:\n    def __init__(self):\n        self.env = Environment()\n'
+     '    def r(self, t):\n        return self.env.from_string(t)\n', 12),
+])
+def test_sandbox_is_tracked_per_scope(src, line):
+    hits = _hits(src)
+    assert ("CANARY-SSTI-001", line) in hits
+    assert len([h for h in hits if h[0] == "CANARY-SSTI-001"]) == 1
+
+
+def test_module_level_sandbox_covers_functions():
+    src = ('from jinja2.sandbox import SandboxedEnvironment\nENV = SandboxedEnvironment()\n'
+           'def f(t):\n    return ENV.from_string(t)\n')
     assert "CANARY-SSTI-001" not in _rules(src)
 
 
@@ -189,7 +242,41 @@ def test_shell_safe_lookalikes(src):
     assert "CANARY-SHELL-001" not in _rules(src)
 
 
+@pytest.mark.parametrize("src", [
+    # a constant command joined from constant pieces
+    'import os\nos.system(" ".join(["ls", "-l"]))\n',
+])
+def test_shell_constant_join(src):
+    assert "CANARY-SHELL-001" not in _rules(src)
+
+
 # ---------------------------------------------------------------- plumbing
+
+@pytest.mark.parametrize("src", [
+    'import os, shlex\ndef f(p):\n    os.system("rm -rf " + shlex.quote(p))\n',
+    'import os, shlex\ndef f(p):\n    os.system(f"ls {shlex.quote(p)}")\n',
+    'import subprocess, shlex\ndef f(args):\n    subprocess.run(shlex.join(args), shell=True)\n',
+    'import os, shlex\ndef f(args):\n    os.system(" ".join(shlex.quote(a) for a in args))\n',
+])
+def test_shell_quoted_with_shlex_is_low(src):
+    f = [x for x in scan_source(src, "t.py") if x["rule_id"] == "CANARY-SHELL-001"]
+    assert len(f) == 1 and f[0]["severity"] == "Low"
+    assert "quoted with shlex, verify" in f[0]["message"]
+
+
+def test_shell_partly_quoted_stays_high():
+    src = 'import os, shlex\ndef f(a, b):\n    os.system(f"cp {shlex.quote(a)} {b}")\n'
+    assert scan_source(src, "t.py")[0]["severity"] == "High"
+
+
+@pytest.mark.parametrize("src,rule", [
+    ('from subprocess import *\ndef f(c):\n    run(c, shell=True)\n', "CANARY-SHELL-001"),
+    ('from os import *\ndef f(c):\n    system(c)\n', "CANARY-SHELL-001"),
+    ('from jinja2 import *\ndef f(t):\n    return Template(t).render()\n', "CANARY-SSTI-001"),
+])
+def test_star_imports_resolved(src, rule):
+    assert rule in _rules(src)
+
 
 def test_syntax_error_returns_empty():
     assert scan_source("def (:\n", "t.py") == []

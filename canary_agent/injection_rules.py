@@ -57,6 +57,11 @@ _SQL_RE = re.compile(
 # code they are as often a retriever or an agent as a database client.
 _SQL_EXEC = {"execute", "executemany", "executescript", "exec_driver_sql",
              "read_sql", "read_sql_query", "mogrify"}
+# `execute` and `executemany` are generic names (an agent, an executor, a tool):
+# they count as a SQL sink only on a receiver named like a database handle.
+_GENERIC_EXEC = {"execute", "executemany"}
+_DB_RECEIVER = re.compile(r"^_*(\w+_)?(cur|cursor|conn|connection|con|db|database|session|engine)$",
+                          re.IGNORECASE)
 # Wrappers that pass a SQL string through unchanged (sqlalchemy.text).
 _SQL_WRAP = {"text"}
 # Interpolating these never carries text: a count, a number, a placeholder list.
@@ -86,6 +91,7 @@ _TEMPLATE_CLASSES = {"jinja2.Template", "jinja2.environment.Template",
                      "django.template.base.Template"}
 _RENDER_STRING = {"flask.render_template_string", "flask.templating.render_template_string"}
 _SANDBOX = re.compile(r"sandbox", re.IGNORECASE)
+_STAR_TARGETS = _SHELL_ALWAYS | _SHELL_OPTIONAL | _TEMPLATE_CLASSES | _RENDER_STRING
 _FMT_PARAM = re.compile(r"(template|tmpl|fmt|format_str)", re.IGNORECASE)
 
 
@@ -100,6 +106,13 @@ def _aliases(tree: ast.AST) -> Dict[str, str]:
                 out[a.asname or a.name.split(".")[0]] = a.name if a.asname else a.name.split(".")[0]
         elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
             for a in node.names:
+                if a.name == "*":
+                    # `from subprocess import *`: bind the sinks this module knows
+                    for q in _STAR_TARGETS:
+                        mod, _, attr = q.rpartition(".")
+                        if mod == node.module:
+                            out.setdefault(attr, q)
+                    continue
                 out[a.asname or a.name] = f"{node.module}.{a.name}"
     return out
 
@@ -174,6 +187,10 @@ def _is_static(node: Optional[ast.AST], consts: Dict[str, str]) -> bool:
         return _is_static(node.left, consts) and _is_static(node.right, consts)
     if isinstance(node, (ast.List, ast.Tuple)):
         return all(_is_static(e, consts) for e in node.elts)
+    # " ".join(["ls", "-l"]): constant pieces joined by a constant separator
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
+            and node.func.attr == "join" and len(node.args) == 1 and not node.keywords:
+        return _is_static(node.func.value, consts) and _is_static(node.args[0], consts)
     return False
 
 
@@ -311,8 +328,20 @@ def _is_message(node: ast.AST, parents: Dict[ast.AST, ast.AST]) -> bool:
     return False
 
 
+def _db_receiver(func: ast.AST) -> bool:
+    """`cur.execute`, `self._conn.execute`, `conn.cursor().execute`."""
+    if not isinstance(func, ast.Attribute):
+        return False
+    recv = func.value
+    name = _last(recv.func) if isinstance(recv, ast.Call) else _last(recv)
+    return bool(_DB_RECEIVER.match(name))
+
+
 def _sql_sink_arg(call: ast.Call) -> Optional[ast.AST]:
-    if _last(call.func) not in _SQL_EXEC or not call.args:
+    name = _last(call.func)
+    if name not in _SQL_EXEC or not call.args:
+        return None
+    if name in _GENERIC_EXEC and not _db_receiver(call.func):
         return None
     arg = call.args[0]
     if isinstance(arg, ast.Call) and _last(arg.func) in _SQL_WRAP and arg.args:
@@ -396,18 +425,37 @@ def _scan_sql(tree, consts, parents, filename) -> List[Dict[str, Any]]:
 
 # ---------------------------------------------------------------- templates
 
-def _sandboxed_names(tree: ast.AST) -> Set[str]:
-    """Names and `self.x` attributes bound to a sandboxed Jinja environment."""
-    out: Set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.Assign, ast.AnnAssign)) and isinstance(node.value, ast.Call) \
-                and _SANDBOX.search(_last(node.value.func)):
-            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            for t in targets:
-                d = _dotted(t)
-                if d:
-                    out.add(d)
+def _bindings(nodes: Iterable[ast.AST], prefix: str = "") -> Dict[str, List[bool]]:
+    """name -> one flag per assignment to it: True when the value is a sandboxed
+    Jinja environment. Only targets starting with `prefix` are kept."""
+    out: Dict[str, List[bool]] = {}
+    for node in nodes:
+        if isinstance(node, ast.Assign):
+            targets = node.targets
+        elif isinstance(node, (ast.AnnAssign, ast.AugAssign)) and node.value is not None:
+            targets = [node.target]
+        else:
+            continue
+        sandboxed = isinstance(node.value, ast.Call) and bool(_SANDBOX.search(_last(node.value.func)))
+        for t in targets:
+            d = _dotted(t)
+            if d and d.startswith(prefix):
+                out.setdefault(d, []).append(sandboxed)
     return out
+
+
+def _is_sandboxed(name: str, local: Dict[str, List[bool]], module: Dict[str, List[bool]],
+                  klass: Dict[str, List[bool]]) -> bool:
+    """True only when every assignment to the receiver, in the scope that owns
+    it, is a sandboxed environment: `self.x` in its class, a plain name in its
+    function, or in the module when the function never assigns it."""
+    if name.startswith("self."):
+        flags = klass.get(name)
+    elif "." in name:
+        return False
+    else:
+        flags = local.get(name) if name in local else module.get(name)
+    return bool(flags) and all(flags)
 
 
 def _template_arg(call: ast.Call, *names: str) -> Optional[ast.AST]:
@@ -428,10 +476,21 @@ def _params(fn: ast.AST) -> Set[str]:
 
 def _scan_templates(tree, aliases, consts, filename) -> List[Dict[str, Any]]:
     out = []
-    sandboxed = _sandboxed_names(tree)
     uses_jinja = any(v == "jinja2" or v.startswith("jinja2.") for v in aliases.values())
+    module_bind = _bindings(_own_nodes(tree))
+    # self.x bindings per class, from every method of that class
+    class_bind: Dict[ast.AST, Dict[str, List[bool]]] = {}
+    owner: Dict[ast.AST, ast.AST] = {}
+    for cls in ast.walk(tree):
+        if isinstance(cls, ast.ClassDef):
+            class_bind[cls] = _bindings(ast.walk(cls), "self.")
+            for item in cls.body:
+                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    owner[item] = cls
     for scope in _functions(tree):
         params = _params(scope)
+        local_bind = _bindings(_own_nodes(scope)) if scope is not tree else module_bind
+        self_bind = class_bind.get(owner.get(scope), {})
         for n in _own_nodes(scope):
             if not isinstance(n, ast.Call):
                 continue
@@ -452,7 +511,7 @@ def _scan_templates(tree, aliases, consts, filename) -> List[Dict[str, Any]]:
                 # SandboxedEnvironment and subclasses named after it
                 if isinstance(recv, ast.Call) and _SANDBOX.search(_last(recv.func)):
                     continue
-                if _dotted(recv) in sandboxed:
+                if _is_sandboxed(_dotted(recv), local_bind, module_bind, self_bind):
                     continue
                 arg, what = _template_arg(n, "source"), "Environment.from_string()"
             elif any(k.arg == "template_format" and isinstance(k.value, ast.Constant)
@@ -519,6 +578,15 @@ def _scan_shell(tree, aliases, consts, filename) -> List[Dict[str, Any]]:
         cmd = _template_arg(n, "args", "cmd", "command")
         if cmd is None or _is_static(cmd, consts):
             continue
+        if _shlex_quoted(cmd, aliases, consts):
+            out.append(_finding(
+                "CANARY-SHELL-001", "Low", "CWE-78", "ASI-05 Code Execution",
+                n.lineno, filename,
+                f"{q}() runs a command built from non-constant values through a "
+                "shell; every value is quoted with shlex, verify. Quoting is easy "
+                "to get wrong (a quoted option can still be an option); an "
+                "argument list without shell=True removes the question."))
+            continue
         out.append(_finding(
             "CANARY-SHELL-001", "High", "CWE-78", "ASI-05 Code Execution",
             n.lineno, filename,
@@ -527,6 +595,31 @@ def _scan_shell(tree, aliases, consts, filename) -> List[Dict[str, Any]]:
             "Pass an argument list without shell=True (subprocess.run([...])) and "
             "never build the command string from input."))
     return out
+
+
+_QUOTERS = {"shlex.quote", "shlex.join", "pipes.quote"}
+
+
+def _shlex_quoted(cmd: ast.AST, aliases: Dict[str, str], consts: Dict[str, str]) -> bool:
+    """Every non-constant piece of the command goes through shlex.quote/join."""
+    def quoted(x):
+        return isinstance(x, ast.Call) and _qualname(x.func, aliases) in _QUOTERS
+    if quoted(cmd):
+        return True
+    # " ".join(shlex.quote(a) for a in args) / " ".join(["git", shlex.quote(x)])
+    if isinstance(cmd, ast.Call) and _last(cmd.func) == "join" and len(cmd.args) == 1:
+        arg = cmd.args[0]
+        if isinstance(arg, (ast.ListComp, ast.GeneratorExp)):
+            return quoted(arg.elt)
+        if isinstance(arg, (ast.List, ast.Tuple)):
+            dyn = [e for e in arg.elts if not _is_static(e, consts)]
+            return bool(dyn) and all(quoted(e) for e in dyn)
+        return False
+    built = _sql_build(cmd, consts)
+    if built is None:
+        return False
+    dyn = [d for d in built[1] if not _is_static(d, consts)]
+    return bool(dyn) and all(quoted(d) for d in dyn)
 
 
 # ---------------------------------------------------------------- entry points

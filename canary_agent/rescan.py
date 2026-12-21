@@ -72,7 +72,9 @@ def detectors(path: str) -> List[dict]:
                 "line": ln,
                 "snippet": _snippet_for(fn, ln),
                 "explanation": f.get("message", ""),
-                "owasp": f.get("owasp_agentic") or f.get("owasp_llm", ""),
+                # canary's own `owasp` field is the LLM Top 10; keep that
+                # taxonomy when a detector gives it (the ASI class is in owasp.py)
+                "owasp": f.get("owasp_llm") or f.get("owasp_agentic", ""),
                 "cwe": f.get("cwe", ""),
                 "source": "canary-agent",
                 "source_line": f.get("source_line"),
