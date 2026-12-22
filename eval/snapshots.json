@@ -1,0 +1,12 @@
+{
+  "google/adk-samples": "d079ffce2046e22641eb3110cab52c8e976d038f",
+  "openai/openai-agents-python": "125efa029b4bfd84238bd2c4fd69c3406f802663",
+  "anthropics/anthropic-cookbook": "9c1e493ddd2b82df399d2a61b9c806c539e18be6",
+  "vanna-ai/vanna": "365d0617c1a4567ffee1b19b40c27feb4206bfcf",
+  "crewAIInc/crewAI-examples": "da94a91e691e1cf5b3151416bb15b5b62729bea8",
+  "langchain-ai/chat-langchain": "496a85d6a12ce6628918d881c34f2a504c1d323e",
+  "Chainlit/cookbook": "218e4f9a1837a46fcaaf40b3ca3033d71b7fe66e",
+  "pydantic/pydantic-ai": "69ea1e57201ed59e7d30fbe4a7590d193acecce0",
+  "mem0ai/mem0": "b7ad69afda6b6ed030347c66d48a13e4de9dec08",
+  "langchain-ai/open_deep_research": "1b7d2e80db9faa586165c60e09096dbbfd483a64"
+}

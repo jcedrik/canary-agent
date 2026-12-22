@@ -1,10 +1,10 @@
-"""Evaluate the triage agent against hand-reviewed ground truth.
+"""Evaluate the triage agent against first-pass labels.
 
-labels.csv carries 77 findings that JC labelled TP/FP by hand while building
-canary's benchmark. This harness runs the triage agent over those same
-findings and measures how often the agent's verdict matches the expert label,
-and how much the agent would improve precision if you kept only what it calls
-a true positive.
+labels.csv carries 77 findings labelled TP/FP in a first pass while building
+canary's benchmark (assistant-reviewed, every row marked "to confirm"). This
+harness runs the triage agent over those same findings and measures how often
+the agent's verdict matches the label, and how much the agent would improve
+precision if you kept only what it calls a true positive.
 
     # offline, no key, no spend:
     CANARY_AGENT_MOCK=1 python eval/run_eval.py
@@ -85,7 +85,7 @@ def _pct(x):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Triage agent eval against expert labels.")
+    ap = argparse.ArgumentParser(description="Triage agent eval against first-pass labels.")
     ap.add_argument("--labels", default=LABELS)
     ap.add_argument("--rule", default="", help="restrict to one rule id")
     ap.add_argument("--limit", type=int, default=0, help="cap number of findings")

@@ -19,7 +19,7 @@ deterministic scanner disposes.
 > written and published *before* the hackathon. It is used here as an
 > off-the-shelf input: `canary-agent` consumes canary's JSON findings. **Every
 > line in this repository is new work built during the hackathon:** the Muse
-> Spark triage, the fix-and-verify loop, the evaluation against expert labels,
+> Spark triage, the fix-and-verify loop, the evaluation against labelled findings,
 > and the Muse Code MCP server. The demo video shows only this new layer.
 
 ## The agent
@@ -95,10 +95,11 @@ file lands on disk.
 
 ## Why this is measurable, not a vibe
 
-The scanner's benchmark already carries **77 findings hand-reviewed TP/FP** by
-the author. The eval harness runs the triage agent over those same findings and
-reports how often it agrees with expert review, and how much precision improves
-if you keep only what the agent calls a true positive.
+The scanner's benchmark carries **77 findings with first-pass labels** (true or
+false positive, assistant-reviewed, not yet confirmed by a human reviewer). The
+eval harness runs the triage agent over those same findings and reports how
+often it agrees with the label, and how much precision improves if you keep
+only what the agent calls a true positive.
 
 ```bash
 # offline, no API key, no spend (mock backend, for building the pipeline):
@@ -113,13 +114,30 @@ The mock backend exists only so the pipeline can be built before credits land;
 its numbers are labelled MOCK and mean nothing. Real numbers come from the live
 run.
 
-**Live result (muse-spark-1.3, 77 findings):** 90% agreement with expert labels,
-95% precision, 89% recall, F1 92%. On the high-signal rules you gate a build on
-(prompt injection, PII), **97% precision / 91% recall**. Each confirmed finding
-is ranked by exploitability (reaches a tool/shell, a secret, or only its own
-output), and the agent caught false positives in the benchmark's own labels,
-verified against the source. Full methodology and numbers in
-[`eval/EVAL.md`](eval/EVAL.md).
+**Live result (muse-spark-1.3, 77 findings):** 90% agreement with the labels,
+95% precision, 89% recall, F1 92%. Keeping all 77 would give 57% precision: the
+agent rejects 33, abstains on 3, and 5 of those 36 are labelled real. Each
+confirmed finding is ranked by exploitability (reaches a tool/shell, a secret,
+or only its own output). The prompt was improved on these same findings, so this
+is not a held-out score. Method and numbers in [`eval/EVAL.md`](eval/EVAL.md).
+
+**Six of the 8 errors were made on wrong or missing code.** Going back to the
+commit canary scanned showed that 7 code windows came from another version of
+the file, and that 6 findings were judged on one line with no context:
+
+| What the model was shown | Findings | Agreement |
+|---|---:|---:|
+| exactly the code that was scanned | 64 | 62 |
+| code from another version of the file | 7 | 4 |
+| one line, no code around it | 6 | 3 |
+
+An earlier version of this README said the agent had caught 3 label errors.
+That was wrong: the agent had been shown other code than the code that was
+labelled. The dataset is now rebuilt from the pinned commits
+(`eval/build_windows.py`), which refuses any line that is not the scanned one.
+Whether the agent gets those 6 right on the real code is not measured yet, so
+90% stays the headline until the run is repeated. Every error, one by one:
+[`eval/ERRORS.md`](eval/ERRORS.md).
 
 ## Quickstart
 
@@ -217,7 +235,7 @@ non-constant string). The taint and injection rules also carry a CWE.
 
 ## Status
 
-- [x] Triage with exploitability ranking, measured against 77 expert labels
+- [x] Triage with exploitability ranking, measured against 77 first-pass labels
 - [x] Fix-and-verify loop (patch -> canary re-scan -> accept only if cleared)
 - [x] Agentic context lookups across files when a snippet is ambiguous
 - [x] MCP server for Muse Code (scan-as-you-code)
@@ -236,7 +254,8 @@ non-constant string). The taint and injection rules also carry a CWE.
   (`canary_agent/mcp_live.py`)
 - [x] CI/PR gate: a GitHub composite action that scans, triages, and fails the
   build when a confirmed finding reaches a tool/shell or a secret (`action.yml`)
-- [x] Expert labeling workflow with explicit provenance (`eval/label.py`)
+- [x] Error analysis split by what the model was shown (`eval/analyze.py`)
+- [x] Labeling workflow with explicit provenance (`eval/label.py`)
 - [x] Deterministic evidence trail, kept separate from the model's judgment
   (`canary_agent/evidence.py`)
 - [x] SEC-005 noise filter for fixtures and placeholders (`canary_agent/refine.py`)
@@ -255,8 +274,10 @@ python -m canary_agent.ci . --summary-out $GITHUB_STEP_SUMMARY # CI gate
   cross-file context at triage time to complement it)
 - Rogue-agent (ASI-10) and multi-agent trust detectors
 - More rule families and languages
-- A larger, multi-reviewer evaluation set (the labeling workflow ships; the
-  expert pass is ongoing)
+- Repeat the live run on the rebuilt dataset, and measure what the repo lookups
+  add over a single call (`eval/compare_modes.py`, needs a model key)
+- Human-confirmed labels, then a larger, multi-reviewer set (the labeling
+  workflow ships; no label is confirmed yet)
 - Validation on real bug-bounty / disclosure targets (a track record takes time
   and responsible disclosure, so it is deliberately out of scope for the demo)
 
