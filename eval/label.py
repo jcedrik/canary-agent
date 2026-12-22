@@ -7,7 +7,7 @@ records YOUR verdict, writing a separate file whose every row is marked
 `provenance=expert`. Nothing here fabricates a label; it only captures yours.
 
     # review candidates, write confirmed labels
-    python eval/label.py --out eval/labels_expert.csv
+    python eval/label.py --source eval/labeled_with_context.json --out eval/labels_expert.csv
 
     # pull from the wild candidate pool instead of labels.csv
     python eval/label.py --source eval/wild_findings.json --out eval/labels_expert.csv
@@ -109,7 +109,9 @@ def main() -> int:
         print(f"  {c.get('file')}:{c.get('line')}")
         ctx = c.get("_context") or ""
         if ctx:
-            for ln in ctx.splitlines()[: args.context_lines * 2]:
+            lines = ctx.splitlines()
+            at = next((k for k, ln in enumerate(lines) if ln.startswith(">>")), 0)
+            for ln in lines[max(0, at - args.context_lines): at + args.context_lines + 1]:
                 print(f"    | {ln}")
         else:
             print(f"    > {c.get('snippet','').strip()}")
