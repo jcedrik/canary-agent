@@ -134,13 +134,13 @@ model, same findings, three ways to show it the code:
 Against the plain window the lookups win 2 findings and lose 10 (exact McNemar,
 p = 0.039, one run). One of the 10 is a reply with no verdict; without it,
 p = 0.065. All 10 come from one rule, missing output guardrails, and 6 from one
-repo. Either the model confirms too easily once it has seen the callers, or
+repo. Either the model confirms too easily once it has searched the repo, or
 those labels are wrong: a person has to settle them. Finding by finding:
 [`eval/MODES.md`](eval/MODES.md).
 
 This run also exposed a mistake in the CI gate: it was sending the flagged line
-alone, the first row of the table. The gate, the CLI and the MCP server now all
-send 15 lines on each side (it was 8 for the last two).
+alone, the first row of the table. For source files, the gate, the CLI and the
+MCP server now all send 15 lines on each side (it was 8 for the last two).
 
 The first live run gave 90%. Going back to the commit canary scanned showed that
 13 of the 77 findings had been judged on wrong or missing code, and that 6 of
@@ -232,10 +232,14 @@ limited in code, not by the prompt:
   anything outside the repo, and returns source files only, judged by the file
   a link leads to. A `.env` does not go to the API that way, even through a
   committed `x.py -> .env`. (`context_agent.py`)
-- Triage sends the lines around a finding, as they are, for source files only.
-  For a finding in anything else, a `.env` included, it sends the scanner's
-  snippet, where the key is masked. A secret written in source code near a
-  finding is sent. (`context.py`)
+- Triage sends the lines around a finding for source files only. For a finding
+  in anything else, a `.env` included, it sends the scanner's snippet.
+- Before code is sent for triage, by the window or by `fetch_context`, values
+  shaped like known keys, and quoted values given to a name like `api_key` or
+  `password`, are masked. A secret with neither the shape nor the name still
+  gets through. (`context.py`)
+- Asking for a fix sends the whole file unmasked, since the model has to return
+  it whole. (`fixers.py`)
 - Running the project's tests after a fix runs that project's code. It only
   happens when you pass `project_dir`, without a shell, and without variables
   that look like credentials (by name, or a URL with a login in it). It is not

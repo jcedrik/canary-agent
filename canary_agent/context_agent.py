@@ -22,7 +22,7 @@ import re
 from typing import Dict, Any, List
 
 from .config import Config
-from .context import CODE_EXT as _CODE_EXT
+from .context import CODE_EXT as _CODE_EXT, mask_secrets
 from .model_client import ModelClient, SYSTEM_PROMPT, build_user_prompt
 from .schema import Finding, Verdict
 from .triage import triage_finding
@@ -166,7 +166,7 @@ def _run(finding: Finding, client: ModelClient, repo_root: str,
                 args = json.loads(tc.function.arguments or "{}")
             except json.JSONDecodeError:
                 args = {}
-            result = _resolve(repo_root, args)
+            result = mask_secrets(_resolve(repo_root, args))
             lookups += 1
             messages.append({"role": "tool", "tool_call_id": tc.id,
                              "content": result[:6000]})

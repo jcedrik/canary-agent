@@ -322,6 +322,8 @@ def test_the_documents_quote_the_mode_run():
     before, after = load("labeled_with_context_v1.json"), load("labeled_with_context.json")
     bad = [w for w, x, y in zip(win, before, after)
            if (w["file"], w["line"]) in missed and x["code_context"] != y["code_context"]]
+    from canary_agent.context import mask_secrets
+    changed = sum(mask_secrets(r["code_context"]) != r["code_context"] for r in after)
     lost = [w for r, w in zip(run["lookups"], win) if w["agent"] == w["gold"] and r["agent"] != r["gold"]]
     assert {w["rule_id"] for w in lost} == {"CANARY-GR-001"}
     vanna = sum(w["repo"] == "vanna-ai/vanna" for w in lost)
@@ -361,7 +363,8 @@ def test_the_documents_quote_the_mode_run():
         f"{metrics(run['lookups'])['agree']}/77, for {calls['lookups']} calls instead of {calls['window']}.",
         f"lose {c['only_a']} (p = {p:.3f})", f"without it p = {p_without:.3f}",
         f"The window makes {77 - m['agree']} errors. Even perfect lookups would win {77 - m['agree']} to 0, "
-        f"p = {compare_modes.mcnemar(77 - m['agree'], 0) + 1e-9:.3f}",
+        f"p = {compare_modes.mcnemar(77 - m['agree'], 0):.4f}",
+        f"{changed} of the 77 windows would be different",
         f"alone by {m['agree'] - metrics(run['snippet'])['agree']} findings",
     ])
     for rule in sorted({r["rule_id"] for r in win}):

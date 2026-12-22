@@ -121,10 +121,10 @@ Against the window the lookups win 2 findings and lose 10 (p = 0.039); one of th
 
 All 10 are GR-001 findings labelled false. That rule says a model call has no
 visible output guardrail, and the prompt asks the model to confirm it only when
-untrusted data is in play. After reading the callers, the reasons it gives are
-that some of them pass user data. Two readings are possible: it confirms too
-easily, or the label was given without looking at the callers and is wrong. This
-run cannot tell which.
+untrusted data is in play. In 9 of the 10 the reason it gives is that the
+messages can carry user data; the other has no reason. Two readings are possible:
+it confirms too easily, or the label was given without looking further than the
+call and is wrong. This run cannot tell which.
 
 What it cannot show:
 
@@ -132,7 +132,7 @@ What it cannot show:
   lookups. That favours the window.
 - The lookup loop also has a longer system prompt, no JSON response format, and
   at most 4 turns before it must answer.
-- The window makes 5 errors. Even perfect lookups would win 5 to 0, p = 0.063, so
+- The window makes 5 errors. Even perfect lookups would win 5 to 0, p = 0.0625, so
   this set could show the lookups to be worse, never better.
 - 6 of the 10 come from one repo, and the test counts them as independent.
 - One run, one model.
@@ -168,6 +168,8 @@ silently absorb unconfirmed candidates.
   None is confirmed yet.
 - 2 of the 44 findings labelled real are rejected (both GR-001).
 - One run. Three verdicts out of 64 changed between two runs on the same text.
+- The tool now masks secrets before it sends code (`context.py`). This run did not:
+  2 of the 77 windows would be different, the two SEC-005 findings.
 - SEC-005 (generic `api_key`) is a weak rule; with n=2 here (both labelled false,
   one confirmed) it is noise, and canary rates it low-value.
 

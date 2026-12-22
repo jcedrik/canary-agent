@@ -232,13 +232,14 @@ def render(done: dict) -> str:
          "| Compared | Right only with the first | Right only with the second | Exact McNemar |", "|---|---:|---:|---:|",
          f"| window, snippet | {snip['only_b']} | {snip['only_a']} | {_p(snip['p'])} |",
          f"| window, lookups | {vs['only_a']} | {vs['only_b']} | {_p(vs['p'])} |",
-         f"| window, lookups, leaving out the {len(silent)} where the lookups gave no verdict | "
-         f"{vs['only_a'] - len(silent)} | {vs['only_b']} | {_p(without)} |", "",
+         *([f"| window, lookups, leaving out the {len(silent)} where the lookups gave no verdict | "
+            f"{vs['only_a'] - len(silent)} | {vs['only_b']} | {_p(without)} |"] if silent else []), "",
          "The test counts each finding as independent. Findings from one repo are not, so the real "
          "uncertainty is larger.", "",
          "## By rule and label", "", by_rule(results), "",
          "## Where window and lookups differ", "",
-         f"Findings the window gets right and the lookups do not, by rule: {count(3)}. By repo: {count(0)}.", "",
+         *([f"Findings the window gets right and the lookups do not, by rule: {count(3)}. "
+            f"By repo: {count(0)}.", ""] if lost else []),
          "| Finding | Rule | Label | window | lookups |", "|---|---|---|---|---|"]
     for k in differ:
         w.append(f"| `{k[0]}` `{k[1]}:{k[2]}` | {k[3]} | {window[k]['gold']} | {window[k]['agent']} | {lookups[k]['agent']} |")
