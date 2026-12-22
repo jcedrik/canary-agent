@@ -53,6 +53,7 @@ MODES = ("snippet", "window", "lookups")
 DATASET = os.path.join(HERE, "labeled_with_context.json")
 OUT = os.path.join(HERE, "modes_results.json")
 REPORT = os.path.join(HERE, "MODES.md")
+SECOND = os.path.join(HERE, "second_look.json")
 
 
 class CountingClient(ModelClient):
@@ -200,6 +201,17 @@ def against_first_run(window: list) -> dict:
     return out
 
 
+def second_look(results: list) -> list:
+    """The same verdicts, scored against the labels of second_look.json where
+    it has one."""
+    with open(SECOND, encoding="utf-8") as fh:
+        new = {key(f): f for f in json.load(fh)["findings"]}
+    for r in results:
+        if key(r) in new:
+            assert new[key(r)]["first"] == r["gold"], key(r)
+    return [dict(r, gold=new[key(r)]["second"]) if key(r) in new else r for r in results]
+
+
 def render(done: dict) -> str:
     """MODES.md. Facts only, all of them from the data: what they may mean is
     written by hand in EVAL.md."""
@@ -244,6 +256,7 @@ def render(done: dict) -> str:
     for k in differ:
         w.append(f"| `{k[0]}` `{k[1]}:{k[2]}` | {k[3]} | {window[k]['gold']} | {window[k]['agent']} | {lookups[k]['agent']} |")
     w += ["", "`?` is no verdict: an abstention, or a reply that could not be read.", "",
+          *second_look_section(results, set(differ)),
           "## The window against the first live run", "",
           "| Text shown to the model | Findings | Right in the first run | Right now | Verdict changed |",
           "|---|---:|---:|---:|---:|",
@@ -251,6 +264,34 @@ def render(done: dict) -> str:
           f"| rebuilt from the scanned commit | {first['rebuilt']} | {first['rebuilt_before']} | "
           f"{first['rebuilt_after']} | {first['rebuilt_flipped']} |", ""]
     return "\n".join(w)
+
+
+def second_look_section(results: list, disputed: set) -> list:
+    with open(SECOND, encoding="utf-8") as fh:
+        found = json.load(fh)["findings"]
+    if {key(f) for f in found} != disputed:
+        raise SystemExit("second_look.json is about other findings than this run disputes")
+    again = second_look(results)
+    vs = compare(again, "window", "lookups")
+    w = ["## A second look at them", "",
+         f"The source of these {len(found)} was read again, following the output to where it is used. "
+         f"{sum(f['first'] != f['second'] for f in found)} labels change. Who read them, and by which rule: "
+         "[`second_look.json`](second_look.json). The headline keeps the first labels: only disputed "
+         "findings were read again, so a score on the new ones is not a fair measure.", "",
+         "| Finding | First label | Second look | Why |", "|---|---|---|---|"]
+    for f in found:
+        mark = "**" if f["first"] != f["second"] else ""
+        w.append(f"| `{f['repo']}` `{f['file']}:{f['line']}` | {f['first']} | {mark}{f['second']}{mark} | {f['reason']} |")
+    agree = {m: sum(r["agent"] == r["gold"] for r in again if r["mode"] == m) for m in ("window", "lookups")}
+    broad = [dict(r, gold="TP") if key(r) in disputed and r["rule_id"] == "CANARY-GR-001"
+             and not r["file"].endswith("legacy/graph.py") else r for r in results]
+    wide = compare(broad, "window", "lookups")
+    right = {m: sum(r["agent"] == r["gold"] for r in broad if r["mode"] == m) for m in ("window", "lookups")}
+    return w + ["", f"With these labels: window {agree['window']}/{vs['n']}, lookups {agree['lookups']}/{vs['n']}. "
+                f"{vs['only_a']} right only with the window, {vs['only_b']} only with the lookups, exact McNemar {_p(vs['p'])}.", "",
+                "It depends on how the rule is read. If any unfiltered output that reaches a caller counts, all the "
+                f"disputed GR-001 findings but `legacy/graph.py`, which has a schema, are true: window {right['window']}/{vs['n']}, "
+                f"lookups {right['lookups']}/{vs['n']}, {wide['only_a']} against {wide['only_b']}, {_p(wide['p'])}.", ""]
 
 
 def main() -> int:

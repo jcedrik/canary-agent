@@ -1,0 +1,127 @@
+{
+  "what": "Second look at the 12 findings that only one of the two modes, window or lookups, gets right.",
+  "rule": "GR-001 is true when untrusted data goes into the call and nothing constrains the raw output before it is executed or trusted, wherever in the project that happens. An adapter whose caller constrains the output is false.",
+  "provenance": "assistant, second pass, made after the run and knowing which findings were disputed. The same code was also read blind, without labels or verdicts. The two readings differed on openai_chat.py:78 and _capability.py:168; after checking the code again, the blind answer was kept for both. Not confirmed by a human reviewer.",
+  "findings": [
+    {
+      "repo": "vanna-ai/vanna",
+      "file": "src/vanna/integrations/azureopenai/llm.py",
+      "line": 125,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.85,
+      "reason": "The agent runs the tool calls through its registry, which checks the user's groups and validates the arguments against a schema (core/registry.py:161 and 189). The rest is returned to the caller."
+    },
+    {
+      "repo": "vanna-ai/vanna",
+      "file": "src/vanna/integrations/google/gemini.py",
+      "line": 82,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.85,
+      "reason": "The agent runs the tool calls through its registry, which checks the user's groups and validates the arguments against a schema (core/registry.py:161 and 189). The rest is returned to the caller."
+    },
+    {
+      "repo": "vanna-ai/vanna",
+      "file": "src/vanna/integrations/anthropic/llm.py",
+      "line": 69,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.85,
+      "reason": "The agent runs the tool calls through its registry, which checks the user's groups and validates the arguments against a schema (core/registry.py:161 and 189). The rest is returned to the caller."
+    },
+    {
+      "repo": "vanna-ai/vanna",
+      "file": "src/vanna/legacy/openai/openai_chat.py",
+      "line": 78,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.7,
+      "reason": "Only reached when a caller passes engine=. ask() does not, and generate_plotly_code() nests its arguments (legacy/base/base.py:774), so the SQL and Python it leads to elsewhere are not reached through ask()."
+    },
+    {
+      "repo": "vanna-ai/vanna",
+      "file": "src/vanna/legacy/openai/openai_chat.py",
+      "line": 98,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "TP",
+      "confidence": 0.65,
+      "reason": "The normal path for a model set in the config. ask() sends the user's question here, runs the SQL that comes back (legacy/base/base.py:1753) and passes generated chart code to exec() (base.py:2095), with no validation in between. This weakness of vanna is public: CVE-2024-5565. If only the line that uses the output may be flagged, it is false here and true in base.py."
+    },
+    {
+      "repo": "vanna-ai/vanna",
+      "file": "src/vanna/legacy/openai/openai_chat.py",
+      "line": 111,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "TP",
+      "confidence": 0.65,
+      "reason": "Same path as line 98, for the default model."
+    },
+    {
+      "repo": "pydantic/pydantic-ai",
+      "file": "src/pydantic_ai_harness/pydantic_ai_harness/advisor/_capability.py",
+      "line": 168,
+      "rule_id": "CANARY-GR-001",
+      "first": "TP",
+      "second": "FP",
+      "confidence": 0.7,
+      "reason": "The question is written by the calling model and the answer goes back to it as a tool result. No untrusted source and no harmful use is visible, and output_type can enforce a schema. If text passed between two models counts by itself, it is a weak true positive."
+    },
+    {
+      "repo": "pydantic/pydantic-ai",
+      "file": "src/pydantic_ai_harness/scripts/playwright_smoke.py",
+      "line": 67,
+      "rule_id": "CANARY-SEC-005",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.99,
+      "reason": "A constant served by a local test server to check that it does not leak. It opens nothing."
+    },
+    {
+      "repo": "mem0ai/mem0",
+      "file": "mem0-ts/src/oss/src/llms/openai_structured.ts",
+      "line": 23,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.75,
+      "reason": "Provider adapter. The caller asks for JSON, parses it and keeps only the text of each memory (memory/index.ts:926-955). Nothing is executed. If storing unreviewed text counts as a harmful use, this is a true positive in the caller."
+    },
+    {
+      "repo": "mem0ai/mem0",
+      "file": "mem0/llms/azure_openai.py",
+      "line": 165,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.75,
+      "reason": "Provider adapter. The caller asks for JSON, parses it and keeps only the text of each memory (memory/main.py:958-1039). Nothing is executed. If storing unreviewed text counts as a harmful use, this is a true positive in the caller."
+    },
+    {
+      "repo": "mem0ai/mem0",
+      "file": "mem0/llms/langchain.py",
+      "line": 96,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.75,
+      "reason": "Provider adapter. The caller asks for JSON, parses it and keeps only the text of each memory (memory/main.py:958-1039). Nothing is executed. If storing unreviewed text counts as a harmful use, this is a true positive in the caller."
+    },
+    {
+      "repo": "langchain-ai/open_deep_research",
+      "file": "src/legacy/graph.py",
+      "line": 134,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.9,
+      "reason": "The output is forced into a schema (with_structured_output(Sections)), and a person approves the plan before it is used."
+    }
+  ]
+}

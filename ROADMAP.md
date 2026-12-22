@@ -8,8 +8,8 @@ build is the foundation; these are the next milestones.
 
 The single biggest step from prototype to real SAST. Today the triage agent
 can *fetch* the calling context (`canary_agent/context_agent.py`, `--deep` in the
-demo), a lightweight, model-driven version. On 77 labelled findings it did worse
-than showing 15 lines on each side (`eval/MODES.md`), so it is off by default.
+demo), a lightweight, model-driven version. On 77 labelled findings it showed no
+gain over 15 lines on each side (`eval/MODES.md`), so it is off by default.
 A deterministic dataflow engine would track untrusted sources (`request.*`,
 `input()`, tool parameters) through assignments and calls to sinks (prompts,
 `subprocess`, raw SQL, file writes), and emit the full taint path as evidence.

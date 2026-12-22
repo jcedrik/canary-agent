@@ -362,7 +362,7 @@ def test_the_documents_quote_the_mode_run():
         f"One line: {metrics(run['snippet'])['agree']}/77. Window: {m['agree']}/77. Lookups: "
         f"{metrics(run['lookups'])['agree']}/77, for {calls['lookups']} calls instead of {calls['window']}.",
         f"lose {c['only_a']} (p = {p:.3f})", f"without it p = {p_without:.3f}",
-        f"The window makes {77 - m['agree']} errors. Even perfect lookups would win {77 - m['agree']} to 0, "
+        f"With the first labels the window makes {77 - m['agree']} errors. Even perfect lookups would win {77 - m['agree']} to 0, "
         f"p = {compare_modes.mcnemar(77 - m['agree'], 0):.4f}",
         f"{changed} of the 77 windows would be different",
         f"alone by {m['agree'] - metrics(run['snippet'])['agree']} findings",
@@ -404,3 +404,31 @@ def test_the_cve_documents_quote_the_triage_run():
         f"of the {len(left)} findings left after the fix, it calls {left.count('FP')} a false positive and still confirms {left.count('TP')}",
         f"{run_cve.TRIAGE_RADIUS} lines on each side",
     ])
+
+
+def test_the_second_look_is_about_the_disputed_findings_and_quoted_right():
+    results = modes()["results"]
+    again = compare_modes.second_look(results)
+    run = {m: metrics([r for r in again if r["mode"] == m])["agree"] for m in ("window", "lookups")}
+    c = compare_modes.compare(again, "window", "lookups")
+    second = load("second_look.json")
+    changed = sum(f["first"] != f["second"] for f in second["findings"])
+    assert "Not confirmed by a human reviewer" in second["provenance"]
+    quoted(doc("README.md"), [f"The {len(second['findings'])} findings only one of the two gets right",
+                              f"{changed} labels change, and the gap shrinks to {run['window']} against {run['lookups']} (p = {c['p']:.3f})"])
+    quoted(doc("eval", "EVAL.md"), [f"it is {run['window']}/77 for the window and {run['lookups']}/77 for the lookups, "
+                                    f"{c['only_a']} findings against {c['only_b']}, p = {c['p']:.3f}"])
+    report = doc("eval", "MODES.md")
+    wide = report[report.index("which has a schema, are true: window "):]
+    window, lookups = wide.split("window ")[1].split("/")[0], wide.split("lookups ")[1].split("/")[0]
+    quoted(doc("eval", "EVAL.md"), [f"come out ahead, {lookups} to {window}."])
+    quoted(doc("README.md"), [f"reverses it, {lookups} for the lookups to {window}"])
+
+
+def test_the_second_look_must_match_the_dispute():
+    done = modes()
+    for r in done["results"]:
+        if r["mode"] == "lookups" and r["file"].endswith("playwright_smoke.py"):
+            r["agent"] = "TP"
+    with pytest.raises(SystemExit):
+        compare_modes.render(done)

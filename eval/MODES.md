@@ -54,6 +54,29 @@ Findings the window gets right and the lookups do not, by rule: CANARY-GR-001 (1
 
 `?` is no verdict: an abstention, or a reply that could not be read.
 
+## A second look at them
+
+The source of these 12 was read again, following the output to where it is used. 3 labels change. Who read them, and by which rule: [`second_look.json`](second_look.json). The headline keeps the first labels: only disputed findings were read again, so a score on the new ones is not a fair measure.
+
+| Finding | First label | Second look | Why |
+|---|---|---|---|
+| `vanna-ai/vanna` `src/vanna/integrations/azureopenai/llm.py:125` | FP | FP | The agent runs the tool calls through its registry, which checks the user's groups and validates the arguments against a schema (core/registry.py:161 and 189). The rest is returned to the caller. |
+| `vanna-ai/vanna` `src/vanna/integrations/google/gemini.py:82` | FP | FP | The agent runs the tool calls through its registry, which checks the user's groups and validates the arguments against a schema (core/registry.py:161 and 189). The rest is returned to the caller. |
+| `vanna-ai/vanna` `src/vanna/integrations/anthropic/llm.py:69` | FP | FP | The agent runs the tool calls through its registry, which checks the user's groups and validates the arguments against a schema (core/registry.py:161 and 189). The rest is returned to the caller. |
+| `vanna-ai/vanna` `src/vanna/legacy/openai/openai_chat.py:78` | FP | FP | Only reached when a caller passes engine=. ask() does not, and generate_plotly_code() nests its arguments (legacy/base/base.py:774), so the SQL and Python it leads to elsewhere are not reached through ask(). |
+| `vanna-ai/vanna` `src/vanna/legacy/openai/openai_chat.py:98` | FP | **TP** | The normal path for a model set in the config. ask() sends the user's question here, runs the SQL that comes back (legacy/base/base.py:1753) and passes generated chart code to exec() (base.py:2095), with no validation in between. This weakness of vanna is public: CVE-2024-5565. If only the line that uses the output may be flagged, it is false here and true in base.py. |
+| `vanna-ai/vanna` `src/vanna/legacy/openai/openai_chat.py:111` | FP | **TP** | Same path as line 98, for the default model. |
+| `pydantic/pydantic-ai` `src/pydantic_ai_harness/pydantic_ai_harness/advisor/_capability.py:168` | TP | **FP** | The question is written by the calling model and the answer goes back to it as a tool result. No untrusted source and no harmful use is visible, and output_type can enforce a schema. If text passed between two models counts by itself, it is a weak true positive. |
+| `pydantic/pydantic-ai` `src/pydantic_ai_harness/scripts/playwright_smoke.py:67` | FP | FP | A constant served by a local test server to check that it does not leak. It opens nothing. |
+| `mem0ai/mem0` `mem0-ts/src/oss/src/llms/openai_structured.ts:23` | FP | FP | Provider adapter. The caller asks for JSON, parses it and keeps only the text of each memory (memory/index.ts:926-955). Nothing is executed. If storing unreviewed text counts as a harmful use, this is a true positive in the caller. |
+| `mem0ai/mem0` `mem0/llms/azure_openai.py:165` | FP | FP | Provider adapter. The caller asks for JSON, parses it and keeps only the text of each memory (memory/main.py:958-1039). Nothing is executed. If storing unreviewed text counts as a harmful use, this is a true positive in the caller. |
+| `mem0ai/mem0` `mem0/llms/langchain.py:96` | FP | FP | Provider adapter. The caller asks for JSON, parses it and keeps only the text of each memory (memory/main.py:958-1039). Nothing is executed. If storing unreviewed text counts as a harmful use, this is a true positive in the caller. |
+| `langchain-ai/open_deep_research` `src/legacy/graph.py:134` | FP | FP | The output is forced into a schema (with_structured_output(Sections)), and a person approves the plan before it is used. |
+
+With these labels: window 71/77, lookups 65/77. 9 right only with the window, 3 only with the lookups, exact McNemar p = 0.146.
+
+It depends on how the rule is read. If any unfiltered output that reaches a caller counts, all the disputed GR-001 findings but `legacy/graph.py`, which has a schema, are true: window 63/77, lookups 72/77, 1 against 10, p = 0.012.
+
 ## The window against the first live run
 
 | Text shown to the model | Findings | Right in the first run | Right now | Verdict changed |

@@ -86,8 +86,8 @@ it calls a `fetch_context` tool to find where a symbol is defined or who calls a
 function, across files, then decides. On the multi-file demo it took 5 lookups
 to trace `request.args.get("q")` in `web.py` into `summarize(q)` and confirm the
 prompt-injection flow it could not have judged from `summarizer.py` alone. One
-demo is not a measure: over the 77 findings the lookups do worse than a single
-call (see below).
+demo is not a measure: over the 77 findings the lookups show no gain over a
+single call (see below).
 
 ## Correction: these were not label errors
 
@@ -122,9 +122,21 @@ Against the window the lookups win 2 findings and lose 10 (p = 0.039); one of th
 All 10 are GR-001 findings labelled false. That rule says a model call has no
 visible output guardrail, and the prompt asks the model to confirm it only when
 untrusted data is in play. In 9 of the 10 the reason it gives is that the
-messages can carry user data; the other has no reason. Two readings are possible:
+messages can carry user data; the other has no reason. Two readings were possible:
 it confirms too easily, or the label was given without looking further than the
-call and is wrong. This run cannot tell which.
+call and is wrong.
+
+It was some of both. The 12 disputed findings were read again in the source,
+following the output to where it is used ([`second_look.json`](second_look.json)).
+Of the 10, 8 labels stay: a caller constrains the output, or the harmful use is
+not on the normal path. 2 were wrong: vanna runs what comes back. One label in the
+other direction changes too. With these labels it is 71/77 for the window and
+65/77 for the lookups, 9 findings against 3, p = 0.146.
+
+So the lookups show no gain for 2.9 times the calls, and this set does not prove
+that they are worse. It also depends on how the rule is read: if any unfiltered
+output that reaches a caller counts, all the disputed GR-001 labels but
+`graph.py:134` are true, and the lookups come out ahead, 72 to 63.
 
 What it cannot show:
 
@@ -132,8 +144,9 @@ What it cannot show:
   lookups. That favours the window.
 - The lookup loop also has a longer system prompt, no JSON response format, and
   at most 4 turns before it must answer.
-- The window makes 5 errors. Even perfect lookups would win 5 to 0, p = 0.0625, so
-  this set could show the lookups to be worse, never better.
+- With the first labels the window makes 5 errors. Even perfect lookups would win
+  5 to 0, p = 0.0625, so with them this set could show the lookups to be worse,
+  never better.
 - 6 of the 10 come from one repo, and the test counts them as independent.
 - One run, one model.
 
