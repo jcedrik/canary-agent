@@ -188,6 +188,19 @@ vulnerabilities - a benchmark of the triage, not a security advisory. The 119
 findings come from canary alone, before the in-repo SQL, template and shell
 rules existed; the projects have not been rescanned with them.
 
+## Reading a repo you do not trust
+
+The code under review can talk to the model, so the agent's own reach is
+limited in code, not by the prompt:
+
+- `fetch_context` takes a path chosen by the model. It resolves symlinks,
+  refuses anything outside the repo, and returns source files only, so a `.env`
+  never goes to the API that way. (`context_agent.py`)
+- Running the project's tests after a fix runs that project's code. It only
+  happens when you pass `project_dir`, without a shell, and without variables
+  whose name looks like a key or a token. It is not a sandbox: use a container
+  for a repo you do not trust. (`verify_tests.py`)
+
 ## Standards
 
 Every finding carries its OWASP LLM Top 10 (2025) category (from canary) and,

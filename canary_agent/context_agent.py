@@ -52,12 +52,31 @@ FETCH_TOOL = {
 }
 
 
+def _inside(root: str, rel: str):
+    """The real path of `rel` under `root`, or None if it leads outside.
+
+    The model picks this path, and what the model reads comes from the repo
+    under review, so a prompt injection there can ask for any file. Symlinks
+    are resolved first, and the comparison is on path components: a plain
+    prefix test lets ../repo-private through for a root named repo."""
+    base = os.path.realpath(root)
+    try:
+        full = os.path.realpath(os.path.join(base, rel.lstrip("/\\")))
+        return full if os.path.commonpath([base, full]) == base else None
+    except ValueError:  # another drive on Windows, or a null byte
+        return None
+
+
 def _iter_files(root: str):
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in _SKIP_DIRS]
         for fn in filenames:
-            if fn.endswith(_CODE_EXT):
-                yield os.path.join(dirpath, fn)
+            path = os.path.join(dirpath, fn)
+            if not fn.endswith(_CODE_EXT):
+                continue
+            # a linked source file can point anywhere on the machine
+            if not os.path.islink(path) or _inside(root, os.path.relpath(path, root)):
+                yield path
 
 
 def _search(root: str, pattern: str, max_hits: int = 6) -> str:
@@ -88,10 +107,11 @@ def _resolve(root: str, args: Dict[str, Any]) -> str:
     if kind == "callers" and sym:
         return _search(root, rf"{sym}\s*\(")
     if kind == "file":
-        rel = str(args.get("path", "")).lstrip("/\\")
-        full = os.path.normpath(os.path.join(root, rel))
-        if not full.startswith(os.path.abspath(root)) and not full.startswith(root):
+        full = _inside(root, str(args.get("path", "")))
+        if full is None:
             return "(path outside the repository)"
+        if not full.endswith(_CODE_EXT):
+            return "(only source files can be read)"
         try:
             with open(full, encoding="utf-8", errors="replace") as fh:
                 return "".join(f"{i+1:>5}| {ln.rstrip()}\n"
