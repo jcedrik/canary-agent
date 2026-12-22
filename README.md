@@ -122,8 +122,8 @@ or only its own output). The prompt was improved on these same findings and the
 labels are first-pass, so this is not a held-out score. Method and numbers in
 [`eval/EVAL.md`](eval/EVAL.md).
 
-**An agent that searches the repo did worse than 15 lines on each side.** Same
-model, same findings, three ways to show it the code:
+**Letting the agent search the repo did not beat 15 lines on each side, for 2.9
+times the calls.** Same model, same findings, three ways to show it the code:
 
 | What the model gets | Agreement | Precision | Recall | Model calls |
 |---|---:|---:|---:|---:|
@@ -134,9 +134,15 @@ model, same findings, three ways to show it the code:
 Against the plain window the lookups win 2 findings and lose 10 (exact McNemar,
 p = 0.039, one run). One of the 10 is a reply with no verdict; without it,
 p = 0.065. All 10 come from one rule, missing output guardrails, and 6 from one
-repo. Either the model confirms too easily once it has searched the repo, or
-those labels are wrong: a person has to settle them. Finding by finding:
-[`eval/MODES.md`](eval/MODES.md).
+repo.
+
+The 12 findings only one of the two gets right were then read again in the source
+with a written rule, by an assistant, not yet confirmed by a person. 6 labels
+change, and it is a tie: 68 against 67. The rule matters more than the mode: a
+broader one, on the same 12, puts the lookups ahead, 72 to 63. So on this set the
+lookups cost 2.9 times the calls and show no clear gain. The table keeps the first
+labels, since only disputed findings were read again. Each decision and its
+reason: [`eval/MODES.md`](eval/MODES.md).
 
 This run also exposed a mistake in the CI gate: it was sending the flagged line
 alone, the first row of the table. For source files, the gate, the CLI and the
@@ -260,7 +266,7 @@ non-constant string). The taint and injection rules also carry a CWE.
 - [x] Triage with exploitability ranking, measured against 77 first-pass labels
 - [x] Fix-and-verify loop (patch -> canary re-scan -> accept only if cleared)
 - [x] Agentic context lookups across files, measured against a single call
-  (worse on 77 findings, so off by default: `eval/MODES.md`)
+  (no gain on 77 findings, so off by default: `eval/MODES.md`)
 - [x] MCP server for Muse Code (scan-as-you-code)
 - [x] MCP config audit: 7 checks (insecure transport, unpinned packages,
   over-broad filesystem scope, secrets, raw shell, disabled approvals)
@@ -296,8 +302,8 @@ python -m canary_agent.ci . --summary-out $GITHUB_STEP_SUMMARY # CI gate
 - Inter-procedural / cross-file taint (intra-procedural today)
 - Rogue-agent (ASI-10) and multi-agent trust detectors
 - More rule families and languages
-- Settle by hand the 12 findings that only one of the two modes gets right, then
-  see whether the lookups need a stricter prompt
+- Confirm by hand the 12 decisions of `eval/second_look.json`, and give the other
+  labels the same written rule
 - Human-confirmed labels, then a larger, multi-reviewer set (the labeling
   workflow ships; no label is confirmed yet)
 - Validation on real bug-bounty / disclosure targets (a track record takes time

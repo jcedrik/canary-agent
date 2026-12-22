@@ -86,8 +86,8 @@ it calls a `fetch_context` tool to find where a symbol is defined or who calls a
 function, across files, then decides. On the multi-file demo it took 5 lookups
 to trace `request.args.get("q")` in `web.py` into `summarize(q)` and confirm the
 prompt-injection flow it could not have judged from `summarizer.py` alone. One
-demo is not a measure: over the 77 findings the lookups do worse than a single
-call (see below).
+demo is not a measure: over the 77 findings the lookups show no gain over a
+single call (see below).
 
 ## Correction: these were not label errors
 
@@ -122,9 +122,29 @@ Against the window the lookups win 2 findings and lose 10 (p = 0.039); one of th
 All 10 are GR-001 findings labelled false. That rule says a model call has no
 visible output guardrail, and the prompt asks the model to confirm it only when
 untrusted data is in play. In 9 of the 10 the reason it gives is that the
-messages can carry user data; the other has no reason. Two readings are possible:
+messages can carry user data; the other has no reason. Two readings were possible:
 it confirms too easily, or the label was given without looking further than the
-call and is wrong. This run cannot tell which.
+call and is wrong.
+
+It was some of both. The 12 disputed findings were read again in the source with
+one written rule: true when text a user controls goes in and the raw output is
+executed with nothing that checks what it says. An assistant did it, knowing which
+findings were disputed, and no person has confirmed it
+([`second_look.json`](second_look.json)). Of the 10, 5 labels turn true: vanna runs
+the SQL or the chart code that comes back, in its old classes (the code part is
+public as CVE-2024-5565) and, when
+the SQL tool is registered, in its new agent. The other 5 stay false. One label in
+the other direction turns false too.
+
+With these labels it is 68/77 for the window and 67/77 for the lookups, 6 findings
+against 5, p = 1.000. It depends on the rule: if any unfiltered output that
+reaches a caller counts, on the same disputed findings, the lookups come out ahead,
+72 to 63. The other GR-001 findings were not read again, and many are the same kind
+of adapter.
+
+So the lookups cost 2.9 times the calls and show no clear gain, and this set
+cannot say which mode is better. It does say that a rule about a missing control
+needs a written definition before anyone measures against it.
 
 What it cannot show:
 
@@ -132,8 +152,9 @@ What it cannot show:
   lookups. That favours the window.
 - The lookup loop also has a longer system prompt, no JSON response format, and
   at most 4 turns before it must answer.
-- The window makes 5 errors. Even perfect lookups would win 5 to 0, p = 0.0625, so
-  this set could show the lookups to be worse, never better.
+- With the first labels the window makes 5 errors. Even perfect lookups would win
+  5 to 0, p = 0.0625, so with them this set could show the lookups to be worse,
+  never better.
 - 6 of the 10 come from one repo, and the test counts them as independent.
 - One run, one model.
 

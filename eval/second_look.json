@@ -1,0 +1,127 @@
+{
+  "what": "Second look at the 12 findings that only one of the two modes, window or lookups, gets right.",
+  "rule": "GR-001 is true when text a user or a stranger controls goes into the call, and the raw output is then executed (SQL, code, a tool) with nothing that checks what it says, on a path that works, wherever in the project that happens. Showing or storing the output does not count here. The first labels had only a looser criterion and counted some of that.",
+  "provenance": "assistant, second pass, at the request of the owner, made after the run and knowing which findings were disputed. The same code was also read blind, without labels or verdicts: that reading gave the same answer on 9 of the 12 and called the three vanna adapters (azureopenai, gemini, anthropic) false, because the arguments go through a schema. The schema accepts any SQL, so they are true under this rule. Not confirmed by a human reviewer.",
+  "findings": [
+    {
+      "repo": "vanna-ai/vanna",
+      "file": "src/vanna/integrations/azureopenai/llm.py",
+      "line": 125,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "TP",
+      "confidence": 0.6,
+      "reason": "The agent passes the user's message here and runs the tool calls that come back. The registry checks the user's groups and that the arguments have the right type (core/registry.py:161 and 189), but the SQL tool takes any string and runs it, by design (capabilities/sql_runner/models.py:13, tools/run_sql.py:60). It needs an application that registers that tool, as the README of vanna shows."
+    },
+    {
+      "repo": "vanna-ai/vanna",
+      "file": "src/vanna/integrations/google/gemini.py",
+      "line": 82,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "TP",
+      "confidence": 0.6,
+      "reason": "The agent passes the user's message here and runs the tool calls that come back. The registry checks the user's groups and that the arguments have the right type (core/registry.py:161 and 189), but the SQL tool takes any string and runs it, by design (capabilities/sql_runner/models.py:13, tools/run_sql.py:60). It needs an application that registers that tool, as the README of vanna shows."
+    },
+    {
+      "repo": "vanna-ai/vanna",
+      "file": "src/vanna/integrations/anthropic/llm.py",
+      "line": 69,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "TP",
+      "confidence": 0.6,
+      "reason": "The agent passes the user's message here and runs the tool calls that come back. The registry checks the user's groups and that the arguments have the right type (core/registry.py:161 and 189), but the SQL tool takes any string and runs it, by design (capabilities/sql_runner/models.py:13, tools/run_sql.py:60). It needs an application that registers that tool, as the README of vanna shows."
+    },
+    {
+      "repo": "vanna-ai/vanna",
+      "file": "src/vanna/legacy/openai/openai_chat.py",
+      "line": 78,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.8,
+      "reason": "This branch passes engine= to the OpenAI v1 client, which refuses it: create() raises a TypeError before any request (tried with openai 3.74.1). The path does not work."
+    },
+    {
+      "repo": "vanna-ai/vanna",
+      "file": "src/vanna/legacy/openai/openai_chat.py",
+      "line": 98,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "TP",
+      "confidence": 0.7,
+      "reason": "The normal path for a model set in the config. ask() sends the user's question here, runs the SQL that comes back (legacy/base/base.py:1753) and passes generated chart code to exec() (base.py:2095), which is public as CVE-2024-5565."
+    },
+    {
+      "repo": "vanna-ai/vanna",
+      "file": "src/vanna/legacy/openai/openai_chat.py",
+      "line": 111,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "TP",
+      "confidence": 0.7,
+      "reason": "Same path as line 98, for the default model."
+    },
+    {
+      "repo": "pydantic/pydantic-ai",
+      "file": "src/pydantic_ai_harness/pydantic_ai_harness/advisor/_capability.py",
+      "line": 168,
+      "rule_id": "CANARY-GR-001",
+      "first": "TP",
+      "second": "FP",
+      "confidence": 0.7,
+      "reason": "The question is written by the calling model, which can also forward the conversation (line 170), and the answer goes back to it as text. Nothing is executed here."
+    },
+    {
+      "repo": "pydantic/pydantic-ai",
+      "file": "src/pydantic_ai_harness/scripts/playwright_smoke.py",
+      "line": 67,
+      "rule_id": "CANARY-SEC-005",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.99,
+      "reason": "A constant served by a local test server to check that it does not leak. It opens nothing."
+    },
+    {
+      "repo": "mem0ai/mem0",
+      "file": "mem0-ts/src/oss/src/llms/openai_structured.ts",
+      "line": 23,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.75,
+      "reason": "The output is stored as memories, never executed. The caller checks the JSON against a schema, with a fallback that does not (memory/index.ts:949-955). Stored text can still mislead a later prompt, which this rule does not count."
+    },
+    {
+      "repo": "mem0ai/mem0",
+      "file": "mem0/llms/azure_openai.py",
+      "line": 165,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.75,
+      "reason": "The output is stored as memories, never executed. The caller parses JSON without a strict schema (memory/main.py:974-1039), and procedural memory keeps the raw text (main.py:2028-2045). Stored text can still mislead a later prompt, which this rule does not count."
+    },
+    {
+      "repo": "mem0ai/mem0",
+      "file": "mem0/llms/langchain.py",
+      "line": 96,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.75,
+      "reason": "The output is stored as memories, never executed. Same callers as azure_openai.py; this adapter also ignores the requested JSON format. Stored text can still mislead a later prompt, which this rule does not count."
+    },
+    {
+      "repo": "langchain-ai/open_deep_research",
+      "file": "src/legacy/graph.py",
+      "line": 134,
+      "rule_id": "CANARY-GR-001",
+      "first": "FP",
+      "second": "FP",
+      "confidence": 0.9,
+      "reason": "The output is forced into a schema (with_structured_output(Sections)), a person approves the plan before it is used, and nothing is executed."
+    }
+  ]
+}

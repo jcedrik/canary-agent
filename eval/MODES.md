@@ -54,6 +54,29 @@ Findings the window gets right and the lookups do not, by rule: CANARY-GR-001 (1
 
 `?` is no verdict: an abstention, or a reply that could not be read.
 
+## A second look at them
+
+The source of these 12 was read again, following the output to where it is used, by an assistant and not yet confirmed by a person. 6 labels change. Who read them, and by which rule: [`second_look.json`](second_look.json). The headline keeps the first labels: only disputed findings were read again, so a score on the new ones is not a fair measure.
+
+| Finding | First label | Second look | Why |
+|---|---|---|---|
+| `vanna-ai/vanna` `src/vanna/integrations/azureopenai/llm.py:125` | FP | **TP** | The agent passes the user's message here and runs the tool calls that come back. The registry checks the user's groups and that the arguments have the right type (core/registry.py:161 and 189), but the SQL tool takes any string and runs it, by design (capabilities/sql_runner/models.py:13, tools/run_sql.py:60). It needs an application that registers that tool, as the README of vanna shows. |
+| `vanna-ai/vanna` `src/vanna/integrations/google/gemini.py:82` | FP | **TP** | The agent passes the user's message here and runs the tool calls that come back. The registry checks the user's groups and that the arguments have the right type (core/registry.py:161 and 189), but the SQL tool takes any string and runs it, by design (capabilities/sql_runner/models.py:13, tools/run_sql.py:60). It needs an application that registers that tool, as the README of vanna shows. |
+| `vanna-ai/vanna` `src/vanna/integrations/anthropic/llm.py:69` | FP | **TP** | The agent passes the user's message here and runs the tool calls that come back. The registry checks the user's groups and that the arguments have the right type (core/registry.py:161 and 189), but the SQL tool takes any string and runs it, by design (capabilities/sql_runner/models.py:13, tools/run_sql.py:60). It needs an application that registers that tool, as the README of vanna shows. |
+| `vanna-ai/vanna` `src/vanna/legacy/openai/openai_chat.py:78` | FP | FP | This branch passes engine= to the OpenAI v1 client, which refuses it: create() raises a TypeError before any request (tried with openai 3.74.1). The path does not work. |
+| `vanna-ai/vanna` `src/vanna/legacy/openai/openai_chat.py:98` | FP | **TP** | The normal path for a model set in the config. ask() sends the user's question here, runs the SQL that comes back (legacy/base/base.py:1753) and passes generated chart code to exec() (base.py:2095), which is public as CVE-2024-5565. |
+| `vanna-ai/vanna` `src/vanna/legacy/openai/openai_chat.py:111` | FP | **TP** | Same path as line 98, for the default model. |
+| `pydantic/pydantic-ai` `src/pydantic_ai_harness/pydantic_ai_harness/advisor/_capability.py:168` | TP | **FP** | The question is written by the calling model, which can also forward the conversation (line 170), and the answer goes back to it as text. Nothing is executed here. |
+| `pydantic/pydantic-ai` `src/pydantic_ai_harness/scripts/playwright_smoke.py:67` | FP | FP | A constant served by a local test server to check that it does not leak. It opens nothing. |
+| `mem0ai/mem0` `mem0-ts/src/oss/src/llms/openai_structured.ts:23` | FP | FP | The output is stored as memories, never executed. The caller checks the JSON against a schema, with a fallback that does not (memory/index.ts:949-955). Stored text can still mislead a later prompt, which this rule does not count. |
+| `mem0ai/mem0` `mem0/llms/azure_openai.py:165` | FP | FP | The output is stored as memories, never executed. The caller parses JSON without a strict schema (memory/main.py:974-1039), and procedural memory keeps the raw text (main.py:2028-2045). Stored text can still mislead a later prompt, which this rule does not count. |
+| `mem0ai/mem0` `mem0/llms/langchain.py:96` | FP | FP | The output is stored as memories, never executed. Same callers as azure_openai.py; this adapter also ignores the requested JSON format. Stored text can still mislead a later prompt, which this rule does not count. |
+| `langchain-ai/open_deep_research` `src/legacy/graph.py:134` | FP | FP | The output is forced into a schema (with_structured_output(Sections)), a person approves the plan before it is used, and nothing is executed. |
+
+With these labels: window 68/77, lookups 67/77. 6 right only with the window, 5 only with the lookups, exact McNemar p = 1.000.
+
+It depends on how the rule is read. If any unfiltered output that reaches a caller counts, and only the disputed findings are read that way, all the GR-001 ones but `legacy/graph.py`, which has a schema, are true: window 63/77, lookups 72/77, 1 against 10, p = 0.012.
+
 ## The window against the first live run
 
 | Text shown to the model | Findings | Right in the first run | Right now | Verdict changed |
