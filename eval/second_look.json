@@ -1,6 +1,6 @@
 {
   "what": "Second look at the 12 findings that only one of the two modes, window or lookups, gets right.",
-  "rule": "GR-001 is true when text a user or a stranger controls goes into the call, and the raw output is then executed (SQL, code, a tool) with nothing that checks what it says, on a path that works, wherever in the project that happens. Showing or storing the output does not count here. The first labels had no written rule and counted some of that.",
+  "rule": "GR-001 is true when text a user or a stranger controls goes into the call, and the raw output is then executed (SQL, code, a tool) with nothing that checks what it says, on a path that works, wherever in the project that happens. Showing or storing the output does not count here. The first labels had only a looser criterion and counted some of that.",
   "provenance": "assistant, second pass, at the request of the owner, made after the run and knowing which findings were disputed. The same code was also read blind, without labels or verdicts: that reading gave the same answer on 9 of the 12 and called the three vanna adapters (azureopenai, gemini, anthropic) false, because the arguments go through a schema. The schema accepts any SQL, so they are true under this rule. Not confirmed by a human reviewer.",
   "findings": [
     {
@@ -51,7 +51,7 @@
       "first": "FP",
       "second": "TP",
       "confidence": 0.7,
-      "reason": "The normal path for a model set in the config. ask() sends the user's question here, runs the SQL that comes back (legacy/base/base.py:1753) and passes generated chart code to exec() (base.py:2095). Public as CVE-2024-5565."
+      "reason": "The normal path for a model set in the config. ask() sends the user's question here, runs the SQL that comes back (legacy/base/base.py:1753) and passes generated chart code to exec() (base.py:2095), which is public as CVE-2024-5565."
     },
     {
       "repo": "vanna-ai/vanna",

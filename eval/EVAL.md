@@ -131,7 +131,8 @@ one written rule: true when text a user controls goes in and the raw output is
 executed with nothing that checks what it says. An assistant did it, knowing which
 findings were disputed, and no person has confirmed it
 ([`second_look.json`](second_look.json)). Of the 10, 5 labels turn true: vanna runs
-the SQL or the code that comes back, in its old classes (CVE-2024-5565) and, when
+the SQL or the chart code that comes back, in its old classes (the code part is
+public as CVE-2024-5565) and, when
 the SQL tool is registered, in its new agent. The other 5 stay false. One label in
 the other direction turns false too.
 
