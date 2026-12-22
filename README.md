@@ -196,8 +196,11 @@ limited in code, not by the prompt:
 - `fetch_context` takes a path chosen by the model. It resolves links, refuses
   anything outside the repo, and returns source files only, judged by the file
   a link leads to. A `.env` does not go to the API that way, even through a
-  committed `x.py -> .env`. The code window sent for triage does not follow
-  links either. (`context_agent.py`, `context.py`)
+  committed `x.py -> .env`. (`context_agent.py`)
+- Triage sends the lines around a finding, as they are, for source files only.
+  For a finding in anything else, a `.env` included, it sends the scanner's
+  snippet, where the key is masked. A secret written in source code near a
+  finding is sent. (`context.py`)
 - Running the project's tests after a fix runs that project's code. It only
   happens when you pass `project_dir`, without a shell, and without variables
   that look like credentials (by name, or a URL with a login in it). It is not

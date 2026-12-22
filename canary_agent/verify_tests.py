@@ -55,18 +55,27 @@ def split_cmd(cmd: Union[str, Sequence[str]]) -> List[str]:
     called test_*.py and reads as a failed fix."""
     if not isinstance(cmd, str):
         return list(cmd)
-    quote, start = "", True
-    for ch in cmd:
-        if quote:
+    quote, word, skip = "", "", False
+    for ch in cmd + " ":
+        if skip:  # the character after a backslash is literal
+            skip, word = False, word + "x"
+        elif ch == "\\" and quote != "'" and os.name != "nt":
+            skip = True
+        elif quote:
             if ch == quote:
                 quote = ""
             elif quote == '"' and ch in "$`":
                 raise ValueError(_refusal(cmd))
         elif ch in "'\"":
-            quote = ch
-        elif ch in "|&;<>()$`*?\n" or (start and ch == "~"):
+            quote, word = ch, word + "x"
+        elif ch in "|&;<>()$`*?{\n" or (not word and ch in "~#"):
             raise ValueError(_refusal(cmd))
-        start = not quote and ch.isspace()
+        elif ch.isspace():
+            if "[" in word and "::" not in word:  # a glob, unless it is a pytest id
+                raise ValueError(_refusal(cmd))
+            word = ""
+        else:
+            word += ch
     # Backslashes are path separators on Windows, escapes elsewhere.
     args = shlex.split(cmd, posix=os.name != "nt")
     if os.name == "nt":

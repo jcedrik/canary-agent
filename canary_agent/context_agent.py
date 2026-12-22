@@ -19,11 +19,11 @@ import re
 from typing import Dict, Any, List
 
 from .config import Config
+from .context import CODE_EXT as _CODE_EXT
 from .model_client import ModelClient, SYSTEM_PROMPT, build_user_prompt
 from .schema import Finding, Verdict
 from .triage import triage_finding
 
-_CODE_EXT = (".py", ".js", ".ts", ".tsx", ".jsx")
 _SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build"}
 
 FETCH_TOOL = {

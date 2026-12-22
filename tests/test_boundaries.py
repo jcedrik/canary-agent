@@ -83,6 +83,13 @@ def test_the_triage_window_does_not_follow_links(repo):
     assert out == "the snippet"
 
 
+def test_a_finding_in_env_sends_the_masked_snippet_only(repo):
+    (repo / ".env").write_text("DB_PASSWORD=hunter2\nOPENAI_KEY=sk-live-123\n")
+    out = code_window({"file": str(repo / ".env"), "line": 2, "snippet": "OPEN****123"})
+    assert out == "OPEN****123"
+    assert "def handler" in code_window({"file": str(repo / "app.py"), "line": 1, "snippet": "s"})
+
+
 def test_a_repo_reached_through_a_symlink_still_works(repo, tmp_path):
     try:
         (tmp_path / "alias").symlink_to(repo, target_is_directory=True)
@@ -95,12 +102,17 @@ def test_command_is_split_without_a_shell():
     assert split_cmd("pytest -q -k 'a or b'") == ["pytest", "-q", "-k", "a or b"]
     assert split_cmd(["pytest", "-q; rm x"]) == ["pytest", "-q; rm x"]
     assert split_cmd("pytest -k 'a and (not b)' \">\"") == ["pytest", "-k", "a and (not b)", ">"]
+    if os.name != "nt":
+        assert split_cmd(r"pytest -k it\'s a\ b") == ["pytest", "-k", "it's", "a b"]
+        with pytest.raises(ValueError):
+            split_cmd(r"pytest -k it\'s | cat")
     assert split_cmd("pytest tests/test_a.py::test_b[1] x#y") == ["pytest", "tests/test_a.py::test_b[1]", "x#y"]
 
 
 @pytest.mark.parametrize("cmd", [
     "pytest; curl x", "pytest && curl x", "pytest | tee x", "pytest > x", "pytest $(curl x)",
     "pytest `curl x`", "", "pytest tests/test_*.py", "pytest $FILES", 'pytest "$FILES"', "pytest ~/x",
+    "pytest tests/test_[ac].py", "pytest tests/test_{a,c}.py", "pytest tests # smoke",
     "pytest\ncurl x",
 ])
 def test_shell_syntax_is_refused(cmd):
