@@ -190,16 +190,18 @@ rules existed; the projects have not been rescanned with them.
 
 ## Reading a repo you do not trust
 
-The code under review can talk to the model, so the agent's own reach is
+The code under review can talk to the model, so what the agent can reach is
 limited in code, not by the prompt:
 
-- `fetch_context` takes a path chosen by the model. It resolves symlinks,
-  refuses anything outside the repo, and returns source files only, so a `.env`
-  never goes to the API that way. (`context_agent.py`)
+- `fetch_context` takes a path chosen by the model. It resolves links, refuses
+  anything outside the repo, and returns source files only, judged by the file
+  a link leads to. A `.env` does not go to the API that way, even through a
+  committed `x.py -> .env`. The code window sent for triage does not follow
+  links either. (`context_agent.py`, `context.py`)
 - Running the project's tests after a fix runs that project's code. It only
   happens when you pass `project_dir`, without a shell, and without variables
-  whose name looks like a key or a token. It is not a sandbox: use a container
-  for a repo you do not trust. (`verify_tests.py`)
+  that look like credentials (by name, or a URL with a login in it). It is not
+  isolation: use a container for a repo you do not trust. (`verify_tests.py`)
 
 ## Standards
 

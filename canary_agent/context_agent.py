@@ -74,8 +74,10 @@ def _iter_files(root: str):
             path = os.path.join(dirpath, fn)
             if not fn.endswith(_CODE_EXT):
                 continue
-            # a linked source file can point anywhere on the machine
-            if not os.path.islink(path) or _inside(root, os.path.relpath(path, root)):
+            # A link can point anywhere on the machine, or be x.py -> .env:
+            # judge the file it leads to, not its name.
+            target = _inside(root, os.path.relpath(path, root)) if os.path.islink(path) else path
+            if target and target.endswith(_CODE_EXT):
                 yield path
 
 

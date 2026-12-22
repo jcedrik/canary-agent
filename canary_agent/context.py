@@ -16,7 +16,9 @@ def code_window(finding: Dict[str, Any], radius: int = 8) -> str:
     offline eval, where the scanned repos are no longer on disk)."""
     path = finding.get("file", "")
     line = int(finding.get("line", 0) or 0)
-    if path and line and os.path.isfile(path):
+    # A repo can commit a link to a file outside it, and this window goes to the
+    # model, so links are not followed.
+    if path and line and os.path.isfile(path) and not os.path.islink(path):
         try:
             with open(path, "r", encoding="utf-8", errors="replace") as fh:
                 lines = fh.readlines()

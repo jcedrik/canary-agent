@@ -8,7 +8,8 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from canary_agent.context_agent import _resolve
-from canary_agent.verify_tests import clean_env, run_tests, split_cmd
+from canary_agent.context import code_window
+from canary_agent.verify_tests import looks_secret, run_tests, split_cmd
 
 
 @pytest.fixture
@@ -55,6 +56,33 @@ def test_symlinks_do_not_lead_out(repo):
     assert "PRIVATE_KEY" not in _resolve(str(repo), {"kind": "definition", "symbol": "PRIVATE_KEY"})
 
 
+def test_a_link_to_env_does_not_leak_through_a_search(repo):
+    try:
+        (repo / "settings_link.py").symlink_to(repo / ".env")
+    except OSError:
+        pytest.skip("no symlinks here")
+    assert "abc" not in _resolve(str(repo), {"kind": "definition", "symbol": "API_KEY"})
+    assert read(repo, "settings_link.py") == "(only source files can be read)"
+
+
+def test_a_link_inside_the_repo_is_still_searched(repo):
+    try:
+        (repo / "alias.py").symlink_to(repo / "app.py")
+    except OSError:
+        pytest.skip("no symlinks here")
+    assert "alias.py" in _resolve(str(repo), {"kind": "definition", "symbol": "handler"})
+
+
+def test_the_triage_window_does_not_follow_links(repo):
+    link = repo / "link.py"
+    try:
+        link.symlink_to(repo.parent / "repo-private" / "keys.py")
+    except OSError:
+        pytest.skip("no symlinks here")
+    out = code_window({"file": str(link), "line": 1, "snippet": "the snippet"})
+    assert out == "the snippet"
+
+
 def test_a_repo_reached_through_a_symlink_still_works(repo, tmp_path):
     try:
         (tmp_path / "alias").symlink_to(repo, target_is_directory=True)
@@ -66,11 +94,14 @@ def test_a_repo_reached_through_a_symlink_still_works(repo, tmp_path):
 def test_command_is_split_without_a_shell():
     assert split_cmd("pytest -q -k 'a or b'") == ["pytest", "-q", "-k", "a or b"]
     assert split_cmd(["pytest", "-q; rm x"]) == ["pytest", "-q; rm x"]
+    assert split_cmd("pytest -k 'a and (not b)' \">\"") == ["pytest", "-k", "a and (not b)", ">"]
+    assert split_cmd("pytest tests/test_a.py::test_b[1] x#y") == ["pytest", "tests/test_a.py::test_b[1]", "x#y"]
 
 
 @pytest.mark.parametrize("cmd", [
     "pytest; curl x", "pytest && curl x", "pytest | tee x", "pytest > x", "pytest $(curl x)",
-    "pytest `curl x`", "",
+    "pytest `curl x`", "", "pytest tests/test_*.py", "pytest $FILES", 'pytest "$FILES"', "pytest ~/x",
+    "pytest\ncurl x",
 ])
 def test_shell_syntax_is_refused(cmd):
     with pytest.raises(ValueError):
@@ -78,8 +109,8 @@ def test_shell_syntax_is_refused(cmd):
 
 
 def test_shell_syntax_does_not_run(tmp_path):
-    res = run_tests(str(tmp_path), f"{sys.executable} -c pass; touch owned")
-    assert res["ran"] is False and "shell syntax" in res["note"]
+    res = run_tests(str(tmp_path), "python -c pass; touch owned")
+    assert res["ran"] is False and "needs a shell" in res["note"]
     assert not (tmp_path / "owned").exists()
 
 
@@ -92,10 +123,47 @@ def test_secrets_do_not_reach_the_tests(tmp_path, monkeypatch):
     assert run_tests(str(tmp_path), [sys.executable, "check.py"])["passed"] is True
 
 
-def test_clean_env_keeps_what_tools_need():
-    env = {"PATH": "x", "HOME": "h", "KEYBOARD": "us", "SSH_AUTH_SOCK": "s",
-           "AWS_SECRET_ACCESS_KEY": "s", "NPM_TOKEN": "t", "pgpassword": "p"}
-    assert clean_env(env) == {"PATH": "x", "HOME": "h", "KEYBOARD": "us"}
+@pytest.mark.parametrize("name", [
+    "MODEL_API_KEY", "OPENAI_API_KEYS", "GITHUB_TOKEN2", "GH_PAT", "DB_PASS", "MYSQL_PWD", "pgpassword",
+    "AWS_SECRETS", "GPG_PASSPHRASE", "GITLAB_JWT", "SSH_AUTH_SOCK", "GOOGLE_APPLICATION_CREDENTIALS",
+])
+def test_credential_names(name):
+    assert looks_secret(name)
+
+
+@pytest.mark.parametrize("name", ["PATH", "HOME", "PWD", "OLDPWD", "KEYBOARD", "PATHEXT", "SYSTEMROOT",
+                                  "PYTHONPATH", "VIRTUAL_ENV", "LANG", "COMPASS", "AUTHOR"])
+def test_ordinary_names(name):
+    assert not looks_secret(name, "/some/path")
+
+
+def test_a_url_with_a_login_is_a_credential():
+    assert looks_secret("DATABASE_URL", "postgres://app:pw@db/x")
+    assert not looks_secret("BASE_URL", "https://example.com/a@b")
+
+
+def test_a_failure_names_the_variables_it_did_not_get(tmp_path, monkeypatch):
+    monkeypatch.setenv("DJANGO_SECRET_KEY", "the-value")
+    res = run_tests(str(tmp_path), [sys.executable, "-c", "import os; os.environ['DJANGO_SECRET_KEY']"])
+    assert res["passed"] is False and "DJANGO_SECRET_KEY" in res["note"].splitlines()[-1]
+    assert "the-value" not in res["note"]
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX script")
+def test_a_script_of_the_project_runs_from_the_project(tmp_path):
+    script = tmp_path / "run_tests.sh"
+    script.write_text("#!/bin/sh\nexit 0\n")
+    script.chmod(0o755)
+    assert run_tests(str(tmp_path), "./run_tests.sh")["passed"] is True
+    script.write_text("exit 0\n")  # no shebang: the kernel refuses it
+    res = run_tests(str(tmp_path), "./run_tests.sh")
+    assert res["ran"] is False and "could not start" in res["note"]
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX assignment syntax")
+def test_leading_assignments_are_passed_as_variables(tmp_path):
+    (tmp_path / "c.py").write_text("import os, sys\nsys.exit(os.environ.get('MODE') != 'ci')\n")
+    assert run_tests(str(tmp_path), f"MODE=ci '{sys.executable}' c.py")["passed"] is True
 
 
 def test_missing_test_runner_is_not_a_failed_fix(tmp_path):
