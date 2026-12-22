@@ -13,7 +13,8 @@ the flagged line, read at the commit canary scanned (`build_windows.py`).
 Model: `muse-spark-1.3`, temperature 0, prompt in `canary_agent/model_client.py`.
 Dataset: `labeled_with_context.json`. Per-finding verdicts: `modes_results.json`,
 mode `window`. Run again: `python eval/run_eval.py --dataset
-eval/labeled_with_context.json`, or all three modes with `compare_modes.py`.
+eval/labeled_with_context.json`, or all three modes with `compare_modes.py
+--out new.json`.
 
 ## Headline (live, muse-spark-1.3, 77 findings)
 
@@ -44,7 +45,8 @@ another version of the file and 6 findings had one line and no context; 6 of its
 8 errors were among those 13. Verdicts: `live_context_results.json`, error by
 error: [`ERRORS.md`](ERRORS.md). Between the two runs the 13 rebuilt windows went
 from 7 right to 11, and 3 of the 64 unchanged windows got another verdict (62
-right, then 61): that is how much a run moves by itself.
+right, then 61). So the 3 findings between 90% and 94% fit the corrected windows,
+and a rerun alone could also move the score by about that much.
 
 ## Two axes, judged independently
 
@@ -108,13 +110,32 @@ if the flagged line does not hold the scanned snippet.
 
 ## One call or an agent?
 
-`compare_modes.py` runs the same findings in three modes (one line, a 15-line
-window, the lookup loop with the repo checked out at the scanned commit) and
-compares them pairwise with an exact McNemar test, counting model calls.
+`compare_modes.py` runs the same findings in three modes (one line, 15 lines on
+each side, the lookup loop with the repo checked out at the scanned commit) and
+compares them pairwise with an exact McNemar test, counting model calls. All the
+figures, generated from the verdicts: [`MODES.md`](MODES.md).
 
-One line: 42/77. Window: 72/77. Lookups: 64/77, for 222 calls instead of 77. The
-lookups win 2 findings and lose 10 (p = 0.039). Per rule, per finding, and the
-limits of that comparison: [`MODES.md`](MODES.md).
+One line: 42/77. Window: 72/77. Lookups: 64/77, for 222 calls instead of 77.
+Against the window the lookups win 2 findings and lose 10 (p = 0.039); one of the
+10 is a reply with no verdict, and without it p = 0.065.
+
+All 10 are GR-001 findings labelled false. That rule says a model call has no
+visible output guardrail, and the prompt asks the model to confirm it only when
+untrusted data is in play. After reading the callers, the reasons it gives are
+that some of them pass user data. Two readings are possible: it confirms too
+easily, or the label was given without looking at the callers and is wrong. This
+run cannot tell which.
+
+What it cannot show:
+
+- The triage prompt was improved on these same findings, with a window and no
+  lookups. That favours the window.
+- The lookup loop also has a longer system prompt, no JSON response format, and
+  at most 4 turns before it must answer.
+- The window makes 5 errors. Even perfect lookups would win 5 to 0, p = 0.063, so
+  this set could show the lookups to be worse, never better.
+- 6 of the 10 come from one repo, and the test counts them as independent.
+- One run, one model.
 
 ## Growing the labeled set (provenance)
 
@@ -154,6 +175,7 @@ silently absorb unconfirmed candidates.
 
 On prompt injection and PII findings the triage agrees with all 38 labels
 (first-pass labels, prompt tuned on the same findings, not held out), and it
-ranks confirmed issues by exploitability. What moved the score was the evidence:
-the right 15 lines beat both one line and a search through the repo. What is left
-is GR-001, where the next step is a person settling the labels.
+ranks confirmed issues by exploitability. How the code is shown matters more
+than anything else measured here: 15 lines on each side beat the flagged line
+alone by 30 findings. What is left is mostly GR-001, where the next step is a
+person settling the labels.

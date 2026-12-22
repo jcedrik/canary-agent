@@ -156,7 +156,8 @@ query from a vulnerable one is the triage model's job.
 
 ## Results with the triage model
 
-`muse-spark-1.3`, one run, the code window around each finding, same 48 fixes:
+`muse-spark-1.3`, one run, 8 lines on each side of the finding (the labelled
+benchmark uses 15), same 48 fixes:
 
 | | Findings | called true positive | called false positive |
 |---|---:|---:|---:|
@@ -164,10 +165,10 @@ query from a vulnerable one is the triage model's job.
 | Findings left after the fix (should be false positives) | 34 | 22 | 12 |
 
 Per fix, it confirms at least one hit in 24 of the 25 detected. The one it
-rejects is CVE-2025-25362: it takes the template for a trusted constant. After
-the fix it still confirms 22 of 34, so it is a poor judge of whether code has
-been fixed. One reason it can have: the check a fix adds is often in another
-function, outside the window. Not every one of the 22 has to be an error either,
+rejects is CVE-2025-25362: it says the template comes from the developer, not
+from an attacker. After the fix it still confirms 22 of 34, in 11 of the 13 fixes
+that have one left, so it is a poor judge of whether code has been fixed. The
+check a fix adds can be in another function, outside the window. Not every one of the 22 has to be an error either,
 since a patched function can hold another dangerous call; they were not reviewed
 by hand. The model may also know these public CVEs from its training.
 

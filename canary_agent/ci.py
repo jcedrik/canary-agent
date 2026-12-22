@@ -55,7 +55,7 @@ def main() -> int:
     else:
         def work(f):
             fd = Finding.from_canary(f)
-            return f, triage_finding(fd, client, f.get("snippet", ""))
+            return f, triage_finding(fd, client)   # reads the code around the line
         verdicts = []
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             for fut in as_completed([pool.submit(work, f) for f in kept]):

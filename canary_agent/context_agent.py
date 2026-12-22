@@ -10,8 +10,8 @@ In mock mode (no key) this falls back to the single-pass triage, since the mock
 backend has nothing to reason with. Any error in the loop also falls back.
 
 More context is not more accuracy: on the 77 labelled findings this loop agreed
-with the label less often than one call with a 15-line window (eval/MODES.md),
-so the CLI and the CI gate use the single call.
+with the label less often than one call with 15 lines on each side
+(eval/MODES.md). The CLI, the CI gate and the MCP server make that single call.
 """
 
 from __future__ import annotations

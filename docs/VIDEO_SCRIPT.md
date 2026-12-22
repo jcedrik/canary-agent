@@ -1,5 +1,9 @@
 # 3-minute demo video script
 
+> Kept as written for the hackathon video. The numbers are from the first run, the
+> labels are first-pass and not confirmed by hand, and the "false positives in my
+> own benchmark" were withdrawn. Current numbers: `eval/EVAL.md`.
+
 Meta Global AI Developer Hackathon, Indie track. Keep it under 3 minutes. Show
 only what was built during the hackathon (all of this was). Record each demo as
 a clean take: run the command fresh, big terminal font (18-20pt), no scrolling.

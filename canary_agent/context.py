@@ -1,7 +1,8 @@
 """Build the code window a triage needs: a few lines around the finding, read
 from the real file when it is on disk, otherwise just the snippet the scanner
 captured. Keeping the window small is deliberate: it keeps token spend low
-(only the finding plus a handful of lines travels to the model)."""
+(only the finding plus a handful of lines travels to the model). Its size is
+the one that was measured: see eval/MODES.md."""
 
 from __future__ import annotations
 
@@ -13,7 +14,10 @@ from typing import Dict, Any
 CODE_EXT = (".py", ".js", ".ts", ".tsx", ".jsx")
 
 
-def code_window(finding: Dict[str, Any], radius: int = 8) -> str:
+RADIUS = 15   # lines on each side
+
+
+def code_window(finding: Dict[str, Any], radius: int = RADIUS) -> str:
     """Return up to `radius` lines on each side of the finding's line.
 
     Falls back to the stored snippet when the file is not available (e.g. the

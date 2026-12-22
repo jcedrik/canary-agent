@@ -2,9 +2,8 @@
 
 Follows untrusted data from a source, through assignments and string building,
 to a dangerous sink, and emits the source->sink path. This is the deterministic
-half of the dataflow story; across functions and files it is complemented by the
-agent's context lookups (`context_agent.py`). It is intra-procedural by design,
-not a full inter-procedural SAST engine - scope stated honestly.
+half of the dataflow story. It is intra-procedural by design, not a full
+inter-procedural SAST engine: a value that crosses functions is not followed.
 
 Sources: `input()`, `request.args/form/json/...`, `sys.argv`, and the parameters
 of a function decorated as an agent tool (@tool / @mcp.tool).

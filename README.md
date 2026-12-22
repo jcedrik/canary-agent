@@ -122,20 +122,25 @@ or only its own output). The prompt was improved on these same findings and the
 labels are first-pass, so this is not a held-out score. Method and numbers in
 [`eval/EVAL.md`](eval/EVAL.md).
 
-**An agent that searches the repo did worse than 15 lines of context.** Same
+**An agent that searches the repo did worse than 15 lines on each side.** Same
 model, same findings, three ways to show it the code:
 
 | What the model gets | Agreement | Precision | Recall | Model calls |
 |---|---:|---:|---:|---:|
 | the flagged line | 42/77 = 55% | 86% | 27% | 77 |
 | **15 lines on each side** | **72/77 = 94%** | 93% | 95% | 77 |
-| the window, plus lookups across the repo | 64/77 = 83% | 81% | 98% | 222 |
+| the same, plus lookups across the repo | 64/77 = 83% | 81% | 98% | 222 |
 
-The lookups win 2 findings and lose 10 (exact McNemar, p = 0.039, one run). All
-10 come from the rule about missing output guardrails, where seeing more callers
-makes the model confirm more. Either it confirms too easily or those labels are
-wrong; a person has to settle them. So the CLI and the CI gate make one call.
-Finding by finding: [`eval/MODES.md`](eval/MODES.md).
+Against the plain window the lookups win 2 findings and lose 10 (exact McNemar,
+p = 0.039, one run). One of the 10 is a reply with no verdict; without it,
+p = 0.065. All 10 come from one rule, missing output guardrails, and 6 from one
+repo. Either the model confirms too easily once it has seen the callers, or
+those labels are wrong: a person has to settle them. Finding by finding:
+[`eval/MODES.md`](eval/MODES.md).
+
+This run also exposed a mistake in the CI gate: it was sending the flagged line
+alone, the first row of the table. The gate, the CLI and the MCP server now all
+send 15 lines on each side (it was 8 for the last two).
 
 The first live run gave 90%. Going back to the commit canary scanned showed that
 13 of the 77 findings had been judged on wrong or missing code, and that 6 of
@@ -143,6 +148,8 @@ the 8 errors were among them. An earlier version of this README even said the
 agent had caught 3 label errors, which was wrong for the same reason. The
 dataset is now rebuilt from the pinned commits (`eval/build_windows.py`), which
 refuses any line that is not the scanned one, and 4 of those 6 are now right.
+That fits the fix but does not prove it: 90% to 94% is 3 findings, and 3 verdicts
+changed between the two runs on text that had not.
 The first run, error by error: [`eval/ERRORS.md`](eval/ERRORS.md).
 
 ## Quickstart
@@ -190,7 +197,7 @@ before), mostly SQL fixes that keep the f-string and add an allow-list the
 pattern cannot see. It still misses fixes that harden a validator, a sandbox or
 a login instead of the call itself.
 
-Triage on the same CVEs (`--triage`, muse-spark-1.3): it confirms at least one
+Triage on the same CVEs (`--triage`, muse-spark-1.3, 8 lines on each side): it confirms at least one
 hit in 24 of the 25 fixes the scanner detects. It is much weaker at seeing that
 code is fixed: of the 34 findings left after the fix, it calls 12 a false
 positive and still confirms 22.
@@ -284,7 +291,7 @@ python -m canary_agent.ci . --summary-out $GITHUB_STEP_SUMMARY # CI gate
 - Inter-procedural / cross-file taint (intra-procedural today)
 - Rogue-agent (ASI-10) and multi-agent trust detectors
 - More rule families and languages
-- Settle by hand the 12 findings where one call and the lookups disagree, then
+- Settle by hand the 12 findings that only one of the two modes gets right, then
   see whether the lookups need a stricter prompt
 - Human-confirmed labels, then a larger, multi-reviewer set (the labeling
   workflow ships; no label is confirmed yet)
