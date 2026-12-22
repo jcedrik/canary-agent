@@ -27,6 +27,7 @@ V1 = os.path.join(HERE, "labeled_with_context_v1.json")
 OUT = os.path.join(HERE, "labeled_with_context.json")
 SNAPSHOTS = os.path.join(HERE, "snapshots.json")
 RADIUS = 15
+SNIPPET_MAX = 160
 
 
 def window(lines: list, line: int, radius: int = RADIUS) -> str:
@@ -39,12 +40,14 @@ def window(lines: list, line: int, radius: int = RADIUS) -> str:
 
 def line_matches(snippet: str, source_line: str) -> bool:
     """Does the source line hold the scanned snippet? canary masks the middle
-    of secrets with asterisks, so a masked run matches any text."""
+    of secrets with asterisks, so a masked run matches any text, and cuts long
+    lines at 160 characters. Otherwise the whole line has to be the same."""
     first = next((s.strip() for s in snippet.splitlines() if s.strip()), "")
     if not first:
         return False
     parts = [re.escape(p) for p in re.split(r"\*{3,}", first)]
-    return re.search(".+".join(parts), source_line) is not None
+    rest = ".*" if len(snippet) >= SNIPPET_MAX else ""
+    return re.fullmatch(".+".join(parts) + rest, source_line.strip()) is not None
 
 
 def checkout(repo: str, commit: str, cache: str, full: bool = False) -> str:
@@ -59,6 +62,11 @@ def checkout(repo: str, commit: str, cache: str, full: bool = False) -> str:
                       capture_output=True).returncode:
         _git(path, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", commit)
     if full:
+        # The lookup mode reads whatever is on disk: only the commit may be there.
+        extra = _git(path, "ls-files", "--others").splitlines()
+        if extra:
+            raise RuntimeError(f"{path} holds files that are not in the commit ({extra[0]}, ...); "
+                               "use an empty --cache directory")
         _git(path, "-c", "core.symlinks=false", "checkout", "-q", "--force", commit)
     return path
 

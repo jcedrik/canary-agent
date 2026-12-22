@@ -13,13 +13,21 @@ them pairwise:
     python eval/compare_modes.py --cache /tmp/eval-git
 
 It checks out ten public repos at the pinned commits, never runs their code,
-and prints the number of model calls each mode made. Results land in
-eval/modes_results.json as they come in, and a rerun resumes from there.
+and prints the number of model calls each mode made (retries inside the SDK
+are not counted). Results land in eval/modes_results.json as they come in. A
+rerun resumes from there and tries again every finding whose lookups failed.
+
+Two things to keep in mind when reading the result. The lookup loop also has a
+slightly longer system prompt and no JSON response format, so it differs from
+the window mode in more than the lookups. And with about 8 errors to win back,
+77 findings can only show a large effect: McNemar needs 6 findings against 0
+to go under p = 0.05.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -34,7 +42,8 @@ from run_eval import _metrics, _pct, row_to_finding
 
 from canary_agent.config import Config
 from canary_agent.context_agent import triage_with_lookups
-from canary_agent.model_client import ModelClient
+from canary_agent.model_client import SYSTEM_PROMPT, ModelClient
+from canary_agent.schema import Verdict
 from canary_agent.triage import triage_finding
 
 MODES = ("snippet", "window", "lookups")
@@ -66,12 +75,18 @@ def judge(mode: str, row: dict, client: ModelClient, repo_root: str = "") -> dic
     answer is really a single call, so it cannot pass for an agent result."""
     finding = row_to_finding(row)
     before = client.calls
-    if mode == "snippet":
-        v = triage_finding(finding, client, row["snippet"])
-    elif mode == "window":
-        v = triage_finding(finding, client, row["code_context"])
-    else:
-        v = triage_with_lookups(finding, client, repo_root, row["code_context"])
+    try:
+        if mode == "snippet":
+            v = triage_finding(finding, client, row["snippet"])
+        elif mode == "window":
+            v = triage_finding(finding, client, row["code_context"])
+        else:
+            v = triage_with_lookups(finding, client, repo_root, row["code_context"])
+    except json.JSONDecodeError:
+        # The lookup loop already scores an unreadable reply as an abstention.
+        v = Verdict(rule_id=finding.rule_id, file=finding.file, line=finding.line,
+                    decision="uncertain", confidence=0.0, reason="reply was not JSON",
+                    mode=client.config.model)
     return {"mode": mode, "repo": row["repo"], "rule_id": finding.rule_id, "file": finding.file,
             "line": finding.line, "gold": row["gold"], "agent": v.label,
             "confidence": v.confidence, "exploitability": v.exploitability, "reason": v.reason,
@@ -88,9 +103,19 @@ def mcnemar(only_a: int, only_b: int) -> float:
     return min(1.0, 2 * tail)
 
 
+def key(r: dict) -> tuple:
+    return (r["repo"], r["file"], r["line"], r["rule_id"])
+
+
+def resume(done: dict) -> set:
+    """Drop the runs to try again and return the (mode, finding) pairs that
+    are settled. A lookup run that fell back is a failure, not a result."""
+    done["results"] = [r for r in done["results"] if not r["fell_back"]]
+    return {(r["mode"], *key(r)) for r in done["results"]}
+
+
 def compare(results: list, a: str, b: str) -> dict:
     """Paired comparison on the findings judged in both modes."""
-    key = lambda r: (r["repo"], r["file"], r["line"], r["rule_id"])
     ra = {key(r): r["gold"] == r["agent"] for r in results if r["mode"] == a}
     rb = {key(r): r["gold"] == r["agent"] for r in results if r["mode"] == b}
     both = ra.keys() & rb.keys()
@@ -136,20 +161,27 @@ def main() -> int:
               "compare nothing.", file=sys.stderr)
         return 2
     client = CountingClient(config)
-    rows = json.load(open(DATASET, encoding="utf-8"))
+    with open(DATASET, "rb") as fh:
+        raw = fh.read()
+    # Model, dataset and prompt: change one and old rows no longer compare.
+    setup = {"model": config.model,
+             "dataset": hashlib.sha256(raw).hexdigest()[:12],
+             "prompt": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()[:12]}
+    rows = json.loads(raw)
     rows = rows[:args.limit] if args.limit else rows
 
-    done = {"model": config.model, "results": []}
+    done = {"setup": setup, "results": []}
     if os.path.exists(args.out):
         done = json.load(open(args.out, encoding="utf-8"))
-        if done["model"] != config.model:
-            print(f"{args.out} holds results for {done['model']}; move it or pass --out.", file=sys.stderr)
+        if done["setup"] != setup:
+            print(f"{args.out} comes from another model, dataset or prompt; move it or pass --out.",
+                  file=sys.stderr)
             return 2
-    seen = {(r["mode"], r["repo"], r["file"], r["line"], r["rule_id"]) for r in done["results"]}
+    seen = resume(done)
 
     for mode in args.modes:
         for i, row in enumerate(rows, 1):
-            if (mode, row["repo"], row["file"], row["line"], row["rule_id"]) in seen:
+            if (mode, *key(row)) in seen:
                 continue
             root = checkout(row["repo"], row["commit"], args.cache, full=True) if mode == "lookups" else ""
             r = judge(mode, row, client, root)

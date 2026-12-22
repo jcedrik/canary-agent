@@ -115,28 +115,28 @@ its numbers are labelled MOCK and mean nothing. Real numbers come from the live
 run.
 
 **Live result (muse-spark-1.3, 77 findings):** 90% agreement with the labels,
-95% precision, 89% recall, F1 92%. Keeping every scanner finding would give 57%
-precision: the agent drops 36 of 77 alerts and loses 5 real ones. Each
+95% precision, 89% recall, F1 92%. Keeping all 77 would give 57% precision: the
+agent rejects 33, abstains on 3, and 5 of those 36 are labelled real. Each
 confirmed finding is ranked by exploitability (reaches a tool/shell, a secret,
-or only its own output). Method and numbers in [`eval/EVAL.md`](eval/EVAL.md).
+or only its own output). The prompt was improved on these same findings, so this
+is not a held-out score. Method and numbers in [`eval/EVAL.md`](eval/EVAL.md).
 
-**Where the 8 errors come from.** Going back to the commit canary scanned showed
-that 6 of the 8 were the eval's fault, not the model's: in 5 findings the code
-window came from another version of the file, and in 6 the model got one line
-with no context. On the 66 findings where it saw the scanned code, it agrees 64
-times.
+**Six of the 8 errors were made on wrong or missing code.** Going back to the
+commit canary scanned showed that 7 code windows came from another version of
+the file, and that 6 findings were judged on one line with no context:
 
 | What the model was shown | Findings | Agreement |
 |---|---:|---:|
-| the code that was scanned | 66 | 64 |
-| code from another version of the file | 5 | 2 |
-| one line, no context | 6 | 3 |
+| exactly the code that was scanned | 64 | 62 |
+| code from another version of the file | 7 | 4 |
+| one line, no code around it | 6 | 3 |
 
 An earlier version of this README said the agent had caught 3 label errors.
-That was wrong: the labels were right and the windows were not. The dataset is
-now rebuilt from the pinned commits (`eval/build_windows.py`), which refuses any
-line that does not hold the scanned snippet. The 90% stays the headline until
-the run is repeated on it. Every error, one by one:
+That was wrong: the agent had been shown other code than the code that was
+labelled. The dataset is now rebuilt from the pinned commits
+(`eval/build_windows.py`), which refuses any line that is not the scanned one.
+Whether the agent gets those 6 right on the real code is not measured yet, so
+90% stays the headline until the run is repeated. Every error, one by one:
 [`eval/ERRORS.md`](eval/ERRORS.md).
 
 ## Quickstart

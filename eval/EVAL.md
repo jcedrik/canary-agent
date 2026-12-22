@@ -7,10 +7,10 @@ vulnerable data flow real (true/false positive), and what is its blast radius
 first pass while building canary's benchmark (`labels.csv`, assistant-reviewed,
 not yet confirmed by a human reviewer), across 10 public LLM-application repos.
 
-**What the model was shown in this run.** In 66 of 77 findings, the code that
-canary scanned. In 5, a window from another version of the file. In 6, one line
-with no context. That was found after the run, and it explains 6 of the 8
-errors: see [`ERRORS.md`](ERRORS.md).
+**What the model was shown in this run.** In 64 of 77 findings, exactly the code
+that canary scanned. In 7, a window from another version of the file. In 6, one
+line with no context. That was found after the run. Six of the 8 errors are in
+those 13 findings: see [`ERRORS.md`](ERRORS.md).
 
 Model: `muse-spark-1.3`, temperature 0, prompt in `canary_agent/model_client.py`.
 The run used `labeled_with_context_v1.json`; per-finding verdicts are in
@@ -30,9 +30,10 @@ Run again: `python eval/run_eval.py --dataset eval/labeled_with_context.json`.
 | F1 | **92%** |
 | False confirmations (gold FP called TP) | 2 |
 
-**High-signal rules only** (prompt injection, PII in logs — the rules you gate a
-build on, excluding the GR-001 advisory): **precision 97%, recall 91%**, 88%
-agreement.
+**High-signal rules only** (prompt injection, PII in logs and the two SEC-005
+key findings, so everything but the GR-001 advisory): **precision 97%, recall 91%**, 88%
+agreement. On prompt injection and PII alone (38 findings): 32/32 precision,
+32/35 = 91% recall, 35/38 = 92% agreement.
 
 | Rule | Agreement | Precision | Recall |
 |---|---:|---:|---:|
@@ -93,8 +94,9 @@ canary scanned:
 | `_capability.py:168` | GR-001 | a parameter default | `result = await advisor_agent.run(` |
 | `_summarizing_compaction.py:718` | PI-001 | a field docstring | `prompt = (`, which interpolates the previous summary |
 
-The labels match the scanned code. The agent was right about the text it was
-given, at 0.98 to 0.99 confidence, and the text was wrong: a file at another
+The labels are about the scanned code, and nothing here shows they are wrong
+(they are still to be confirmed, like the other 74). The agent was right about
+the text it was given, at 0.98 to 0.99 confidence, but it was other code: a file at another
 commit has other code on line 718. A model cannot notice that. The harness has
 to, so `build_windows.py` now reads every file at its pinned commit and stops
 if the flagged line does not hold the scanned snippet.
@@ -103,8 +105,9 @@ if the flagged line does not hold the scanned snippet.
 
 `compare_modes.py` runs the same findings in three modes (one line, a 15-line
 window, the lookup loop with the repo checked out at the scanned commit) and
-compares them pairwise with an exact McNemar test, counting model calls. It has
-not been run: it needs a model key, and there is no result to report yet.
+compares them pairwise with an exact McNemar test, counting model calls. The
+lookup loop also differs by a longer system prompt and no JSON response format.
+It has not been run: it needs a model key, and there is no result to report yet.
 
 ## Growing the labeled set (provenance)
 
@@ -131,17 +134,19 @@ silently absorb unconfirmed candidates.
 
 ## Honest limitations
 
+- The prompt was improved on these same findings (GR-001 went from 49% to 92%
+  that way), so the score is not held out, and findings from one repo look alike.
 - Labels are a single first pass, assistant-reviewed and marked "to confirm".
   None is confirmed yet.
 - Recall is 89%: a precision-first gate, not a complete reviewer.
-- SEC-005 (generic `api_key`) is a weak rule the agent over-confirms; with n=2
-  here it is noise, and canary already rates it low-value.
-- 6/77 findings were judged from a one-line snippet and 5/77 on code from
+- SEC-005 (generic `api_key`) is a weak rule; with n=2 here (one confirmed, one
+  abstention, both labelled false) it is noise, and canary rates it low-value.
+- 6/77 findings were judged from a one-line snippet and 7/77 on a window from
   another version of the file. The live run has not been repeated since the fix.
 
 ## Takeaway
 
-On the high-signal rules you gate a build on, muse-spark triage runs at 97%
-precision and 91% recall against first-pass labels, and ranks confirmed issues
+On prompt injection and PII findings, muse-spark triage confirmed 32 and all 32
+are labelled real, out of 35 (91% recall, first-pass labels, not held out), and ranks confirmed issues
 by exploitability. Most of its errors here were made on evidence that was wrong
 or missing, so the next gain is a clean rerun, not a better prompt.

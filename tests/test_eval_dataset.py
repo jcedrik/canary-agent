@@ -57,6 +57,39 @@ def test_masked_snippets_match_their_source_line():
     assert not build_windows.line_matches("", "anything")
 
 
+def test_the_whole_line_has_to_match():
+    assert not build_windows.line_matches("prompt = (", "    system_prompt = (x)")
+    long = "x = '" + "a" * 200 + "'"
+    assert build_windows.line_matches(long[:160], "    " + long)  # canary cuts at 160
+    assert not build_windows.line_matches(long[:159], long)
+
+
+def test_evidence_looks_at_the_whole_window():
+    # Same flagged line, one changed line next to it: still another version.
+    seen = "      1 | a = 1\n>>    2 | prompt = ("
+    pinned = "      1 | a = 2\n>>    2 | prompt = ("
+    assert analyze.evidence(seen, seen) == analyze.RIGHT
+    assert analyze.evidence(seen, pinned) == analyze.WRONG
+    assert analyze.evidence("prompt = (", pinned) == analyze.NONE
+
+
+def test_a_dirty_checkout_is_refused(tmp_path):
+    import subprocess
+    repo = tmp_path / "o__r"
+    repo.mkdir()
+    git = lambda *a: subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t.invalid", *a],
+                                    check=True, capture_output=True, text=True).stdout.strip()
+    git("init", "-q")
+    (repo / "a.py").write_text("x = 1\n")
+    git("add", "a.py")
+    git("commit", "-q", "-m", "c")
+    commit = git("rev-parse", "HEAD")
+    build_windows.checkout("o/r", commit, str(tmp_path), full=True)
+    (repo / "planted.py").write_text("x = 2\n")
+    with pytest.raises(RuntimeError, match="planted.py"):
+        build_windows.checkout("o/r", commit, str(tmp_path), full=True)
+
+
 # --- error analysis --------------------------------------------------------
 
 def test_errors_report_is_up_to_date():
@@ -99,7 +132,7 @@ class _Call:
 class _FakeApi:
     """Asks for one lookup when it is offered a tool, then confirms."""
 
-    def __init__(self, fail_with_tools=False):
+    def __init__(self, fail_with_tools=False, reply=None):
         self.chat = type("C", (), {})()
         self.chat.completions = type("C", (), {})()
         verdict = json.dumps({"decision": "true_positive", "confidence": 0.9,
@@ -109,7 +142,7 @@ class _FakeApi:
             if tools and fail_with_tools:
                 raise RuntimeError("tools not supported")
             asked = any(m["role"] == "tool" for m in messages)
-            msg = _Msg("", [_Call()]) if tools and not asked else _Msg(verdict)
+            msg = _Msg("", [_Call()]) if tools and not asked else _Msg(reply or verdict)
             return type("R", (), {"choices": [type("Ch", (), {"message": msg})()]})()
 
         self.chat.completions.create = create
@@ -137,6 +170,22 @@ def test_a_failed_lookup_loop_is_flagged_not_counted_as_an_agent_run(tmp_path):
     r = compare_modes.judge("lookups", ROW, _client(fail_with_tools=True), str(tmp_path))
     assert r["fell_back"]
     assert "WARNING: 1 lookup run" in compare_modes.report([r])
+
+
+def test_failed_lookups_are_tried_again_on_resume(tmp_path):
+    failed = compare_modes.judge("lookups", ROW, _client(fail_with_tools=True), str(tmp_path))
+    good = compare_modes.judge("window", ROW, _client())
+    done = {"results": [failed, good]}
+    assert compare_modes.resume(done) == {("window", "o/r", "a.py", 1, "CANARY-PI-001")}
+    assert done["results"] == [good]
+
+
+def test_a_reply_that_is_not_json_is_an_abstention_in_every_mode(tmp_path):
+    client = _client()
+    client._client = _FakeApi(reply="sorry, I cannot help")
+    for mode in compare_modes.MODES:
+        r = compare_modes.judge(mode, ROW, client, str(tmp_path))
+        assert (r["agent"], r["fell_back"]) == ("?", False), mode
 
 
 def test_paired_comparison_and_mcnemar():
