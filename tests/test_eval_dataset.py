@@ -409,20 +409,28 @@ def test_the_cve_documents_quote_the_triage_run():
 def test_the_second_look_is_about_the_disputed_findings_and_quoted_right():
     results = modes()["results"]
     again = compare_modes.second_look(results)
-    run = {m: metrics([r for r in again if r["mode"] == m])["agree"] for m in ("window", "lookups")}
-    c = compare_modes.compare(again, "window", "lookups")
+    agree = lambda rs: {m: metrics([r for r in rs if r["mode"] == m])["agree"] for m in ("window", "lookups")}
+    run, c = agree(again), compare_modes.compare(again, "window", "lookups")
     second = load("second_look.json")
-    changed = sum(f["first"] != f["second"] for f in second["findings"])
-    assert "Not confirmed by a human reviewer" in second["provenance"]
-    quoted(doc("README.md"), [f"The {len(second['findings'])} findings only one of the two gets right",
-                              f"{changed} labels change, and the gap shrinks to {run['window']} against {run['lookups']} (p = {c['p']:.3f})"])
-    quoted(doc("eval", "EVAL.md"), [f"it is {run['window']}/77 for the window and {run['lookups']}/77 for the lookups, "
-                                    f"{c['only_a']} findings against {c['only_b']}, p = {c['p']:.3f}"])
+    found = second["findings"]
+    to_true = sum((f["first"], f["second"]) == ("FP", "TP") for f in found)
+    to_false = sum((f["first"], f["second"]) == ("TP", "FP") for f in found)
+    lost = compare_modes.compare(results, "window", "lookups")["only_a"]
+    assert to_false == 1 and "Not confirmed by a human reviewer" in second["provenance"]
+    calls = {m: sum(r["calls"] for r in results if r["mode"] == m) for m in ("window", "lookups")}
+    ratio = f"{calls['lookups'] / calls['window']:.1f} times the calls"
     report = doc("eval", "MODES.md")
     wide = report[report.index("which has a schema, are true: window "):]
     window, lookups = wide.split("window ")[1].split("/")[0], wide.split("lookups ")[1].split("/")[0]
-    quoted(doc("eval", "EVAL.md"), [f"come out ahead, {lookups} to {window}."])
-    quoted(doc("README.md"), [f"reverses it, {lookups} for the lookups to {window}"])
+    quoted(doc("README.md"), [
+        f"The {len(found)} findings only one of the two gets right", "not yet confirmed by a person",
+        f"{to_true + to_false} labels change, and it is a tie: {run['window']} against {run['lookups']}",
+        f"puts the lookups ahead, {lookups} to {window}", f"for {ratio}", f"lookups cost {ratio}"])
+    quoted(doc("eval", "EVAL.md"), [
+        f"it is {run['window']}/77 for the window and {run['lookups']}/77 for the lookups, "
+        f"{c['only_a']} findings against {c['only_b']}, p = {c['p']:.3f}",
+        f"Of the {lost}, {to_true} labels turn true", f"The other {lost - to_true} stay false",
+        f"the lookups come out ahead, {lookups} to {window}.", f"lookups cost {ratio}"])
 
 
 def test_the_second_look_must_match_the_dispute():

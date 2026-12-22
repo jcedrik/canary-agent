@@ -126,17 +126,24 @@ messages can carry user data; the other has no reason. Two readings were possibl
 it confirms too easily, or the label was given without looking further than the
 call and is wrong.
 
-It was some of both. The 12 disputed findings were read again in the source,
-following the output to where it is used ([`second_look.json`](second_look.json)).
-Of the 10, 8 labels stay: a caller constrains the output, or the harmful use is
-not on the normal path. 2 were wrong: vanna runs what comes back. One label in the
-other direction changes too. With these labels it is 71/77 for the window and
-65/77 for the lookups, 9 findings against 3, p = 0.146.
+It was some of both. The 12 disputed findings were read again in the source with
+one written rule: true when text a user controls goes in and the raw output is
+executed with nothing that checks what it says. An assistant did it, knowing which
+findings were disputed, and no person has confirmed it
+([`second_look.json`](second_look.json)). Of the 10, 5 labels turn true: vanna runs
+the SQL or the code that comes back, in its old classes (CVE-2024-5565) and, when
+the SQL tool is registered, in its new agent. The other 5 stay false. One label in
+the other direction turns false too.
 
-So the lookups show no gain for 2.9 times the calls, and this set does not prove
-that they are worse. It also depends on how the rule is read: if any unfiltered
-output that reaches a caller counts, all the disputed GR-001 labels but
-`graph.py:134` are true, and the lookups come out ahead, 72 to 63.
+With these labels it is 68/77 for the window and 67/77 for the lookups, 6 findings
+against 5, p = 1.000. It depends on the rule: if any unfiltered output that
+reaches a caller counts, on the same disputed findings, the lookups come out ahead,
+72 to 63. The other GR-001 findings were not read again, and many are the same kind
+of adapter.
+
+So the lookups cost 2.9 times the calls and show no clear gain, and this set
+cannot say which mode is better. It does say that a rule about a missing control
+needs a written definition before anyone measures against it.
 
 What it cannot show:
 

@@ -10,7 +10,7 @@ In mock mode (no key) this falls back to the single-pass triage, since the mock
 backend has nothing to reason with. Any error in the loop also falls back.
 
 More context is not more accuracy: on the 77 labelled findings this loop showed no
-gain over one call with 15 lines on each side, for 2.9 times the calls
+clear gain over one call with 15 lines on each side, for 2.9 times the calls
 (eval/MODES.md). The CLI, the CI gate and the MCP server make that single call.
 """
 

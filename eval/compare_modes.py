@@ -274,7 +274,8 @@ def second_look_section(results: list, disputed: set) -> list:
     again = second_look(results)
     vs = compare(again, "window", "lookups")
     w = ["## A second look at them", "",
-         f"The source of these {len(found)} was read again, following the output to where it is used. "
+         f"The source of these {len(found)} was read again, following the output to where it is used, by an "
+         "assistant and not yet confirmed by a person. "
          f"{sum(f['first'] != f['second'] for f in found)} labels change. Who read them, and by which rule: "
          "[`second_look.json`](second_look.json). The headline keeps the first labels: only disputed "
          "findings were read again, so a score on the new ones is not a fair measure.", "",
@@ -289,8 +290,8 @@ def second_look_section(results: list, disputed: set) -> list:
     right = {m: sum(r["agent"] == r["gold"] for r in broad if r["mode"] == m) for m in ("window", "lookups")}
     return w + ["", f"With these labels: window {agree['window']}/{vs['n']}, lookups {agree['lookups']}/{vs['n']}. "
                 f"{vs['only_a']} right only with the window, {vs['only_b']} only with the lookups, exact McNemar {_p(vs['p'])}.", "",
-                "It depends on how the rule is read. If any unfiltered output that reaches a caller counts, all the "
-                f"disputed GR-001 findings but `legacy/graph.py`, which has a schema, are true: window {right['window']}/{vs['n']}, "
+                "It depends on how the rule is read. If any unfiltered output that reaches a caller counts, and only "
+                f"the disputed findings are read that way, all the GR-001 ones but `legacy/graph.py`, which has a schema, are true: window {right['window']}/{vs['n']}, "
                 f"lookups {right['lookups']}/{vs['n']}, {wide['only_a']} against {wide['only_b']}, {_p(wide['p'])}.", ""]
 
 

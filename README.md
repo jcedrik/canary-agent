@@ -136,12 +136,13 @@ p = 0.039, one run). One of the 10 is a reply with no verdict; without it,
 p = 0.065. All 10 come from one rule, missing output guardrails, and 6 from one
 repo.
 
-The 12 findings only one of the two gets right were then read again in the
-source. 3 labels change, and the gap shrinks to 71 against 65 (p = 0.146). So the
-lookups cost more and show no gain here, but this set does not prove that they
-are worse. A broader reading of that one rule even reverses it, 72 for the
-lookups to 63. The table keeps the first labels, since only disputed findings were
-read again. Each decision and its reason: [`eval/MODES.md`](eval/MODES.md).
+The 12 findings only one of the two gets right were then read again in the source
+with a written rule, by an assistant, not yet confirmed by a person. 6 labels
+change, and it is a tie: 68 against 67. The rule matters more than the mode: a
+broader one, on the same 12, puts the lookups ahead, 72 to 63. So on this set the
+lookups cost 2.9 times the calls and show no clear gain. The table keeps the first
+labels, since only disputed findings were read again. Each decision and its
+reason: [`eval/MODES.md`](eval/MODES.md).
 
 This run also exposed a mistake in the CI gate: it was sending the flagged line
 alone, the first row of the table. For source files, the gate, the CLI and the
@@ -301,6 +302,8 @@ python -m canary_agent.ci . --summary-out $GITHUB_STEP_SUMMARY # CI gate
 - Inter-procedural / cross-file taint (intra-procedural today)
 - Rogue-agent (ASI-10) and multi-agent trust detectors
 - More rule families and languages
+- Confirm by hand the 12 decisions of `eval/second_look.json`, and give the other
+  labels the same written rule
 - Human-confirmed labels, then a larger, multi-reviewer set (the labeling
   workflow ships; no label is confirmed yet)
 - Validation on real bug-bounty / disclosure targets (a track record takes time
