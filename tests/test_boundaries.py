@@ -1,14 +1,20 @@
 """What a hostile repo can make the agent read or run."""
 
+import json
 import os
 import sys
+import time
+from types import SimpleNamespace as NS
 
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from canary_agent.context_agent import _resolve
-from canary_agent.context import code_window
+from canary_agent.context_agent import _resolve, triage_with_lookups
+from canary_agent.config import Config
+from canary_agent.context import code_window, mask_secrets
+from canary_agent.model_client import ModelClient
+from canary_agent.schema import Finding
 from canary_agent.verify_tests import looks_secret, run_tests, split_cmd
 
 
@@ -181,3 +187,86 @@ def test_leading_assignments_are_passed_as_variables(tmp_path):
 def test_missing_test_runner_is_not_a_failed_fix(tmp_path):
     res = run_tests(str(tmp_path), "no-such-runner-xyz -q")
     assert res["ran"] is False and "not found" in res["note"]
+
+
+# --- secrets in the code around a finding ------------------------------------
+
+# Built from pieces so that no scanner takes this file for a leak.
+KEYS = ["sk-" + "a1B2" * 8, "sk-ant-" + "a1B2" * 8, "AI" + "za" + "a1B2c" * 7, "AK" + "IA" + "A1B2" * 4,
+        "gh" + "p_" + "a1B2" * 9, "github" + "_pat_" + "a1B2" * 9, "xo" + "xb-" + "1234-" * 4, "hf" + "_" + "a1B2" * 9,
+        "LLM" + "_123_" + "a1B2" * 5, "sk" + "_live_" + "a1B2" * 5, "gl" + "pat-" + "a1B2" * 6]
+
+
+@pytest.mark.parametrize("key", KEYS)
+def test_known_key_shapes_are_masked_anywhere(key):
+    out = mask_secrets(f"x = connect('{key}')  # {key}")
+    assert key not in out and out.startswith("x = connect('" + key[:4])
+    for text in (f"'prod_{key}'", f"'a-{key}'", f"'line\\n{key}'", f"Authorization: Bearer {key}"):
+        assert key not in mask_secrets(text), text
+
+
+@pytest.mark.parametrize("line", [
+    'db_password = "{}"', "API_KEY='{}'", '{{"api_key": "{}"}}', 'token: str = "{}"', 'cfg["secret"] = "{}"',
+    'client(access_key_id="{}")', 'aws_secret_access_key = "{}"', 'passwd = b"{}"',
+    'api_key: str | None = "{}"', 'api_key = os.getenv("API_KEY", "{}")', 'password = os.environ.get("P") or "{}"',
+    '{{"x-api-key": "{}"}}', 'if password == "{}":', 'const apiKey = `{}`', 'pwd = "{}"', 'api_key' + " " * 60 + '= "{}"',
+    'url = "postgres://admin:{}@db.example/x"', 'headers = "Bearer {}"'])
+def test_values_given_to_a_secret_name_are_masked(line):
+    for value in ("hunter2hunter2abc", "correct-horse-battery"):
+        assert value not in mask_secrets(line.format(value))
+
+
+@pytest.mark.parametrize("line", [
+    'prompt = f"Answer {question} with {context}"', "token = os.environ['TOKEN']", 'token = f"{user_input_value}"',
+    'max_tokens = 4096', 'api_key = get_key("name")', 'secret = "short"', 'api_key = "YOUR_API_KEY"', 'API_KEY_ENV = "OPENAI_API_KEY"',
+    'token_url = "https://example.com/oauth"', 'credentials_path = "/etc/passwd"', 'tokenizer = "cl100k_base"',
+    'url = "https://example.com:8080/a@b"', 'resp = client.create(messages=messages)'])
+def test_ordinary_code_is_left_alone(line):
+    assert mask_secrets(line) == line
+
+
+def test_a_private_key_is_masked():
+    begin, end = "-----BEGIN RSA " + "PRIVATE KEY-----", "-----END RSA " + "PRIVATE KEY-----"
+    for text in (f'k = """{begin}\nMIIEabc\nxyz\n{end}"""', f"  1 | {begin}\n  2 | MIIEabc\n  3 | xyz"):
+        out = mask_secrets(text)
+        assert "MIIEabc" not in out and "xyz" not in out
+
+
+def test_masking_is_not_slow_on_hostile_text():
+    start = time.monotonic()
+    for text in ("token" * 40000, "secret" + "_" * 200000, "api_key: " + "a.b" * 60000, "key" + " " * 200000, "sk-" * 60000,
+                 "password=f(" * 20000, "://a:" * 40000, "-----BEGIN " * 20000, "Bearer " * 30000, "token: " + "a " * 100000):
+        mask_secrets(text)
+    assert time.monotonic() - start < 5
+
+
+def test_no_key_reaches_the_model_in_a_triage(tmp_path, monkeypatch):
+    """The key the finding is about, and one a few lines above another finding,
+    through the gate and through a lookup."""
+    from canary_agent import ci
+    key, other = KEYS[0], KEYS[1]
+    app = tmp_path / "app.py"
+    app.write_text(f"openai_key = '{key}'\nx = 1\nclient = C('{other}')\ny = 2\ndef run(q):\n    eval(q)\n",
+                   encoding="utf-8")
+    sent, tool_calls = [], []
+
+    def create(**kw):
+        sent.append(json.dumps(kw["messages"]))
+        return NS(choices=[NS(message=NS(content="{}", tool_calls=tool_calls.pop() if tool_calls else None))])
+
+    monkeypatch.setenv("MODEL_API_KEY", "test")
+    monkeypatch.delenv("CANARY_AGENT_MOCK", raising=False)
+    monkeypatch.setattr(ModelClient, "_openai", lambda self: NS(chat=NS(completions=NS(create=create))))
+    monkeypatch.setattr(ci, "scan_all", lambda path: [
+        {"rule_id": "CANARY-SEC-001", "file_path": str(app), "line": 1, "snippet": "openai_key = 'sk-a****'"},
+        {"rule_id": "CANARY-ASI5-001", "file_path": str(app), "line": 6, "snippet": "eval(q)"}])
+    monkeypatch.setattr(sys, "argv", ["canary-agent-ci", str(tmp_path)])
+    ci.main()
+    assert len(sent) == 2 and all("eval(q)" in s for s in sent)
+
+    args = NS(name="fetch_context", arguments='{"kind": "file", "path": "app.py"}')
+    tool_calls.append([NS(id="1", function=args, model_dump=lambda: {"id": "1"})])
+    finding = Finding(rule_id="CANARY-ASI5-001", severity="HIGH", file=str(app), line=6, snippet="eval(q)")
+    triage_with_lookups(finding, ModelClient(Config.from_env()), str(tmp_path), "eval(q)")
+    assert len(sent) == 4 and "client = C(" in sent[-1]
+    assert not any(k in s for k in (key, other) for s in sent)

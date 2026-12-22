@@ -64,6 +64,10 @@ RELEVANT_RULES = {
                "B607", "B608", "B609", "B610", "B611", "B701", "B702"),
 }
 
+# Lines on each side of a finding shown to the triage model. The committed run
+# used 8; the tool itself now shows 15.
+TRIAGE_RADIUS = 8
+
 # One kind per fix, for the table of misses: the first CWE class that matches.
 KINDS = (("SQL injection (CWE-89)", {"CWE-89"}),
          ("Template injection (CWE-1336)", {"CWE-1336"}),
@@ -269,7 +273,8 @@ def triage_queue(results: List[dict], triage=None) -> str:
                           file=f.get("file_path", ""), line=int(f.get("line", 0) or 0),
                           snippet=f.get("snippet", ""))
         return side, i, f, triage(finding, client,
-                                  code_window({"file": finding.file, "line": finding.line}))
+                                  code_window({"file": finding.file, "line": finding.line},
+                                              radius=TRIAGE_RADIUS))
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         for side, i, f, v in pool.map(one, jobs):

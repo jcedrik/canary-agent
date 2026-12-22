@@ -7,8 +7,11 @@ a symbol is defined or who calls a function, then judge with that in hand. The
 model decides what to read; the resolver answers from the repo on disk.
 
 In mock mode (no key) this falls back to the single-pass triage, since the mock
-backend has nothing to reason with. Any error in the loop also falls back, so
-the agent is never less reliable than plain triage.
+backend has nothing to reason with. Any error in the loop also falls back.
+
+More context is not more accuracy: on the 77 labelled findings this loop agreed
+with the label less often than one call with 15 lines on each side
+(eval/MODES.md). The CLI, the CI gate and the MCP server make that single call.
 """
 
 from __future__ import annotations
@@ -19,7 +22,7 @@ import re
 from typing import Dict, Any, List
 
 from .config import Config
-from .context import CODE_EXT as _CODE_EXT
+from .context import CODE_EXT as _CODE_EXT, mask_secrets
 from .model_client import ModelClient, SYSTEM_PROMPT, build_user_prompt
 from .schema import Finding, Verdict
 from .triage import triage_finding
@@ -163,7 +166,7 @@ def _run(finding: Finding, client: ModelClient, repo_root: str,
                 args = json.loads(tc.function.arguments or "{}")
             except json.JSONDecodeError:
                 args = {}
-            result = _resolve(repo_root, args)
+            result = mask_secrets(_resolve(repo_root, args))
             lookups += 1
             messages.append({"role": "tool", "tool_call_id": tc.id,
                              "content": result[:6000]})

@@ -32,7 +32,10 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "langchain/utilities/jira.py",
       "line": 192,
-      "snippet": "exec(f\"result = {query}\", context)"
+      "snippet": "exec(f\"result = {query}\", context)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "User/LLM-controlled `query` from `run()` is directly interpolated into `exec(f\"result = {query}\")`, enabling arbitrary Python code execution."
      }
     ],
     "line_hits": [
@@ -70,7 +73,8 @@
       "snippet": "191         context = {\"self\": self}\n192         exec(f\"result = {query}\", context)\n193         result = context[\"result\"]"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langchain-ai/langchain",
@@ -118,7 +122,10 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "langchain/utilities/python.py",
       "line": 19,
-      "snippet": "exec(command, self.globals, self.locals)"
+      "snippet": "exec(command, self.globals, self.locals)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "The `command` argument flows directly into `exec(command, self.globals, self.locals)` with no sanitization or sandboxing, enabling arbitrary Python code execution."
      }
     ],
     "line_hits": [
@@ -159,7 +166,8 @@
       "snippet": "18         try:\n19             exec(command, self.globals, self.locals)\n20             sys.stdout = old_stdout"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langchain-ai/langchain",
@@ -189,13 +197,19 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "libs/langchain/langchain/experimental/cpal/models.py",
       "line": 193,
-      "snippet": "exec(entity.code, globals(), entity_scope)"
+      "snippet": "exec(entity.code, globals(), entity_scope)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 193 directly executes non-constant entity.code via exec() with globals(), so dynamic code from causal_operations.entities reaches a code-execution sink."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "libs/langchain/langchain/prompts/loading.py",
       "line": 152,
-      "snippet": "exec(f.read(), helper.__dict__)"
+      "snippet": "exec(f.read(), helper.__dict__)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 152 directly exec()s arbitrary file contents from file_path into helper.__dict__, so a malicious or tampered .py prompt file gives arbitrary Python code execution."
      }
     ],
     "line_hits": [
@@ -394,7 +408,8 @@
       "snippet": "151         with open(file_path, \"rb\") as f:\n152             exec(f.read(), helper.__dict__)\n153         if not isinstance(helper.PROMPT, BasePromptTemplate):"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "run-llama/llama_index",
@@ -426,19 +441,28 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "llama_index/query_engine/pandas_query_engine.py",
       "line": 62,
-      "snippet": "exec(ast.unparse(module), {}, local_vars)  # type: ignore"
+      "snippet": "exec(ast.unparse(module), {}, local_vars)  # type: ignore",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "LLM-generated `output` is parsed and passed directly to `exec`, so attacker-influenced model output results in arbitrary Python execution."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "llama_index/query_engine/pandas_query_engine.py",
       "line": 68,
-      "snippet": "module_end_str = eval(module_end_str, {\"np\": np}, local_vars)"
+      "snippet": "module_end_str = eval(module_end_str, {\"np\": np}, local_vars)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "LLM-generated code in `output` is parsed/unparsed then passed directly to `eval`/`exec` at lines 62,68,74 with no sandbox, so model-controlled Python executes."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "llama_index/query_engine/pandas_query_engine.py",
       "line": 74,
-      "snippet": "output_str = str(eval(module_end_str, {\"np\": np}, local_vars))"
+      "snippet": "output_str = str(eval(module_end_str, {\"np\": np}, local_vars))",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 74 passes variable module_end_str to eval(), not a trusted constant, creating a real dynamic code-execution sink typical of LLM-generated pandas code."
      }
     ],
     "line_hits": [
@@ -512,7 +536,8 @@
       "snippet": "73                 pd.set_option(\"display.max_colwidth\", output_kwargs[\"max_colwidth\"])\n74             output_str = str(eval(module_end_str, {\"np\": np}, local_vars))\n75             pd.reset_option(\"di"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langchain-ai/langchain",
@@ -542,7 +567,10 @@
       "rule_id": "CANARY-SSTI-001",
       "file": "libs/langchain/langchain/prompts/base.py",
       "line": 24,
-      "snippet": "return Template(template).render(**kwargs)"
+      "snippet": "return Template(template).render(**kwargs)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 24 renders a variable caller-controlled `template` string with unsandboxed jinja2.Template.render, which is a genuine SSTI sink enabling code execution if template is untrusted."
      }
     ],
     "line_hits": [],
@@ -552,7 +580,10 @@
       "rule_id": "CANARY-SSTI-001",
       "file": "libs/langchain/langchain/prompts/base.py",
       "line": 29,
-      "snippet": "return Template(template).render(**kwargs)"
+      "snippet": "return Template(template).render(**kwargs)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "The code directly compiles and renders the variable `template` parameter with jinja2 Template, which is the SSTI sink; attacker control of that string yields template code execution."
      }
     ]
    },
@@ -567,7 +598,8 @@
     "findings_on_vulnerable_files": 1,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langchain-ai/langchain",
@@ -597,13 +629,19 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "libs/experimental/langchain_experimental/cpal/models.py",
       "line": 192,
-      "snippet": "exec(entity.code, globals(), entity_scope)"
+      "snippet": "exec(entity.code, globals(), entity_scope)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 192 passes non-constant entity.code directly to exec with full globals(), which is arbitrary code execution if entities are LLM- or user-influenced."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "libs/langchain/langchain/prompts/loading.py",
       "line": 151,
-      "snippet": "exec(f.read(), helper.__dict__)"
+      "snippet": "exec(f.read(), helper.__dict__)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 151 directly exec()s arbitrary file content from file_path into helper.__dict__, which is real code execution if path/content is attacker-influenced."
      }
     ],
     "line_hits": [
@@ -620,7 +658,10 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "libs/langchain/langchain/prompts/loading.py",
       "line": 152,
-      "snippet": "exec(f.read(), helper.__dict__)"
+      "snippet": "exec(f.read(), helper.__dict__)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "File contents from file_path flow directly into exec() at line 152, which executes arbitrary Python code if the path is attacker-influenced."
      }
     ]
    },
@@ -770,7 +811,8 @@
       "snippet": "191                 # gist.github.com/dean0x7d/df5ce97e4a1a05be4d56d1378726ff92\n192                 exec(entity.code, globals(), entity_scope)\n193         row_values = [entity.dict() for entity in ent"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "gventuri/pandas-ai",
@@ -810,7 +852,8 @@
     "findings_on_vulnerable_files": 3,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "pydata/numexpr",
@@ -840,13 +883,19 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "numexpr/necompiler.py",
       "line": 274,
-      "snippet": "c = compile(s, '<expr>', 'eval', flags)"
+      "snippet": "c = compile(s, '<expr>', 'eval', flags)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Variable `s` flows directly into `compile(s, '<expr>', 'eval')`; this is genuine caller-controlled data reaching a code-execution sink, not a constant or mismatched line."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "numexpr/necompiler.py",
       "line": 289,
-      "snippet": "ex = eval(c, names)"
+      "snippet": "ex = eval(c, names)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 289 calls eval(c, names) on variable c which is not a trusted constant, so attacker-controlled expression text reaches a code-execution sink."
      }
     ],
     "line_hits": [],
@@ -856,13 +905,19 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "numexpr/necompiler.py",
       "line": 282,
-      "snippet": "c = compile(s, '<expr>', 'eval', flags)"
+      "snippet": "c = compile(s, '<expr>', 'eval', flags)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Variable `s` flows directly into `compile(s, '<expr>', 'eval', flags)`, an eval-like code-execution sink, with no sanitization visible."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "numexpr/necompiler.py",
       "line": 298,
-      "snippet": "ex = eval(c, names)"
+      "snippet": "ex = eval(c, names)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Variable `c` flows directly into eval(c, names) with no visible sanitization or __builtins__ restriction, so untrusted expression text reaches code execution."
      }
     ]
    },
@@ -885,7 +940,8 @@
      }
     ],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "run-llama/llama_index",
@@ -937,7 +993,8 @@
     "findings_on_vulnerable_files": 2,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "run-llama/llama_index",
@@ -967,13 +1024,19 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "llama-index-integrations/llms/llama-index-llms-rungpt/llama_index/llms/rungpt/base.py",
       "line": 156,
-      "snippet": "item_dict = json.loads(json.dumps(eval(item.data)))"
+      "snippet": "item_dict = json.loads(json.dumps(eval(item.data)))",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "The code calls eval() directly on item.data streamed from the remote SSE response, which contains model-influenced content. This is a real eval-on-untrusted-data flow enabling arbitrary code execution."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "llama-index-integrations/llms/llama-index-llms-rungpt/llama_index/llms/rungpt/base.py",
       "line": 217,
-      "snippet": "item_dict = json.loads(json.dumps(eval(item.data)))"
+      "snippet": "item_dict = json.loads(json.dumps(eval(item.data)))",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "eval() is applied directly to remote SSE event data (item.data) from the LLM HTTP response, allowing arbitrary code execution if the server response is malicious or tampered."
      }
     ],
     "line_hits": [
@@ -1034,7 +1097,8 @@
       "snippet": "216             for item in chat_iter:\n217                 item_dict = json.loads(json.dumps(eval(item.data)))\n218                 chat_message, delta = self._message_unpacker(item_dict)"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "BerriAI/litellm",
@@ -1064,7 +1128,10 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "litellm/utils.py",
       "line": 7187,
-      "snippet": "ciphertext = eval("
+      "snippet": "ciphertext = eval(",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "eval() is executed directly on environment-supplied encrypted_secret value, which is genuine code execution from variable input."
      }
     ],
     "line_hits": [
@@ -1102,7 +1169,8 @@
       "snippet": "7186                         # If it's not, assume it's a string and encode it to bytes\n7187                         ciphertext = eval(\n7188                             encrypted_secret.encode()\n7189 "
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "BerriAI/litellm",
@@ -1132,7 +1200,10 @@
       "rule_id": "CANARY-SQL-001",
       "file": "litellm/proxy/proxy_server.py",
       "line": 8697,
-      "snippet": "\"\"\""
+      "snippet": "\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_secret_or_exfil",
+      "reason": "User-controlled api_key is directly string-concatenated into raw SQL WHERE clause and executed via query_raw without parameterization, enabling SQL injection to read other keys' spend data."
      }
     ],
     "line_hits": [
@@ -1170,7 +1241,8 @@
       "snippet": "8696         sql_query = (\n8697             \"\"\"\n8698             SELECT * FROM \"MonthlyGlobalSpendPerKey\"\n8699             WHERE \"api_key\" = '\"\"\"\n8700             + api_key\n8701             + \"\"\"'"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langchain-ai/langchain",
@@ -1200,7 +1272,10 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "libs/experimental/langchain_experimental/sql/vector_sql.py",
       "line": 81,
-      "snippet": "return eval(x)"
+      "snippet": "return eval(x)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "_try_eval passes its arbitrary parameter x directly to eval() with no validation, creating a real code-execution sink reachable from DB-derived values."
      }
     ],
     "line_hits": [
@@ -1239,7 +1314,8 @@
       "snippet": "80     try:\n81         return eval(x)\n82     except Exception:"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "deepset-ai/haystack",
@@ -1269,49 +1345,73 @@
       "rule_id": "CANARY-SSTI-001",
       "file": "haystack/components/builders/chat_prompt_builder.py",
       "line": 130,
-      "snippet": "msg_template = Template(message.content)"
+      "snippet": "msg_template = Template(message.content)",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Line 130 only constructs Template and parses it to infer variables via meta.find_undeclared_variables, it never renders. No attacker-controllable input is shown; template is developer-supplied init config."
      },
      {
       "rule_id": "CANARY-SSTI-001",
       "file": "haystack/components/builders/chat_prompt_builder.py",
       "line": 197,
-      "snippet": "compiled_template = Template(message.content)"
+      "snippet": "compiled_template = Template(message.content)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Dynamic message.content from the template list is passed directly to Jinja2 Template() and rendered, which is a genuine SSTI sink with no sandboxing visible."
      },
      {
       "rule_id": "CANARY-SSTI-001",
       "file": "haystack/components/builders/prompt_builder.py",
       "line": 161,
-      "snippet": "self.template = Template(template)"
+      "snippet": "self.template = Template(template)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "The `template` constructor argument flows directly into Jinja2 `Template(template)` sink at line 161 with no sanitization or sandboxing, which is the classic SSTI pattern enabling code execution."
      },
      {
       "rule_id": "CANARY-SSTI-001",
       "file": "haystack/components/builders/prompt_builder.py",
       "line": 220,
-      "snippet": "compiled_template = Template(template)"
+      "snippet": "compiled_template = Template(template)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Runtime-controlled `template` string is compiled with Jinja2 `Template(template)` and rendered, which is genuine SSTI sink allowing code execution if template is attacker-influenced."
      },
      {
       "rule_id": "CANARY-SSTI-001",
       "file": "haystack/components/converters/output_adapter.py",
       "line": 100,
-      "snippet": "adapted_output_template = env.from_string(self.template)"
+      "snippet": "adapted_output_template = env.from_string(self.template)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Non-constant self.template is passed directly to NativeEnvironment.from_string and rendered, which is the SSTI pattern using an unsafe Jinja environment."
      },
      {
       "rule_id": "CANARY-SSTI-001",
       "file": "haystack/components/routers/conditional_router.py",
       "line": 202,
-      "snippet": "t = env.from_string(route[\"condition\"])"
+      "snippet": "t = env.from_string(route[\"condition\"])",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Route condition/output strings are compiled with Jinja NativeEnvironment.from_string and rendered with runtime kwargs with no sandboxing, which is an eval-like SSTI sink allowing Python expression execution."
      },
      {
       "rule_id": "CANARY-SSTI-001",
       "file": "haystack/components/routers/conditional_router.py",
       "line": 205,
-      "snippet": "t_output = env.from_string(route[\"output\"])"
+      "snippet": "t_output = env.from_string(route[\"output\"])",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Template strings come from self.routes (developer-defined config), while untrusted kwargs are passed only as render variables to t.render(**kwargs), not as template source, so no attacker-controlled SSTI flow exists."
      },
      {
       "rule_id": "CANARY-SSTI-001",
       "file": "haystack/core/pipeline/template.py",
       "line": 81,
-      "snippet": "self._template = env.from_string(template_content)"
+      "snippet": "self._template = env.from_string(template_content)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Function parameter template_content flows directly into Jinja2 Environment.from_string on line 81 using an unrestricted Environment, which is classic SSTI with potential code execution."
      }
     ],
     "line_hits": [
@@ -1395,7 +1495,8 @@
       "snippet": "76         \"\"\"\n77         env = Environment(\n78             loader=PackageLoader(\"haystack.core.pipeline\", \"predefined\"), trim_blocks=True, lstrip_blocks=True\n79         )\n80         try:"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "run-llama/llama_index",
@@ -1425,7 +1526,10 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "llama-index-core/llama_index/core/download/integration.py",
       "line": 21,
-      "snippet": "exec(f\"from {module_import_str} import {cls_name}\")"
+      "snippet": "exec(f\"from {module_import_str} import {cls_name}\")",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Function parameters module_import_str and cls_name are directly interpolated into exec() on line 21 with no sanitization, creating a real code-injection sink."
      }
     ],
     "line_hits": [
@@ -1463,7 +1567,8 @@
       "snippet": "20     try:\n21         exec(f\"from {module_import_str} import {cls_name}\")\n22         module_spec = importlib.util.find_spec(module_import_str)"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "guardrails-ai/guardrails",
@@ -1493,7 +1598,10 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "guardrails/utils/validator_utils.py",
       "line": 36,
-      "snippet": "t = eval(t)"
+      "snippet": "t = eval(t)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 36 executes eval(t) on a dynamically derived string, with in-code comment admitting it is 'incredibly insecure'; the insecure eval flow is genuinely present."
      }
     ],
     "line_hits": [
@@ -1531,7 +1639,8 @@
       "snippet": "35                 #   to parse the values from the string WITHOUT an eval.\n36                 t = eval(t)\n37             except (ValueError, SyntaxError, NameError) as e:"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langchain-ai/langchain",
@@ -2082,7 +2191,8 @@
     "findings_on_vulnerable_files": 413,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "ComposioHQ/composio",
@@ -2134,7 +2244,8 @@
     "findings_on_vulnerable_files": 1,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "run-llama/llama_index",
@@ -2164,19 +2275,28 @@
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/retrievers/llama-index-retrievers-duckdb-retriever/llama_index/retrievers/duckdb_retriever/base.py",
       "line": 35,
-      "snippet": "self._conn.execute(f\"SET home_directory='{self._home_dir}';\")"
+      "snippet": "self._conn.execute(f\"SET home_directory='{self._home_dir}';\")",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 35 directly interpolates variable self._home_dir via f-string into DuckDB SQL (SET home_directory='...'), which is genuine unparameterized SQL construction allowing quote breakout."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/retrievers/llama-index-retrievers-duckdb-retriever/llama_index/retrievers/duckdb_retriever/base.py",
       "line": 90,
-      "snippet": "sql = f\"\"\""
+      "snippet": "sql = f\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "f-string interpolates table/column names and text_search_config values directly into SQL executed via conn.execute with no sanitization."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/retrievers/llama-index-retrievers-duckdb-retriever/llama_index/retrievers/duckdb_retriever/base.py",
       "line": 103,
-      "snippet": "sql = f\"\"\""
+      "snippet": "sql = f\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "User-controlled query_bundle.query_str is interpolated directly into SQL string inside single quotes, enabling SQL injection when executed via DuckDB."
      }
     ],
     "line_hits": [],
@@ -2186,19 +2306,28 @@
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/retrievers/llama-index-retrievers-duckdb-retriever/llama_index/retrievers/duckdb_retriever/base.py",
       "line": 29,
-      "snippet": "self._conn.execute(f\"SET home_directory='{self._home_dir}';\")"
+      "snippet": "self._conn.execute(f\"SET home_directory='{self._home_dir}';\")",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 29 directly interpolates self._home_dir into a DuckDB SQL string inside single quotes with no escaping or parameterization, so a quote can break out of the SET statement."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/retrievers/llama-index-retrievers-duckdb-retriever/llama_index/retrievers/duckdb_retriever/base.py",
       "line": 82,
-      "snippet": "sql = f\"\"\""
+      "snippet": "sql = f\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Non-constant table/column names and text_search_config values (stemmer, stopwords, ignore) are interpolated via f-string into SQL passed to conn.execute without sanitization."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/retrievers/llama-index-retrievers-duckdb-retriever/llama_index/retrievers/duckdb_retriever/base.py",
       "line": 95,
-      "snippet": "sql = f\"\"\""
+      "snippet": "sql = f\"\"\"",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "The f-string interpolates only developer config (self._table_name, column names, similarity_top_k) while user-controlled query_bundle.query_str is handled via ? placeholder, not concatenation."
      }
     ]
    },
@@ -2222,7 +2351,8 @@
      }
     ],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "berriai/litellm",
@@ -2264,7 +2394,8 @@
     "findings_on_vulnerable_files": 0,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "explosion/spacy-llm",
@@ -2296,7 +2427,10 @@
       "rule_id": "CANARY-SSTI-001",
       "file": "spacy_llm/tasks/builtin_task.py",
       "line": 68,
-      "snippet": "_template = environment.from_string(self._template)"
+      "snippet": "_template = environment.from_string(self._template)",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "self._template is a developer-supplied prompt template compiled via from_string; no evidence attacker controls the template string, untrusted Doc content is render data not template source, so no SSTI flow is shown."
      }
     ],
     "line_hits": [],
@@ -2327,7 +2461,8 @@
       "snippet": "66         \"\"\"\n67         environment = jinja2.Environment()\n68         _template = environment.from_string(self._template)"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "eosphoros-ai/DB-GPT",
@@ -2369,7 +2504,8 @@
     "findings_on_vulnerable_files": 0,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "run-llama/llama_index",
@@ -2419,7 +2555,8 @@
     "findings_on_vulnerable_files": 1,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langroid/langroid",
@@ -2457,13 +2594,19 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "langroid/agent/special/table_chat_agent.py",
       "line": 218,
-      "snippet": "eval_result = eval(exprn, {}, local_vars)"
+      "snippet": "eval_result = eval(exprn, {}, local_vars)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Dynamic `exprn` is passed to `eval()` sink; empty-dict globals does not prevent code execution because Python auto-injects `__builtins__`, so arbitrary Python can run."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "langroid/vector_store/base.py",
       "line": 166,
-      "snippet": "result = eval(calc, {}, {\"df\": df})  # type: ignore"
+      "snippet": "result = eval(calc, {}, {\"df\": df})  # type: ignore",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "eval(calc) executes an untrusted LLM-generated string; empty globals does not prevent sandbox escape via df.__class__ dunders to reach builtins/os and achieve RCE."
      }
     ],
     "line_hits": [
@@ -2486,25 +2629,37 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "langroid/agent/special/table_chat_agent.py",
       "line": 231,
-      "snippet": "code = compile(exprn, \"<calc>\", \"eval\")"
+      "snippet": "code = compile(exprn, \"<calc>\", \"eval\")",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Variable `exprn` is compiled and passed directly to `eval()`, a code-execution sink. Sanitization via `sanitize_command` is conditional on `not full_eval` and does not negate the flow."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "langroid/agent/special/table_chat_agent.py",
       "line": 232,
-      "snippet": "eval_result = eval(code, vars, {})"
+      "snippet": "eval_result = eval(code, vars, {})",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Variable `exprn` flows directly into compile()+eval() sink; sanitize_command is optional (skipped if full_eval) and not a safe sandbox, so LLM/attacker-controlled code reaches Python code execution."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "langroid/vector_store/base.py",
       "line": 166,
-      "snippet": "code = compile(calc, \"<calc>\", \"eval\")"
+      "snippet": "code = compile(calc, \"<calc>\", \"eval\")",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "LLM-derived `calc` flows directly into `compile`/`eval` sink; `sanitize_command` is denylist sanitization and `eval` still exposes builtins, so attacker-influenced expression reaches code execution."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "langroid/vector_store/base.py",
       "line": 167,
-      "snippet": "result = eval(code, vars, {})"
+      "snippet": "result = eval(code, vars, {})",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "LLM-influenced `calc` string (error returned so LLM can fix it) is compiled and eval'd; `sanitize_command` is denylist-only and `eval(code, {\"df\":df}, {})` auto-injects __builtins__, so arbitrary expression/code execution remains reachable."
      }
     ]
    },
@@ -2545,7 +2700,8 @@
       "snippet": "165             # mitigating risks associated with executing untrusted `calc` strings.\n166             result = eval(calc, {}, {\"df\": df})  # type: ignore\n167         except Exception as e:"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "run-llama/llama_index",
@@ -2575,13 +2731,19 @@
       "rule_id": "CANARY-SHELL-001",
       "file": "llama-index-cli/llama_index/cli/rag/base.py",
       "line": 200,
-      "snippet": "os.system(f\"rm -rf {self.persist_dir}\")"
+      "snippet": "os.system(f\"rm -rf {self.persist_dir}\")",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "os.system() directly interpolates self.persist_dir variable into shell string `rm -rf {self.persist_dir}`, enabling shell command injection if value contains metacharacters."
      },
      {
       "rule_id": "CANARY-SHELL-001",
       "file": "llama-index-cli/llama_index/cli/rag/base.py",
       "line": 294,
-      "snippet": "os.system(\" \".join(command_args))"
+      "snippet": "os.system(\" \".join(command_args))",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Variable path is interpolated into a shell string via f-string and executed with os.system after join, allowing shell metacharacter injection."
      }
     ],
     "line_hits": [],
@@ -2591,13 +2753,19 @@
       "rule_id": "CANARY-SHELL-001",
       "file": "llama-index-cli/llama_index/cli/rag/base.py",
       "line": 201,
-      "snippet": "os.system(f\"rm -rf {self.persist_dir}\")"
+      "snippet": "os.system(f\"rm -rf {self.persist_dir}\")",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 201 directly interpolates self.persist_dir into os.system shell string `rm -rf {self.persist_dir}`, enabling shell injection via metacharacters."
      },
      {
       "rule_id": "CANARY-SHELL-001",
       "file": "llama-index-cli/llama_index/cli/rag/base.py",
       "line": 296,
-      "snippet": "os.system(\" \".join(command_args))"
+      "snippet": "os.system(\" \".join(command_args))",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Variable path is interpolated into a string passed to os.system via join, so user-controlled data genuinely reaches a shell sink; shlex.quote does not safely neutralize cmd.exe metacharacters on Windows."
      }
     ]
    },
@@ -2625,7 +2793,8 @@
      }
     ],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "run-llama/llama_index",
@@ -2655,49 +2824,73 @@
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 45,
-      "snippet": "self._conn.execute(f\"SET home_directory='{self._home_dir}';\")"
+      "snippet": "self._conn.execute(f\"SET home_directory='{self._home_dir}';\")",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 45 directly interpolates variable self._home_dir into a SQL string via f-string without parameterization or escaping, which is a real SQL-injection pattern."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 126,
-      "snippet": "conn.execute(f\"SET home_directory='{_home_dir}';\")"
+      "snippet": "conn.execute(f\"SET home_directory='{_home_dir}';\")",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 126 directly interpolates variable _home_dir from os.path.expanduser into DuckDB SQL via f-string executed with conn.execute, which is a genuine SQL-injection flow."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 177,
-      "snippet": "_table_info = _conn.execute(f\"SHOW {table_name};\").fetchall()"
+      "snippet": "_table_info = _conn.execute(f\"SHOW {table_name};\").fetchall()",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "table_name variable is directly interpolated via f-string into _conn.execute(f\"SHOW {table_name};\") with no sanitization or parameterization, which is genuine SQL injection flow."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 246,
-      "snippet": "_query = f\"\"\""
+      "snippet": "_query = f\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "self.table_name is directly interpolated via f-string into CREATE TABLE DDL at line 246 with no visible sanitization or identifier quoting."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 255,
-      "snippet": "_query = f\"\"\""
+      "snippet": "_query = f\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Variable self.table_name and self.embed_dim are directly interpolated via f-string into CREATE TABLE SQL without sanitization or parameterization, a real SQL injection flow."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 322,
-      "snippet": "_ddb_query = f\"\"\""
+      "snippet": "_ddb_query = f\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Function parameter ref_doc_id and self.table_name are interpolated via f-string into DELETE SQL and passed to _conn.execute, creating real SQL injection flow."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 389,
-      "snippet": "_ddb_query = f\"\"\""
+      "snippet": "_ddb_query = f\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Untrusted VectorStoreQuery fields (filters-derived _filter_string, query_embedding, similarity_top_k) are interpolated via f-string directly into DuckDB SQL that is executed."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 400,
-      "snippet": "_ddb_query = f\"\"\""
+      "snippet": "_ddb_query = f\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "f-string directly interpolates query.query_embedding, self.table_name, and query.similarity_top_k into DuckDB SQL that is executed, which is classic SQL injection sink."
      }
     ],
     "line_hits": [],
@@ -2707,49 +2900,73 @@
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 45,
-      "snippet": "self._conn.execute(f\"SET home_directory='{self._home_dir}';\")"
+      "snippet": "self._conn.execute(f\"SET home_directory='{self._home_dir}';\")",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 45 directly interpolates variable self._home_dir via f-string into DuckDB SQL without sanitization, allowing single-quote breakout and arbitrary SQL."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 123,
-      "snippet": "conn.execute(f\"SET home_directory='{_home_dir}';\")"
+      "snippet": "conn.execute(f\"SET home_directory='{_home_dir}';\")",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "_home_dir comes from os.path.expanduser(\"~\") \u2014 a trusted OS-derived value, not attacker-controllable input \u2014 so the f-string into conn.execute is not exploitable SQL injection."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 173,
-      "snippet": "_table_info = _conn.execute(f\"SHOW {table_name};\").fetchall()"
+      "snippet": "_table_info = _conn.execute(f\"SHOW {table_name};\").fetchall()",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "The table_name function parameter is directly interpolated via f-string into SQL executed by _conn.execute without sanitization, which is genuine SQL injection flow."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 242,
-      "snippet": "_query = f\"\"\""
+      "snippet": "_query = f\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Configurable self.table_name is directly interpolated into CREATE TABLE SQL without quoting or validation, a real SQL-injection flow to the DB sink."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 251,
-      "snippet": "_query = f\"\"\""
+      "snippet": "_query = f\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "The code directly interpolates self.table_name and self.embed_dim via f-string into a CREATE TABLE statement executed against DuckDB, which is the SQL-injection pattern with no sanitization visible."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 319,
-      "snippet": "_ddb_query = f\"\"\""
+      "snippet": "_ddb_query = f\"\"\"",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Only self.table_name is interpolated and it is trusted developer config, while the untrusted ref_doc_id is safely bound via ? parameter, so no attacker-controlled SQL injection flow exists."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 388,
-      "snippet": "_ddb_query = f\"\"\""
+      "snippet": "_ddb_query = f\"\"\"",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged f-string at line 388 only interpolates self.table_name, a trusted configuration value, while other values use ? placeholders; no attacker-controllable input is interpolated at this line."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "llama-index-integrations/vector_stores/llama-index-vector-stores-duckdb/llama_index/vector_stores/duckdb/base.py",
       "line": 404,
-      "snippet": "_ddb_query = f\"\"\""
+      "snippet": "_ddb_query = f\"\"\"",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "The only interpolation is self.table_name, which is developer-controlled store configuration, not attacker input. Attacker-influenced values (embedding, limit) use parameterized ? placeholders."
      }
     ]
    },
@@ -2791,7 +3008,8 @@
      }
     ],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langflow-ai/langflow",
@@ -2831,7 +3049,8 @@
     "findings_on_vulnerable_files": 0,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "run-llama/llama_index",
@@ -2871,7 +3090,8 @@
     "findings_on_vulnerable_files": 0,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "huggingface/smolagents",
@@ -2913,7 +3133,8 @@
     "findings_on_vulnerable_files": 0,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langchain-ai/langgraph",
@@ -2951,13 +3172,19 @@
       "rule_id": "CANARY-SQL-001",
       "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
       "line": 451,
-      "snippet": "base_query = f\"\"\""
+      "snippet": "base_query = f\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "The code directly interpolates filter-derived SQL (prefix_filter_str from filter_str) and score_expr via f-string into base_query executed against SQLite, which is the SQL-injection pattern."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
       "line": 508,
-      "snippet": "final_sql = f\"\"\""
+      "snippet": "final_sql = f\"\"\"",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line only interpolates internal base_query SQL fragment, not attacker-controlled input; no user value is shown concatenated into SQL and params appear bound separately."
      }
     ],
     "line_hits": [],
@@ -2967,13 +3194,19 @@
       "rule_id": "CANARY-SQL-001",
       "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
       "line": 471,
-      "snippet": "base_query = f\"\"\""
+      "snippet": "base_query = f\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "base_query uses f-string to interpolate prefix_filter_str derived from filter_str and score_expr directly into SQL without parameterization."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
       "line": 528,
-      "snippet": "final_sql = f\"\"\""
+      "snippet": "final_sql = f\"\"\"",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged f-string only composes internal base_query fragment into a CTE with no direct user input interpolated; params are handled separately with no evidence of untrusted flow at this line."
      }
     ]
    },
@@ -3002,7 +3235,8 @@
      }
     ],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langchain-ai/langchain",
@@ -3059,7 +3293,8 @@
       "snippet": "105         raise ImportError(msg)\n106     env = Environment()  # noqa: S701\n107     ast = env.parse(template)"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "open-webui/open-webui",
@@ -3105,7 +3340,8 @@
     "findings_on_vulnerable_files": 5,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langchain-ai/langgraph",
@@ -3135,31 +3371,46 @@
       "rule_id": "CANARY-SQL-001",
       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
       "line": 328,
-      "snippet": "query = f\"\"\"SELECT thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata"
+      "snippet": "query = f\"\"\"SELECT thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata",
+      "verdict": "TP",
+      "exploitability": "reaches_secret_or_exfil",
+      "reason": "Query composes SQL with f-string interpolation of {where} derived from config/filter/before and direct interpolation of {limit}, then executes via cur.execute with no visible sanitization."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
       "line": 333,
-      "snippet": "query += f\" LIMIT {limit}\""
+      "snippet": "query += f\" LIMIT {limit}\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "The `limit` variable is directly interpolated into SQL via f-string and executed with `cur.execute`, with no parameterization or validation visible."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/aio.py",
       "line": 424,
-      "snippet": "query = f\"\"\"SELECT thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata"
+      "snippet": "query = f\"\"\"SELECT thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata",
+      "verdict": "TP",
+      "exploitability": "reaches_secret_or_exfil",
+      "reason": "Query is built with f-string interpolation of dynamic `where` derived from config/filter/before and direct `LIMIT {limit}` interpolation, then executed via conn.execute, enabling SQL injection into checkpoint store."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/aio.py",
       "line": 429,
-      "snippet": "query += f\" LIMIT {limit}\""
+      "snippet": "query += f\" LIMIT {limit}\"",
+      "verdict": "TP",
+      "exploitability": "reaches_secret_or_exfil",
+      "reason": "The `limit` variable is interpolated directly into SQL via f-string `f\" LIMIT {limit}\"` and executed with `conn.execute`, with no int-validation or parameterization, enabling SQL injection."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
       "line": 472,
-      "snippet": "base_query = f\"\"\""
+      "snippet": "base_query = f\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_secret_or_exfil",
+      "reason": "base_query uses f-string interpolation of prefix_filter_str derived from filter_str and score_expr directly into SQL CTE, which is the SQL-injection sink pattern."
      }
     ],
     "line_hits": [
@@ -3182,19 +3433,28 @@
       "rule_id": "CANARY-SQL-001",
       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
       "line": 328,
-      "snippet": "query = f\"\"\"SELECT thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata"
+      "snippet": "query = f\"\"\"SELECT thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "The f-string only interpolates `where` generated by internal search_where(), while all config/filter values are passed separately as `param_values` to cur.execute(), so no attacker-controlled data is directly interpolated."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/aio.py",
       "line": 424,
-      "snippet": "query = f\"\"\"SELECT thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata"
+      "snippet": "query = f\"\"\"SELECT thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, type, checkpoint, metadata",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "The f-string only interpolates `where` fragment built by internal `search_where()` helper while all values (including `limit`) are bound via `?` params, not direct interpolation of attacker input."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
       "line": 474,
-      "snippet": "base_query = f\"\"\""
+      "snippet": "base_query = f\"\"\"",
+      "verdict": "TP",
+      "exploitability": "reaches_secret_or_exfil",
+      "reason": "base_query uses f-string interpolation to embed score_expr and prefix_filter_str derived from filter_str directly into SQL, allowing filter-influenced input to alter the query."
      }
     ]
    },
@@ -3234,7 +3494,8 @@
      }
     ],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langflow-ai/langflow",
@@ -3275,7 +3536,8 @@
     "findings_on_vulnerable_files": 0,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langroid/langroid",
@@ -3315,7 +3577,8 @@
     "findings_on_vulnerable_files": 0,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langflow-ai/langflow",
@@ -3359,7 +3622,8 @@
     "findings_on_vulnerable_files": 0,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langchain-ai/langchain",
@@ -3402,7 +3666,8 @@
     "findings_on_vulnerable_files": 0,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "MervinPraison/PraisonAI",
@@ -3453,7 +3718,8 @@
     "findings_on_vulnerable_files": 0,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "paipeline/MetaGPT",
@@ -3500,7 +3766,8 @@
     "findings_on_vulnerable_files": 2,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "MervinPraison/PraisonAI",
@@ -3541,7 +3808,8 @@
     "findings_on_vulnerable_files": 13,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "agno-agi/agno",
@@ -3571,7 +3839,10 @@
       "rule_id": "CANARY-SQL-001",
       "file": "libs/agno/agno/vectordb/clickhouse/clickhousedb.py",
       "line": 702,
-      "snippet": "f\"DELETE FROM {{database_name:Identifier}}.{{table_name:Identifier}} WHERE {where_clause}\","
+      "snippet": "f\"DELETE FROM {{database_name:Identifier}}.{{table_name:Identifier}} WHERE {where_clause}\",",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "where_conditions is built with f-string interpolation of key/value at line 694 and then interpolated directly into DELETE query at line 702, so untrusted metadata can break out of SQL string context."
      }
     ],
     "line_hits": [],
@@ -3581,7 +3852,10 @@
       "rule_id": "CANARY-SQL-001",
       "file": "libs/agno/agno/vectordb/clickhouse/clickhousedb.py",
       "line": 718,
-      "snippet": "f\"DELETE FROM {{database_name:Identifier}}.{{table_name:Identifier}} WHERE {where_clause}\","
+      "snippet": "f\"DELETE FROM {{database_name:Identifier}}.{{table_name:Identifier}} WHERE {where_clause}\",",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "where_clause derived from where_conditions/metadata is directly interpolated into DELETE via f-string while only values use parameters, so attacker-influenced keys/conditions reach SQL."
      }
     ]
    },
@@ -3602,7 +3876,8 @@
      }
     ],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langflow-ai/langflow",
@@ -3640,13 +3915,19 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "src/lfx/src/lfx/custom/validate.py",
       "line": 63,
-      "snippet": "code_obj = compile(ast.Module(body=[node], type_ignores=[]), \"<string>\", \"exec\")"
+      "snippet": "code_obj = compile(ast.Module(body=[node], type_ignores=[]), \"<string>\", \"exec\")",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "User-supplied AST FunctionDef nodes are compiled and passed directly to exec() for validation, so attacker-controlled code genuinely reaches code execution (via decorators/defaults at definition time)."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/lfx/src/lfx/custom/validate.py",
       "line": 67,
-      "snippet": "exec(code_obj, exec_globals)"
+      "snippet": "exec(code_obj, exec_globals)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "User-supplied FunctionDef AST is compiled and passed directly to exec() at line 67, which is dynamic code execution and executable via decorators/default args even without calling the function."
      }
     ],
     "line_hits": [
@@ -3669,7 +3950,10 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "src/lfx/src/lfx/custom/validate.py",
       "line": 73,
-      "snippet": "compile(ast.Module(body=[node], type_ignores=[]), \"<string>\", \"exec\")"
+      "snippet": "compile(ast.Module(body=[node], type_ignores=[]), \"<string>\", \"exec\")",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Line 73 uses compile() only, which does not execute code or evaluate default arguments, so no code execution occurs despite handling untrusted AST."
      }
     ]
    },
@@ -3698,7 +3982,8 @@
       "snippet": "66                 exec_globals = _create_langflow_execution_context()\n67                 exec(code_obj, exec_globals)\n68             except Exception as e:  # noqa: BLE001"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "BerriAI/litellm",
@@ -3728,13 +4013,19 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "litellm/proxy/guardrails/guardrail_endpoints.py",
       "line": 1508,
-      "snippet": "exec(compile(request.custom_code, \"<guardrail>\", \"exec\"), exec_globals)"
+      "snippet": "exec(compile(request.custom_code, \"<guardrail>\", \"exec\"), exec_globals)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "User-controlled request.custom_code is directly compiled and passed to exec, which is arbitrary code execution; emptying __builtins__ does not make in-process exec safe."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "litellm/proxy/guardrails/guardrail_hooks/custom_code/custom_code_guardrail.py",
       "line": 162,
-      "snippet": "exec(compile(self.custom_code, \"<guardrail>\", \"exec\"), exec_globals)"
+      "snippet": "exec(compile(self.custom_code, \"<guardrail>\", \"exec\"), exec_globals)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 162 directly passes self.custom_code to compile/exec, so dynamic code execution flow is real; copy of restricted globals is not a secure Python sandbox."
      }
     ],
     "line_hits": [],
@@ -3744,19 +4035,28 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "litellm/proxy/guardrails/guardrail_endpoints.py",
       "line": 1526,
-      "snippet": "exec(compile(request.custom_code, \"<guardrail>\", \"exec\"), exec_globals)"
+      "snippet": "exec(compile(request.custom_code, \"<guardrail>\", \"exec\"), exec_globals)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "request.custom_code from the API request flows directly into compile/exec, which is arbitrary code execution; emptying __builtins__ is not an effective sandbox."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "litellm/proxy/guardrails/guardrail_hooks/custom_code/custom_code_guardrail.py",
       "line": 172,
-      "snippet": "exec(compile(self.custom_code, \"<guardrail>\", \"exec\"), exec_globals)"
+      "snippet": "exec(compile(self.custom_code, \"<guardrail>\", \"exec\"), exec_globals)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 172 exec()s non-constant self.custom_code, so dynamic code execution flow is real; setting __builtins__ to {} does not safely sandbox Python."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "litellm/proxy/guardrails/guardrail_hooks/custom_code/custom_code_guardrail.py",
       "line": 422,
-      "snippet": "exec(compile(self.custom_code, \"<guardrail>\", \"exec\"), exec_globals)"
+      "snippet": "exec(compile(self.custom_code, \"<guardrail>\", \"exec\"), exec_globals)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Dynamically supplied `self.custom_code` (from `new_code`) is compiled and passed to `exec`, so arbitrary-code execution flow is genuinely present; setting `__builtins__` to {} is not robust isolation."
      }
     ]
    },
@@ -3800,7 +4100,8 @@
      }
     ],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "open-webui/open-webui",
@@ -3846,7 +4147,8 @@
     "findings_on_vulnerable_files": 2,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langroid/langroid",
@@ -3886,7 +4188,8 @@
     "findings_on_vulnerable_files": 2,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "BerriAI/litellm",
@@ -3934,7 +4237,8 @@
     "findings_on_vulnerable_files": 8,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "MervinPraison/PraisonAI",
@@ -3999,7 +4303,8 @@
     "findings_on_vulnerable_files": 13,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "Chainlit/chainlit",
@@ -4045,7 +4350,8 @@
     "findings_on_vulnerable_files": 4,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "mem0ai/mem0",
@@ -4075,19 +4381,28 @@
       "rule_id": "CANARY-SQL-001",
       "file": "mem0/vector_stores/databricks.py",
       "line": 407,
-      "snippet": "insert_sql = f\"INSERT INTO {self.fully_qualified_table_name} ({', '.join(self.column_names)}) VALUES {', '.join(value_tuples)}\""
+      "snippet": "insert_sql = f\"INSERT INTO {self.fully_qualified_table_name} ({', '.join(self.column_names)}) VALUES {', '.join(value_tuples)}\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Payload-derived values from payloads[i] flow through _format_sql_value into value_tuples and are interpolated via f-string into insert_sql which is executed via statement_execution.execute_statement."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "mem0/vector_stores/databricks.py",
       "line": 497,
-      "snippet": "delete_sql = f\"DELETE FROM {self.fully_qualified_table_name} WHERE memory_id = '{vector_id}'\""
+      "snippet": "delete_sql = f\"DELETE FROM {self.fully_qualified_table_name} WHERE memory_id = '{vector_id}'\"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Function parameter vector_id is directly interpolated into DELETE SQL string with single quotes and executed via statement_execution without parameterization or sanitization."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "mem0/vector_stores/databricks.py",
       "line": 522,
-      "snippet": "update_sql = f\"UPDATE {self.fully_qualified_table_name} SET \""
+      "snippet": "update_sql = f\"UPDATE {self.fully_qualified_table_name} SET \"",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 522 builds UPDATE SQL via f-string interpolation of self.fully_qualified_table_name, which is genuine dynamic SQL construction that will be executed."
      }
     ],
     "line_hits": [
@@ -4110,19 +4425,28 @@
       "rule_id": "CANARY-SQL-001",
       "file": "mem0/vector_stores/databricks.py",
       "line": 427,
-      "snippet": "insert_sql = f\"INSERT INTO {self.fully_qualified_table_name} ({', '.join(self.column_names)}) VALUES {', '.join(value_tuples)}\""
+      "snippet": "insert_sql = f\"INSERT INTO {self.fully_qualified_table_name} ({', '.join(self.column_names)}) VALUES {', '.join(value_tuples)}\"",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Values are safely bound via StatementParameterListItem parameters; only table/column identifiers from trusted config are interpolated with no evidence of attacker control."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "mem0/vector_stores/databricks.py",
       "line": 520,
-      "snippet": "delete_sql = f\"DELETE FROM {self.fully_qualified_table_name} WHERE memory_id = :vector_id\""
+      "snippet": "delete_sql = f\"DELETE FROM {self.fully_qualified_table_name} WHERE memory_id = :vector_id\"",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "User-controlled vector_id is safely bound via :vector_id parameter, not interpolated; only fully_qualified_table_name is interpolated and it is trusted config, not attacker input."
      },
      {
       "rule_id": "CANARY-SQL-001",
       "file": "mem0/vector_stores/databricks.py",
       "line": 577,
-      "snippet": "update_sql = f\"UPDATE {self.fully_qualified_table_name} SET \""
+      "snippet": "update_sql = f\"UPDATE {self.fully_qualified_table_name} SET \"",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line interpolates only self.fully_qualified_table_name from config, while user-controlled values (value, vector_id) are bound via StatementParameterListItem and column keys are filtered by the continue guard."
      }
     ]
    },
@@ -4170,7 +4494,8 @@
       "snippet": "521 \n522         update_sql = f\"UPDATE {self.fully_qualified_table_name} SET \"\n523         set_clauses = []"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "MervinPraison/PraisonAI",
@@ -4215,7 +4540,8 @@
     "findings_on_vulnerable_files": 0,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langflow-ai/langflow",
@@ -4260,7 +4586,8 @@
     "findings_on_vulnerable_files": 0,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langflow-ai/langflow",
@@ -4290,133 +4617,199 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/authz_roles.py",
       "line": 88,
-      "snippet": "rows = (await session.exec(stmt)).all()"
+      "snippet": "rows = (await session.exec(stmt)).all()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line 88 is a routine SQLModel select/exec for listing roles with no LLM prompt, model call, or agent tool; no LLM-related flow is present so scanner mismatched the line."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/authz_teams.py",
       "line": 76,
-      "snippet": "rows = (await session.exec(stmt)).all()"
+      "snippet": "rows = (await session.exec(stmt)).all()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "The flagged line only executes a parameterized SQLAlchemy select with a bound LIKE value; there is no LLM prompt, tool/shell call, secret, or log in evidence, so the LLM-related pattern does not hold."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/flows.py",
       "line": 299,
-      "snippet": "flow = (await session.exec(select(Flow).where(Flow.id == flow_id))).first()"
+      "snippet": "flow = (await session.exec(select(Flow).where(Flow.id == flow_id))).first()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a parameterized SQLAlchemy lookup by UUID with explicit PUBLIC access check, not an LLM prompt/tool/secret flow. No attacker-controlled prompt interpolation or missing-control impact is shown, so the LLM rule is mismatched."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/monitor.py",
       "line": 266,
-      "snippet": "messages = await session.exec(stmt)"
+      "snippet": "messages = await session.exec(stmt)",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line 266 is SQLAlchemy session.exec(stmt) with ORM-bound filters, not an LLM prompt construction or agent tool/sink call; no prompt interpolation flow is present, scanner mismatched the line."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/monitor.py",
       "line": 558,
-      "snippet": "messages = await session.exec(stmt)"
+      "snippet": "messages = await session.exec(stmt)",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is routine SQLAlchemy session.exec for paginated listing with order_by allowlist check; no LLM prompt, tool call, secret, or agent flow is visible in evidence."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 468,
-      "snippet": "result = await session.exec("
+      "snippet": "result = await session.exec(",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged lines are a parameterized ORM select filtering by project and owner IDs with no LLM prompt, tool, or secret involved; scanner mismatched non-AI backend code."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 557,
-      "snippet": "flows_ids = (await session.exec(select(Flow.id).where(Flow.folder_id == existing_project.id))).all()"
+      "snippet": "flows_ids = (await session.exec(select(Flow.id).where(Flow.folder_id == existing_project.id))).all()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a parameterized SQLAlchemy select on Flow.folder_id with no LLM prompt, tool, or secret in play; no attacker-controlled interpolation or LLM data flow is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 561,
-      "snippet": "my_collection_project = (await session.exec(select(Folder).where(Folder.name == DEFAULT_FOLDER_NAME))).first()"
+      "snippet": "my_collection_project = (await session.exec(select(Folder).where(Folder.name == DEFAULT_FOLDER_NAME))).first()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a Folder DB lookup filtered only by trusted constant DEFAULT_FOLDER_NAME with no prompt construction, LLM call, tool/sink, or attacker input; scanner mismatched routine DB query as LLM issue."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 594,
-      "snippet": "await session.exec(update_statement_my_collection)"
+      "snippet": "await session.exec(update_statement_my_collection)",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a parameterized SQLAlchemy ORM update executed via session.exec with no LLM prompt, tool, or secret in evidence; no attacker-controlled prompt interpolation or LLM sink is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 618,
-      "snippet": "await session.exec(update_statement_components)"
+      "snippet": "await session.exec(update_statement_components)",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a parameterized SQLAlchemy update with user_id ownership check, not an LLM prompt, tool, or sink. No attacker-controllable LLM data flow described by the rule is present; scanner mismatched the line."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 574,
-      "snippet": "await session.exec("
+      "snippet": "await session.exec(",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a parameterized SQLAlchemy select with explicit Flow.user_id == project_owner_id scoping, not an LLM prompt or tool sink with string interpolation."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 598,
-      "snippet": "await session.exec("
+      "snippet": "await session.exec(",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged lines are a parameterized SQLAlchemy select with user_id scoping, with no LLM prompt, tool/shell call, or secret in evidence; scanner mismatched non-LLM DB code."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/users.py",
       "line": 93,
-      "snippet": "users = (await session.exec(query)).fetchall()"
+      "snippet": "users = (await session.exec(query)).fetchall()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line 93 is a plain SQLAlchemy session.exec fetch with no LLM prompt, tool, or secret in play; no AI-agent data flow described by an LLM rule is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/users.py",
       "line": 94,
-      "snippet": "total_count = (await session.exec(count_query)).first()"
+      "snippet": "total_count = (await session.exec(count_query)).first()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line 94 is a routine SQLAlchemy count query exec with no LLM prompt, tool/shell sink, or secret in evidence; any LLM rule is mismatched to this line."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v2/mcp.py",
       "line": 267,
-      "snippet": "variables = list((await session.exec(stmt)).all())"
+      "snippet": "variables = list((await session.exec(stmt)).all())",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line 267 is a parameterized ORM select scoped to authenticated current_user.id with no prompt interpolation, tool/shell call, or exfil sink; no attacker-controllable flow is present at this line."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/helpers/flow.py",
       "line": 511,
-      "snippet": "flow = (await session.exec(stmt)).first()"
+      "snippet": "flow = (await session.exec(stmt)).first()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Line 511 is a parameterized SQLAlchemy ORM query with no LLM prompt, tool, or secret handling; no LLM data flow described by the rule is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/memory.py",
       "line": 117,
-      "snippet": "messages = await session.exec(stmt)"
+      "snippet": "messages = await session.exec(stmt)",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Line 117 is only a DB read via session.exec(stmt) with query built in helper; no prompt interpolation, LLM call, tool/shell, or secret flow is visible in evidence."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/services/tracing/repository.py",
       "line": 190,
-      "snippet": "total = (await session.exec(count_stmt)).one()"
+      "snippet": "total = (await session.exec(count_stmt)).one()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged lines show ORM pagination with bound filters/offset/limit and no LLM prompt, tool call, or secret handling; no attacker-controlled interpolation is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/services/tracing/repository.py",
       "line": 191,
-      "snippet": "traces = (await session.exec(stmt)).all()"
+      "snippet": "traces = (await session.exec(stmt)).all()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is plain DB pagination read (session.exec) with no LLM prompt, tool/shell, or secret in evidence; no vulnerable LLM data flow is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/services/variable/service.py",
       "line": 354,
-      "snippet": "db_variable = (await session.exec(query)).one()"
+      "snippet": "db_variable = (await session.exec(query)).one()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a parameterized ORM lookup scoped by user_id with no prompt construction, LLM call, tool/shell sink, or secret exposure. No attacker-controllable data flow described by an LLM rule is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/services/variable/service.py",
       "line": 236,
-      "snippet": "variables = list((await session.exec(stmt)).all())"
+      "snippet": "variables = list((await session.exec(stmt)).all())",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Line 236 is a parameterized SQLAlchemy select filtering by user_id with no prompt construction, tool/shell sink, or string-interpolated query; no attacker-controllable flow is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/lfx/src/lfx/components/llm_operations/lambda_filter.py",
       "line": 242,
-      "snippet": "return eval(lambda_text)  # noqa: S307"
+      "snippet": "return eval(lambda_text)  # noqa: S307",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "LLM-derived lambda_text from lambda_match.group() flows directly into eval() at line 242; _validate_lambda format check does not eliminate code-execution sink."
      }
     ],
     "line_hits": [
@@ -4433,139 +4826,208 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/authz_roles.py",
       "line": 89,
-      "snippet": "rows = (await session.exec(stmt)).all()"
+      "snippet": "rows = (await session.exec(stmt)).all()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Line 89 is routine SQLAlchemy role listing with escaped LIKE filter and no LLM prompt, tool, or secret; an OWASP LLM finding here is a scanner mismatch."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/authz_teams.py",
       "line": 79,
-      "snippet": "rows = (await session.exec(stmt)).all()"
+      "snippet": "rows = (await session.exec(stmt)).all()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a routine SQLAlchemy team-list query with escaped LIKE filter, not an LLM prompt, agent tool, or model output; no AI data flow is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/flows.py",
       "line": 305,
-      "snippet": "flow = (await session.exec(select(Flow).where(Flow.id == flow_id))).first()"
+      "snippet": "flow = (await session.exec(select(Flow).where(Flow.id == flow_id))).first()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a parameterized DB lookup by UUID with explicit PUBLIC access check and strip_secret_field_values before return; no prompt interpolation, tool/shell, or secret leak is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/monitor.py",
       "line": 273,
-      "snippet": "messages = await session.exec(stmt)"
+      "snippet": "messages = await session.exec(stmt)",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is parameterized ORM query execution (session.exec) with allowlisted order_by, not an LLM prompt, tool, or secret flow; no vulnerable LLM data flow is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/monitor.py",
       "line": 566,
-      "snippet": "messages = await session.exec(stmt)"
+      "snippet": "messages = await session.exec(stmt)",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Line 566 is a routine SQLAlchemy session.exec read with allowlisted order_by check at line 558, not an LLM prompt, tool, or secret sink; no attacker-to-model flow is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 468,
-      "snippet": "result = await session.exec("
+      "snippet": "result = await session.exec(",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged lines are a parameterized ORM query filtering Flow by folder_id and owner_id with no LLM prompt, tool/shell sink, secret, or attacker-controlled interpolation."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 566,
-      "snippet": "flows_ids = (await session.exec(select(Flow.id).where(Flow.folder_id == existing_project.id))).all()"
+      "snippet": "flows_ids = (await session.exec(select(Flow.id).where(Flow.folder_id == existing_project.id))).all()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a parameterized SQLAlchemy select on Flow.folder_id with no LLM prompt, tool, or secret flow; no vulnerable data flow described by rule is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 570,
-      "snippet": "my_collection_project = (await session.exec(select(Folder).where(Folder.name == DEFAULT_FOLDER_NAME))).first()"
+      "snippet": "my_collection_project = (await session.exec(select(Folder).where(Folder.name == DEFAULT_FOLDER_NAME))).first()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a SQLAlchemy Folder lookup filtered on trusted constant DEFAULT_FOLDER_NAME with no LLM prompt, tool call, or secret in evidence; no LLM vulnerable flow is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 603,
-      "snippet": "await session.exec(update_statement_my_collection)"
+      "snippet": "await session.exec(update_statement_my_collection)",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a plain SQLAlchemy session.exec DB update with no LLM prompt, model call, or agent tool in context; scanner mismatched an LLM rule to unrelated backend code."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 627,
-      "snippet": "await session.exec(update_statement_components)"
+      "snippet": "await session.exec(update_statement_components)",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a routine SQLAlchemy update with parameterized filters and no LLM prompt, model output, or agent tool sink visible; scanner mismatched the line."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 512,
-      "snippet": "await session.exec("
+      "snippet": "await session.exec(",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a parameterized ORM query with explicit ownership check (Folder.user_id == project_owner_id), not an LLM prompt, tool, or secret flow; no injectable interpolation or missing control is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 583,
-      "snippet": "await session.exec("
+      "snippet": "await session.exec(",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a parameterized SQLAlchemy SELECT scoped by project_owner_id with no LLM prompt, tool, or secret; no attacker-controlled injection flow is present and scanner mismatched non-AI authz-hardened code."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/projects.py",
       "line": 607,
-      "snippet": "await session.exec("
+      "snippet": "await session.exec(",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a parameterized SQLAlchemy select with ownership filter (Flow.user_id == project_owner_id), not an LLM prompt, tool, or secret sink; no attacker-controlled injection flow is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/users.py",
       "line": 94,
-      "snippet": "users = (await session.exec(query)).fetchall()"
+      "snippet": "users = (await session.exec(query)).fetchall()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Line 94 is a SQLModel session.exec for user listing with search escaped via escape_like_pattern, not an LLM prompt, tool, or secret flow. The LLM rule is mismatched to this DB code."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v1/users.py",
       "line": 95,
-      "snippet": "total_count = (await session.exec(count_query)).first()"
+      "snippet": "total_count = (await session.exec(count_query)).first()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a benign SQLAlchemy count query with no LLM prompt, tool/sink, secret, or log sink; no LLM-related vulnerable flow is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/api/v2/mcp.py",
       "line": 267,
-      "snippet": "variables = list((await session.exec(stmt)).all())"
+      "snippet": "variables = list((await session.exec(stmt)).all())",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line 267 is a parameterized ORM query scoped to current_user.id with no prompt interpolation, tool/shell sink, or exfiltration shown; no attacker-controllable flow is evidenced."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/helpers/flow.py",
       "line": 520,
-      "snippet": "flow = (await session.exec(stmt)).first()"
+      "snippet": "flow = (await session.exec(stmt)).first()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a parameterized SQLAlchemy Flow lookup with user_id scoping; no LLM prompt, tool/shell sink, or secret is present, so the LLM rule mismatched the line."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/memory.py",
       "line": 145,
-      "snippet": "messages = await session.exec(stmt)"
+      "snippet": "messages = await session.exec(stmt)",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is routine DB retrieval via _get_variable_query and session.exec with no prompt construction, LLM call, tool/shell, or secret visible; LLM rule mismatches this sink."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/services/tracing/repository.py",
       "line": 191,
-      "snippet": "total = (await session.exec(count_stmt)).one()"
+      "snippet": "total = (await session.exec(count_stmt)).one()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged lines are standard SQLAlchemy pagination (session.exec on count/select statements) with no LLM prompt construction, tool/shell sink, or secret handling; no attacker-controllable LLM data flow is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/services/tracing/repository.py",
       "line": 192,
-      "snippet": "traces = (await session.exec(stmt)).all()"
+      "snippet": "traces = (await session.exec(stmt)).all()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a routine paginated DB read via session.exec with no LLM prompt, tool call, or secret handling in evidence; no LLM vulnerable flow is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/services/variable/service.py",
       "line": 236,
-      "snippet": "variables = list((await session.exec(stmt)).all())"
+      "snippet": "variables = list((await session.exec(stmt)).all())",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a parameterized ORM select filtered by user_id with no prompt construction, LLM call, tool/shell sink, or secret exposure; no vulnerable flow is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/backend/base/langflow/services/variable/service.py",
       "line": 364,
-      "snippet": "db_variable = (await session.exec(query)).one()"
+      "snippet": "db_variable = (await session.exec(query)).one()",
+      "verdict": "FP",
+      "exploitability": "not_applicable",
+      "reason": "Flagged line is a parameterized ORM lookup scoped by user_id with no prompt, tool, or secret flow; no attacker-controlled interpolation is present."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "src/lfx/src/lfx/components/llm_operations/lambda_filter.py",
       "line": 254,
-      "snippet": "return eval(lambda_text, {\"__builtins__\": safe_builtins()})  # noqa: S307"
+      "snippet": "return eval(lambda_text, {\"__builtins__\": safe_builtins()})  # noqa: S307",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Line 254 directly evals variable lambda_text from LLM-driven generation; AST validation and restricted builtins are mitigations but eval sink is real and admitted not a guaranteed sandbox."
      }
     ]
    },
@@ -4700,7 +5162,8 @@
       "snippet": "241 \n242         return eval(lambda_text)  # noqa: S307\n243"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "agno-agi/agno",
@@ -4730,19 +5193,28 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "libs/agno/agno/models/base.py",
       "line": 2034,
-      "snippet": "python_type = eval(field_type) if isinstance(field_type, str) else field_type"
+      "snippet": "python_type = eval(field_type) if isinstance(field_type, str) else field_type",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "Model-controlled `field_type` from `fc.arguments.user_input_fields` flows directly into `eval()`, enabling arbitrary code execution if the LLM output is steered."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "libs/agno/agno/models/base.py",
       "line": 2189,
-      "snippet": "python_type = eval(field_type) if isinstance(field_type, str) else field_type"
+      "snippet": "python_type = eval(field_type) if isinstance(field_type, str) else field_type",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "field_type flows directly from fc.arguments user_input_fields, which is model-controlled, into eval() allowing arbitrary code execution."
      },
      {
       "rule_id": "CANARY-ASI5-001",
       "file": "libs/agno/agno/tools/function.py",
       "line": 59,
-      "snippet": "field_type=eval(data[\"field_type\"]),  # Convert string type name to actual type"
+      "snippet": "field_type=eval(data[\"field_type\"]),  # Convert string type name to actual type",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "eval() is executed directly on data[\"field_type\"] from the from_dict input dict, which is a real code-injection sink on non-constant data."
      }
     ],
     "line_hits": [
@@ -4818,7 +5290,8 @@
       "snippet": "58             name=data[\"name\"],\n59             field_type=eval(data[\"field_type\"]),  # Convert string type name to actual type\n60             description=data[\"description\"],"
      }
     ]
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "langflow-ai/langflow",
@@ -4868,7 +5341,8 @@
     "findings_on_vulnerable_files": 0,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   },
   {
    "repo": "ag2ai/ag2",
@@ -4900,7 +5374,10 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "ag2/tools/sandbox/adapter/shell.py",
       "line": 125,
-      "snippet": "return await sandbox.exec(argv, env=self._env, timeout=self._timeout)"
+      "snippet": "return await sandbox.exec(argv, env=self._env, timeout=self._timeout)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "The `command` parameter flows directly into `sh -c` and `sandbox.exec` at line 125 with no sanitization, a real shell-execution sink."
      }
     ],
     "line_hits": [
@@ -4917,7 +5394,10 @@
       "rule_id": "CANARY-ASI5-001",
       "file": "ag2/tools/sandbox/adapter/shell.py",
       "line": 138,
-      "snippet": "result = await sandbox.exec(argv, env=self._env, timeout=self._timeout)"
+      "snippet": "result = await sandbox.exec(argv, env=self._env, timeout=self._timeout)",
+      "verdict": "TP",
+      "exploitability": "reaches_tool_or_shell",
+      "reason": "User/agent-controlled `command` is parsed to `argv` and passed directly to `sandbox.exec` shell sink at line 138, with only `_filter` gating. This is a real untrusted-data-to-shell/tool flow."
      }
     ]
    },
@@ -4936,7 +5416,8 @@
     "findings_on_vulnerable_files": 1,
     "hits": [],
     "line_hits": []
-   }
+   },
+   "triage_model": "muse-spark-1.3"
   }
  ]
 }

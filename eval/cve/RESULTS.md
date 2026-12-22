@@ -21,6 +21,8 @@ A hit is a finding of an injection rule (`RELEVANT_RULES` in `run_cve.py`).
 
 After the fix, for the 25 fixes canary-agent hits: 11 with no injection finding left in the changed functions, 1 where the fix deleted those functions, 13 with a finding still there.
 
+Triage (muse-spark-1.3): at least one hit called a true positive in 24 / 25 detected fixes; 12 / 34 findings left after the fix called a false positive.
+
 canary-agent rules behind the function hits: CANARY-ASI5-001 (23), CANARY-SQL-001 (23), CANARY-SSTI-001 (10), CANARY-SHELL-001 (2)
 
 bandit rules behind the function hits: B608 (14), B307 (13), B102 (7), B701 (3), B605 (2)

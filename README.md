@@ -50,7 +50,7 @@ detectors and merges everything into one scan (`rescan.scan_all`):
   `sys.argv`, an agent tool's own parameters - through assignments and string
   building to a dangerous sink (`eval`/`exec`, shell, SQL, an LLM prompt), and
   reports the source->sink line path. It is intra-procedural by design, stated
-  honestly; the agent's cross-file context lookups cover the rest at triage time.
+  honestly. A value that crosses functions is out of its reach.
 - **Agentic rules** (`agentic_rules.py`) flag patterns a pattern scanner misses:
   unbounded agent loops (ASI-08), `eval`/`exec` on dynamic input (ASI-05),
   untrusted writes into a vector/memory store (ASI-06).
@@ -114,30 +114,43 @@ The mock backend exists only so the pipeline can be built before credits land;
 its numbers are labelled MOCK and mean nothing. Real numbers come from the live
 run.
 
-**Live result (muse-spark-1.3, 77 findings):** 90% agreement with the labels,
-95% precision, 89% recall, F1 92%. Keeping all 77 would give 57% precision: the
-agent rejects 33, abstains on 3, and 5 of those 36 are labelled real. Each
+**Live result (muse-spark-1.3, 77 findings):** 94% agreement with the labels
+(72/77), 93% precision, 95% recall, F1 94%. Keeping all 77 would give 57%
+precision: the agent rejects 32, and 2 of those are labelled real. Each
 confirmed finding is ranked by exploitability (reaches a tool/shell, a secret,
-or only its own output). The prompt was improved on these same findings, so this
-is not a held-out score. Method and numbers in [`eval/EVAL.md`](eval/EVAL.md).
+or only its own output). The prompt was improved on these same findings and the
+labels are first-pass, so this is not a held-out score. Method and numbers in
+[`eval/EVAL.md`](eval/EVAL.md).
 
-**Six of the 8 errors were made on wrong or missing code.** Going back to the
-commit canary scanned showed that 7 code windows came from another version of
-the file, and that 6 findings were judged on one line with no context:
+**An agent that searches the repo did worse than 15 lines on each side.** Same
+model, same findings, three ways to show it the code:
 
-| What the model was shown | Findings | Agreement |
-|---|---:|---:|
-| exactly the code that was scanned | 64 | 62 |
-| code from another version of the file | 7 | 4 |
-| one line, no code around it | 6 | 3 |
+| What the model gets | Agreement | Precision | Recall | Model calls |
+|---|---:|---:|---:|---:|
+| the flagged line | 42/77 = 55% | 86% | 27% | 77 |
+| **15 lines on each side** | **72/77 = 94%** | 93% | 95% | 77 |
+| the same, plus lookups across the repo | 64/77 = 83% | 81% | 98% | 222 |
 
-An earlier version of this README said the agent had caught 3 label errors.
-That was wrong: the agent had been shown other code than the code that was
-labelled. The dataset is now rebuilt from the pinned commits
-(`eval/build_windows.py`), which refuses any line that is not the scanned one.
-Whether the agent gets those 6 right on the real code is not measured yet, so
-90% stays the headline until the run is repeated. Every error, one by one:
-[`eval/ERRORS.md`](eval/ERRORS.md).
+Against the plain window the lookups win 2 findings and lose 10 (exact McNemar,
+p = 0.039, one run). One of the 10 is a reply with no verdict; without it,
+p = 0.065. All 10 come from one rule, missing output guardrails, and 6 from one
+repo. Either the model confirms too easily once it has searched the repo, or
+those labels are wrong: a person has to settle them. Finding by finding:
+[`eval/MODES.md`](eval/MODES.md).
+
+This run also exposed a mistake in the CI gate: it was sending the flagged line
+alone, the first row of the table. For source files, the gate, the CLI and the
+MCP server now all send 15 lines on each side (it was 8 for the last two).
+
+The first live run gave 90%. Going back to the commit canary scanned showed that
+13 of the 77 findings had been judged on wrong or missing code, and that 6 of
+the 8 errors were among them. An earlier version of this README even said the
+agent had caught 3 label errors, which was wrong for the same reason. The
+dataset is now rebuilt from the pinned commits (`eval/build_windows.py`), which
+refuses any line that is not the scanned one, and 4 of those 6 are now right.
+That fits the fix but does not prove it: 90% to 94% is 3 findings, and 3 verdicts
+changed between the two runs on text that had not.
+The first run, error by error: [`eval/ERRORS.md`](eval/ERRORS.md).
 
 ## Quickstart
 
@@ -182,8 +195,12 @@ findings are still there (46 of 49 for SQL), by `python eval/cve/count_fixed.py
 of the 25 still have an injection finding in the changed functions (5 of 14
 before), mostly SQL fixes that keep the f-string and add an allow-list the
 pattern cannot see. It still misses fixes that harden a validator, a sandbox or
-a login instead of the call itself. Triage on these CVEs has not been run yet
-(no model credits spent); `--triage` runs it.
+a login instead of the call itself.
+
+Triage on the same CVEs (`--triage`, muse-spark-1.3, 8 lines on each side): it confirms at least one
+hit in 24 of the 25 fixes the scanner detects. It is much weaker at seeing that
+code is fixed: of the 34 findings left after the fix, it calls 12 a false
+positive and still confirms 22.
 
 ## Tested on real-world projects
 
@@ -215,10 +232,15 @@ limited in code, not by the prompt:
   anything outside the repo, and returns source files only, judged by the file
   a link leads to. A `.env` does not go to the API that way, even through a
   committed `x.py -> .env`. (`context_agent.py`)
-- Triage sends the lines around a finding, as they are, for source files only.
-  For a finding in anything else, a `.env` included, it sends the scanner's
-  snippet, where the key is masked. A secret written in source code near a
-  finding is sent. (`context.py`)
+- Triage sends the lines around a finding for source files only. For a finding
+  in anything else, a `.env` included, it sends the scanner's snippet.
+- Before code is sent for triage, by the window or by `fetch_context`, common key
+  shapes, logins in URLs and simple `password = "..."` assignments are masked.
+  This is best effort: a value on the next line, a password with spaces or under
+  8 characters, or a secret in a variable called `x` still get through.
+  (`context.py`)
+- Asking for a fix sends the whole file unmasked, since the model has to return
+  it whole. (`fixers.py`)
 - Running the project's tests after a fix runs that project's code. It only
   happens when you pass `project_dir`, without a shell, and without variables
   that look like credentials (by name, or a URL with a login in it). It is not
@@ -237,7 +259,8 @@ non-constant string). The taint and injection rules also carry a CWE.
 
 - [x] Triage with exploitability ranking, measured against 77 first-pass labels
 - [x] Fix-and-verify loop (patch -> canary re-scan -> accept only if cleared)
-- [x] Agentic context lookups across files when a snippet is ambiguous
+- [x] Agentic context lookups across files, measured against a single call
+  (worse on 77 findings, so off by default: `eval/MODES.md`)
 - [x] MCP server for Muse Code (scan-as-you-code)
 - [x] MCP config audit: 7 checks (insecure transport, unpinned packages,
   over-broad filesystem scope, secrets, raw shell, disabled approvals)
@@ -270,12 +293,11 @@ python -m canary_agent.ci . --summary-out $GITHUB_STEP_SUMMARY # CI gate
 
 ## Roadmap
 
-- Inter-procedural / cross-file taint (intra-procedural today; the agent fetches
-  cross-file context at triage time to complement it)
+- Inter-procedural / cross-file taint (intra-procedural today)
 - Rogue-agent (ASI-10) and multi-agent trust detectors
 - More rule families and languages
-- Repeat the live run on the rebuilt dataset, and measure what the repo lookups
-  add over a single call (`eval/compare_modes.py`, needs a model key)
+- Settle by hand the 12 findings that only one of the two modes gets right, then
+  see whether the lookups need a stricter prompt
 - Human-confirmed labels, then a larger, multi-reviewer set (the labeling
   workflow ships; no label is confirmed yet)
 - Validation on real bug-bounty / disclosure targets (a track record takes time
