@@ -8,15 +8,22 @@ from __future__ import annotations
 import os
 from typing import Dict, Any
 
+# What may be sent to the model as code. A .env or a config file is not: the
+# scanner's snippet masks the key it found, a window around it would not.
+CODE_EXT = (".py", ".js", ".ts", ".tsx", ".jsx")
+
 
 def code_window(finding: Dict[str, Any], radius: int = 8) -> str:
     """Return up to `radius` lines on each side of the finding's line.
 
     Falls back to the stored snippet when the file is not available (e.g. the
-    offline eval, where the scanned repos are no longer on disk)."""
+    offline eval, where the scanned repos are no longer on disk), is a link, or
+    is not source code."""
     path = finding.get("file", "")
     line = int(finding.get("line", 0) or 0)
-    if path and line and os.path.isfile(path):
+    # A repo can commit a link to a file outside it, so links are not followed.
+    if (path and line and path.endswith(CODE_EXT)
+            and os.path.isfile(path) and not os.path.islink(path)):
         try:
             with open(path, "r", encoding="utf-8", errors="replace") as fh:
                 lines = fh.readlines()

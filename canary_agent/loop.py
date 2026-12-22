@@ -55,7 +55,7 @@ def _check_behavior(file_path, new_text, project_dir, cmd):
     if not res["ran"]:
         return None, "tests not run (" + res.get("note", "") + ")"
     return res["passed"], ("project tests pass" if res["passed"]
-                           else "project tests FAIL - fix may break behavior")
+                           else "project tests FAIL - fix may break behavior\n" + res["note"])
 
 
 def fix_and_verify(file_path: str, rule_id: str, line: int,

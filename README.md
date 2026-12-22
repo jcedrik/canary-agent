@@ -188,6 +188,24 @@ vulnerabilities - a benchmark of the triage, not a security advisory. The 119
 findings come from canary alone, before the in-repo SQL, template and shell
 rules existed; the projects have not been rescanned with them.
 
+## Reading a repo you do not trust
+
+The code under review can talk to the model, so what the agent can reach is
+limited in code, not by the prompt:
+
+- `fetch_context` takes a path chosen by the model. It resolves links, refuses
+  anything outside the repo, and returns source files only, judged by the file
+  a link leads to. A `.env` does not go to the API that way, even through a
+  committed `x.py -> .env`. (`context_agent.py`)
+- Triage sends the lines around a finding, as they are, for source files only.
+  For a finding in anything else, a `.env` included, it sends the scanner's
+  snippet, where the key is masked. A secret written in source code near a
+  finding is sent. (`context.py`)
+- Running the project's tests after a fix runs that project's code. It only
+  happens when you pass `project_dir`, without a shell, and without variables
+  that look like credentials (by name, or a URL with a login in it). It is not
+  isolation: use a container for a repo you do not trust. (`verify_tests.py`)
+
 ## Standards
 
 Every finding carries its OWASP LLM Top 10 (2025) category (from canary) and,
