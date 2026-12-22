@@ -188,6 +188,21 @@ def test_a_reply_that_is_not_json_is_an_abstention_in_every_mode(tmp_path):
         assert (r["agent"], r["fell_back"]) == ("?", False), mode
 
 
+@pytest.mark.parametrize("reply", ["null", "3", '["a"]'])
+def test_json_that_is_not_an_object_does_not_stop_the_run(reply):
+    client = _client()
+    client._client = _FakeApi(reply=reply)
+    for mode in ("snippet", "window"):
+        assert compare_modes.judge(mode, ROW, client)["agent"] == "?"
+
+
+def test_failed_lookups_stay_when_the_run_leaves_lookups_out(tmp_path):
+    failed = compare_modes.judge("lookups", ROW, _client(fail_with_tools=True), str(tmp_path))
+    done = {"results": [failed]}
+    compare_modes.resume(done, ["window"])
+    assert done["results"] == [failed]
+
+
 def test_paired_comparison_and_mcnemar():
     def r(mode, line, agent):
         return {"mode": mode, "repo": "r", "file": "f", "line": line, "rule_id": "x",

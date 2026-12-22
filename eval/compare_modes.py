@@ -82,10 +82,11 @@ def judge(mode: str, row: dict, client: ModelClient, repo_root: str = "") -> dic
             v = triage_finding(finding, client, row["code_context"])
         else:
             v = triage_with_lookups(finding, client, repo_root, row["code_context"])
-    except json.JSONDecodeError:
-        # The lookup loop already scores an unreadable reply as an abstention.
+    except (json.JSONDecodeError, IndexError, TypeError):
+        # Not JSON, JSON that is not an object, or no reply at all. The lookup
+        # loop already scores an unreadable reply as an abstention.
         v = Verdict(rule_id=finding.rule_id, file=finding.file, line=finding.line,
-                    decision="uncertain", confidence=0.0, reason="reply was not JSON",
+                    decision="uncertain", confidence=0.0, reason="unreadable reply",
                     mode=client.config.model)
     return {"mode": mode, "repo": row["repo"], "rule_id": finding.rule_id, "file": finding.file,
             "line": finding.line, "gold": row["gold"], "agent": v.label,
@@ -107,10 +108,11 @@ def key(r: dict) -> tuple:
     return (r["repo"], r["file"], r["line"], r["rule_id"])
 
 
-def resume(done: dict) -> set:
+def resume(done: dict, modes=MODES) -> set:
     """Drop the runs to try again and return the (mode, finding) pairs that
-    are settled. A lookup run that fell back is a failure, not a result."""
-    done["results"] = [r for r in done["results"] if not r["fell_back"]]
+    are settled. A lookup run that fell back is a failure, not a result; it is
+    kept, with its warning, when this run does not redo that mode."""
+    done["results"] = [r for r in done["results"] if not (r["fell_back"] and r["mode"] in modes)]
     return {(r["mode"], *key(r)) for r in done["results"]}
 
 
@@ -163,7 +165,7 @@ def main() -> int:
     client = CountingClient(config)
     with open(DATASET, "rb") as fh:
         raw = fh.read()
-    # Model, dataset and prompt: change one and old rows no longer compare.
+    # Model, dataset and system prompt: change one and old rows no longer compare.
     setup = {"model": config.model,
              "dataset": hashlib.sha256(raw).hexdigest()[:12],
              "prompt": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()[:12]}
@@ -177,7 +179,7 @@ def main() -> int:
             print(f"{args.out} comes from another model, dataset or prompt; move it or pass --out.",
                   file=sys.stderr)
             return 2
-    seen = resume(done)
+    seen = resume(done, args.modes)
 
     for mode in args.modes:
         for i, row in enumerate(rows, 1):
