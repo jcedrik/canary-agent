@@ -219,3 +219,70 @@ def test_compare_modes_refuses_mock(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(sys, "argv", ["compare_modes.py", "--cache", str(tmp_path)])
     assert compare_modes.main() == 2
     assert "needs a real model" in capsys.readouterr().err
+
+
+# --- the three-mode run ----------------------------------------------------
+
+def modes():
+    return load("modes_results.json")
+
+
+def test_the_mode_report_is_up_to_date():
+    with open(os.path.join(EVAL, "MODES.md"), encoding="utf-8") as fh:
+        assert fh.read() == compare_modes.render(modes())
+
+
+def test_the_mode_run_covers_every_finding_once_without_fallback():
+    done = modes()
+    rows = {compare_modes.key(r) for r in load("labeled_with_context.json")}
+    assert len(rows) == 77 and not any(r["fell_back"] for r in done["results"])
+    for mode in compare_modes.MODES:
+        keys = [compare_modes.key(r) for r in done["results"] if r["mode"] == mode]
+        assert len(keys) == 77 and set(keys) == rows
+
+
+def test_the_mode_run_used_the_committed_dataset_and_prompt():
+    import hashlib
+    from canary_agent.model_client import SYSTEM_PROMPT
+    with open(compare_modes.DATASET, "rb") as fh:
+        data = fh.read().replace(b"\r\n", b"\n")
+    windows = data.replace(b"\n", b"\r\n")   # the run was made on Windows
+    setup = modes()["setup"]
+    assert setup["dataset"] in {hashlib.sha256(d).hexdigest()[:12] for d in (data, windows)}
+    assert setup["prompt"] == hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()[:12]
+
+
+def test_the_documents_quote_the_mode_run():
+    results = modes()["results"]
+    read = lambda *p: open(os.path.join(ROOT, *p), encoding="utf-8").read()
+    readme, evaldoc = read("README.md"), read("eval", "EVAL.md")
+    rows = {"snippet": "| the flagged line |", "window": "| **15 lines on each side** |",
+            "lookups": "| the window, plus lookups across the repo |"}
+    for mode, start in rows.items():
+        rs = [r for r in results if r["mode"] == mode]
+        m = analyze_metrics(rs)
+        line = next(ln for ln in readme.splitlines() if ln.startswith(start)).replace("**", "")
+        assert line.split("|")[2:7] == [
+            f" {m['agree']}/77 = {m['agree'] / 77:.0%} ", f" {m['precision']:.0%} ",
+            f" {m['recall']:.0%} ", f" {sum(r['calls'] for r in rs)} ", ""], mode
+    m = analyze_metrics([r for r in results if r["mode"] == "window"])
+    assert f"**{m['agree']}/77 = {m['agree'] / 77:.0%}**" in evaldoc
+    assert f"**{m['tp_conf']}/{m['pred_tp']} = {m['precision']:.0%}**" in evaldoc
+    assert f"{m['tp_conf']}/{m['gold_tp']} = {m['recall']:.0%} |" in evaldoc
+    c = compare_modes.compare(results, "window", "lookups")
+    assert (c["only_b"], c["only_a"]) == (2, 10) and "win 2 findings and lose 10" in readme
+
+
+def analyze_metrics(rs):
+    from run_eval import _metrics
+    return _metrics([(r["gold"], r["agent"]) for r in rs])
+
+
+def test_the_cve_notes_quote_the_triage_run():
+    head = [f["canary_agent"] for f in load(os.path.join("cve", "results.json"))["fixes"] if not f["broad"]]
+    with open(os.path.join(EVAL, "cve", "CVE.md"), encoding="utf-8") as fh:
+        doc = fh.read()
+    for label, side in (("Hits before the fix", "hits"), ("Findings left after the fix", "left_after_fix")):
+        v = [x["verdict"] for f in head for x in f[side]]
+        line = next(ln for ln in doc.splitlines() if ln.startswith(f"| {label}"))
+        assert line.endswith(f"| {len(v)} | {v.count('TP')} | {v.count('FP')} |")

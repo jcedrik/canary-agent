@@ -50,7 +50,7 @@ detectors and merges everything into one scan (`rescan.scan_all`):
   `sys.argv`, an agent tool's own parameters - through assignments and string
   building to a dangerous sink (`eval`/`exec`, shell, SQL, an LLM prompt), and
   reports the source->sink line path. It is intra-procedural by design, stated
-  honestly; the agent's cross-file context lookups cover the rest at triage time.
+  honestly. A value that crosses functions is out of its reach.
 - **Agentic rules** (`agentic_rules.py`) flag patterns a pattern scanner misses:
   unbounded agent loops (ASI-08), `eval`/`exec` on dynamic input (ASI-05),
   untrusted writes into a vector/memory store (ASI-06).
@@ -114,30 +114,36 @@ The mock backend exists only so the pipeline can be built before credits land;
 its numbers are labelled MOCK and mean nothing. Real numbers come from the live
 run.
 
-**Live result (muse-spark-1.3, 77 findings):** 90% agreement with the labels,
-95% precision, 89% recall, F1 92%. Keeping all 77 would give 57% precision: the
-agent rejects 33, abstains on 3, and 5 of those 36 are labelled real. Each
+**Live result (muse-spark-1.3, 77 findings):** 94% agreement with the labels
+(72/77), 93% precision, 95% recall, F1 94%. Keeping all 77 would give 57%
+precision: the agent rejects 32, and 2 of those are labelled real. Each
 confirmed finding is ranked by exploitability (reaches a tool/shell, a secret,
-or only its own output). The prompt was improved on these same findings, so this
-is not a held-out score. Method and numbers in [`eval/EVAL.md`](eval/EVAL.md).
+or only its own output). The prompt was improved on these same findings and the
+labels are first-pass, so this is not a held-out score. Method and numbers in
+[`eval/EVAL.md`](eval/EVAL.md).
 
-**Six of the 8 errors were made on wrong or missing code.** Going back to the
-commit canary scanned showed that 7 code windows came from another version of
-the file, and that 6 findings were judged on one line with no context:
+**An agent that searches the repo did worse than 15 lines of context.** Same
+model, same findings, three ways to show it the code:
 
-| What the model was shown | Findings | Agreement |
-|---|---:|---:|
-| exactly the code that was scanned | 64 | 62 |
-| code from another version of the file | 7 | 4 |
-| one line, no code around it | 6 | 3 |
+| What the model gets | Agreement | Precision | Recall | Model calls |
+|---|---:|---:|---:|---:|
+| the flagged line | 42/77 = 55% | 86% | 27% | 77 |
+| **15 lines on each side** | **72/77 = 94%** | 93% | 95% | 77 |
+| the window, plus lookups across the repo | 64/77 = 83% | 81% | 98% | 222 |
 
-An earlier version of this README said the agent had caught 3 label errors.
-That was wrong: the agent had been shown other code than the code that was
-labelled. The dataset is now rebuilt from the pinned commits
-(`eval/build_windows.py`), which refuses any line that is not the scanned one.
-Whether the agent gets those 6 right on the real code is not measured yet, so
-90% stays the headline until the run is repeated. Every error, one by one:
-[`eval/ERRORS.md`](eval/ERRORS.md).
+The lookups win 2 findings and lose 10 (exact McNemar, p = 0.039, one run). All
+10 come from the rule about missing output guardrails, where seeing more callers
+makes the model confirm more. Either it confirms too easily or those labels are
+wrong; a person has to settle them. So the CLI and the CI gate make one call.
+Finding by finding: [`eval/MODES.md`](eval/MODES.md).
+
+The first live run gave 90%. Going back to the commit canary scanned showed that
+13 of the 77 findings had been judged on wrong or missing code, and that 6 of
+the 8 errors were among them. An earlier version of this README even said the
+agent had caught 3 label errors, which was wrong for the same reason. The
+dataset is now rebuilt from the pinned commits (`eval/build_windows.py`), which
+refuses any line that is not the scanned one, and 4 of those 6 are now right.
+The first run, error by error: [`eval/ERRORS.md`](eval/ERRORS.md).
 
 ## Quickstart
 
@@ -182,8 +188,12 @@ findings are still there (46 of 49 for SQL), by `python eval/cve/count_fixed.py
 of the 25 still have an injection finding in the changed functions (5 of 14
 before), mostly SQL fixes that keep the f-string and add an allow-list the
 pattern cannot see. It still misses fixes that harden a validator, a sandbox or
-a login instead of the call itself. Triage on these CVEs has not been run yet
-(no model credits spent); `--triage` runs it.
+a login instead of the call itself.
+
+Triage on the same CVEs (`--triage`, muse-spark-1.3): it confirms at least one
+hit in 24 of the 25 fixes the scanner detects. It is much weaker at seeing that
+code is fixed: of the 34 findings left after the fix, it calls 12 a false
+positive and still confirms 22.
 
 ## Tested on real-world projects
 
@@ -237,7 +247,8 @@ non-constant string). The taint and injection rules also carry a CWE.
 
 - [x] Triage with exploitability ranking, measured against 77 first-pass labels
 - [x] Fix-and-verify loop (patch -> canary re-scan -> accept only if cleared)
-- [x] Agentic context lookups across files when a snippet is ambiguous
+- [x] Agentic context lookups across files, measured against a single call
+  (worse on 77 findings, so off by default: `eval/MODES.md`)
 - [x] MCP server for Muse Code (scan-as-you-code)
 - [x] MCP config audit: 7 checks (insecure transport, unpinned packages,
   over-broad filesystem scope, secrets, raw shell, disabled approvals)
@@ -270,12 +281,11 @@ python -m canary_agent.ci . --summary-out $GITHUB_STEP_SUMMARY # CI gate
 
 ## Roadmap
 
-- Inter-procedural / cross-file taint (intra-procedural today; the agent fetches
-  cross-file context at triage time to complement it)
+- Inter-procedural / cross-file taint (intra-procedural today)
 - Rogue-agent (ASI-10) and multi-agent trust detectors
 - More rule families and languages
-- Repeat the live run on the rebuilt dataset, and measure what the repo lookups
-  add over a single call (`eval/compare_modes.py`, needs a model key)
+- Settle by hand the 12 findings where one call and the lookups disagree, then
+  see whether the lookups need a stricter prompt
 - Human-confirmed labels, then a larger, multi-reviewer set (the labeling
   workflow ships; no label is confirmed yet)
 - Validation on real bug-bounty / disclosure targets (a track record takes time

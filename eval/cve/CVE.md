@@ -85,7 +85,7 @@ recorded in `RESULTS.md`), on the 48 headline fixes. Every number in the
 "now" column is in [`RESULTS.md`](RESULTS.md), which `run_cve.py` generates,
 with the full per-fix table. The "before" column is the same command run on
 commit `d4947a5`, before the rules of `injection_rules.py` existed. The triage
-model has not been run on these CVEs yet.
+model is measured separately, below.
 
 | | canary-agent before | canary-agent now | bandit |
 |---|---|---|---|
@@ -153,6 +153,25 @@ a pattern on the string cannot see. 34 injection findings are left in the
 changed functions after the fixes: 20 CANARY-SQL-001, 11 CANARY-ASI5-001, 2
 CANARY-SHELL-001, 1 CANARY-SSTI-001 (from `results.json`). Telling a fixed
 query from a vulnerable one is the triage model's job.
+
+## Results with the triage model
+
+`muse-spark-1.3`, one run, the code window around each finding, same 48 fixes:
+
+| | Findings | called true positive | called false positive |
+|---|---:|---:|---:|
+| Hits before the fix (should be true positives) | 58 | 54 | 4 |
+| Findings left after the fix (should be false positives) | 34 | 22 | 12 |
+
+Per fix, it confirms at least one hit in 24 of the 25 detected. The one it
+rejects is CVE-2025-25362: it takes the template for a trusted constant. After
+the fix it still confirms 22 of 34, so it is a poor judge of whether code has
+been fixed. One reason it can have: the check a fix adds is often in another
+function, outside the window. Not every one of the 22 has to be an error either,
+since a patched function can hold another dangerous call; they were not reviewed
+by hand. The model may also know these public CVEs from its training.
+
+## What it misses
 
 What it misses, by kind (each fix under the first matching class: SQL,
 template, command, code execution):

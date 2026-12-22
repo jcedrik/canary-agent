@@ -7,8 +7,11 @@ a symbol is defined or who calls a function, then judge with that in hand. The
 model decides what to read; the resolver answers from the repo on disk.
 
 In mock mode (no key) this falls back to the single-pass triage, since the mock
-backend has nothing to reason with. Any error in the loop also falls back, so
-the agent is never less reliable than plain triage.
+backend has nothing to reason with. Any error in the loop also falls back.
+
+More context is not more accuracy: on the 77 labelled findings this loop agreed
+with the label less often than one call with a 15-line window (eval/MODES.md),
+so the CLI and the CI gate use the single call.
 """
 
 from __future__ import annotations
