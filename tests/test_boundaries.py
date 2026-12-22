@@ -194,33 +194,48 @@ def test_missing_test_runner_is_not_a_failed_fix(tmp_path):
 # Built from pieces so that no scanner takes this file for a leak.
 KEYS = ["sk-" + "a1B2" * 8, "sk-ant-" + "a1B2" * 8, "AI" + "za" + "a1B2c" * 7, "AK" + "IA" + "A1B2" * 4,
         "gh" + "p_" + "a1B2" * 9, "github" + "_pat_" + "a1B2" * 9, "xo" + "xb-" + "1234-" * 4, "hf" + "_" + "a1B2" * 9,
-        "LLM" + "_123_" + "a1B2" * 5]
+        "LLM" + "_123_" + "a1B2" * 5, "sk" + "_live_" + "a1B2" * 5, "gl" + "pat-" + "a1B2" * 6]
 
 
 @pytest.mark.parametrize("key", KEYS)
 def test_known_key_shapes_are_masked_anywhere(key):
     out = mask_secrets(f"x = connect('{key}')  # {key}")
     assert key not in out and out.startswith("x = connect('" + key[:4])
+    for text in (f"'prod_{key}'", f"'a-{key}'", f"'line\\n{key}'", f"Authorization: Bearer {key}"):
+        assert key not in mask_secrets(text), text
 
 
 @pytest.mark.parametrize("line", [
     'db_password = "{}"', "API_KEY='{}'", '{{"api_key": "{}"}}', 'token: str = "{}"', 'cfg["secret"] = "{}"',
-    'client(access_key_id="{}")', 'aws_secret_access_key = "{}"', 'passwd = b"{}"'])
+    'client(access_key_id="{}")', 'aws_secret_access_key = "{}"', 'passwd = b"{}"',
+    'api_key: str | None = "{}"', 'api_key = os.getenv("API_KEY", "{}")', 'password = os.environ.get("P") or "{}"',
+    '{{"x-api-key": "{}"}}', 'if password == "{}":', 'const apiKey = `{}`', 'pwd = "{}"', 'api_key' + " " * 60 + '= "{}"',
+    'url = "postgres://admin:{}@db.example/x"', 'headers = "Bearer {}"'])
 def test_values_given_to_a_secret_name_are_masked(line):
-    for value in ("hunter2hunter2", "correct-horse-battery"):
+    for value in ("hunter2hunter2abc", "correct-horse-battery"):
         assert value not in mask_secrets(line.format(value))
 
 
 @pytest.mark.parametrize("line", [
     'prompt = f"Answer {question} with {context}"', "token = os.environ['TOKEN']", 'token = f"{user_input_value}"',
-    'max_tokens = 4096', 'api_key = get_key("name")', 'secret = "short"', 'resp = client.create(messages=messages)'])
+    'max_tokens = 4096', 'api_key = get_key("name")', 'secret = "short"', 'api_key = "YOUR_API_KEY"', 'API_KEY_ENV = "OPENAI_API_KEY"',
+    'token_url = "https://example.com/oauth"', 'credentials_path = "/etc/passwd"', 'tokenizer = "cl100k_base"',
+    'url = "https://example.com:8080/a@b"', 'resp = client.create(messages=messages)'])
 def test_ordinary_code_is_left_alone(line):
     assert mask_secrets(line) == line
 
 
+def test_a_private_key_is_masked():
+    begin, end = "-----BEGIN RSA " + "PRIVATE KEY-----", "-----END RSA " + "PRIVATE KEY-----"
+    for text in (f'k = """{begin}\nMIIEabc\nxyz\n{end}"""', f"  1 | {begin}\n  2 | MIIEabc\n  3 | xyz"):
+        out = mask_secrets(text)
+        assert "MIIEabc" not in out and "xyz" not in out
+
+
 def test_masking_is_not_slow_on_hostile_text():
     start = time.monotonic()
-    for text in ("token" * 40000, "secret" + "_" * 200000, "api_key: " + "a.b" * 60000, "key" + " " * 200000, "sk-" * 60000):
+    for text in ("token" * 40000, "secret" + "_" * 200000, "api_key: " + "a.b" * 60000, "key" + " " * 200000, "sk-" * 60000,
+                 "password=f(" * 20000, "://a:" * 40000, "-----BEGIN " * 20000, "Bearer " * 30000, "token: " + "a " * 100000):
         mask_secrets(text)
     assert time.monotonic() - start < 5
 

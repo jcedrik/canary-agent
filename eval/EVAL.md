@@ -169,7 +169,8 @@ silently absorb unconfirmed candidates.
 - 2 of the 44 findings labelled real are rejected (both GR-001).
 - One run. Three verdicts out of 64 changed between two runs on the same text.
 - The tool now masks secrets before it sends code (`context.py`). This run did not:
-  2 of the 77 windows would be different, the two SEC-005 findings.
+  2 of the 77 windows would be different, the two SEC-005 findings. What that does
+  to their verdicts is not measured.
 - SEC-005 (generic `api_key`) is a weak rule; with n=2 here (both labelled false,
   one confirmed) it is noise, and canary rates it low-value.
 

@@ -234,10 +234,11 @@ limited in code, not by the prompt:
   committed `x.py -> .env`. (`context_agent.py`)
 - Triage sends the lines around a finding for source files only. For a finding
   in anything else, a `.env` included, it sends the scanner's snippet.
-- Before code is sent for triage, by the window or by `fetch_context`, values
-  shaped like known keys, and quoted values given to a name like `api_key` or
-  `password`, are masked. A secret with neither the shape nor the name still
-  gets through. (`context.py`)
+- Before code is sent for triage, by the window or by `fetch_context`, common key
+  shapes, logins in URLs and simple `password = "..."` assignments are masked.
+  This is best effort: a value on the next line, a password with spaces or under
+  8 characters, or a secret in a variable called `x` still get through.
+  (`context.py`)
 - Asking for a fix sends the whole file unmasked, since the model has to return
   it whole. (`fixers.py`)
 - Running the project's tests after a fix runs that project's code. It only
