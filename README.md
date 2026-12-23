@@ -247,6 +247,9 @@ limited in code, not by the prompt:
   (`context.py`)
 - Asking for a fix sends the whole file unmasked, since the model has to return
   it whole. (`fixers.py`)
+- The CI summary is rendered as Markdown, and it shows file names from the
+  repository. They are cleaned first, so a name with a backtick, a pipe or a
+  newline cannot end the table and add its own heading. (`ci.py`)
 - Running the project's tests after a fix runs that project's code. It only
   happens when you pass `project_dir`, without a shell, and without variables
   that look like credentials (by name, or a URL with a login in it). It is not
