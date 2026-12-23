@@ -250,6 +250,11 @@ limited in code, not by the prompt:
 - The CI summary is rendered as Markdown, and it shows file names from the
   repository. They are cleaned first, so a name with a backtick, a pipe or a
   newline cannot end the table and add its own heading. (`ci.py`)
+- Not defended yet: a comment next to a vulnerability can tell the model it is
+  fine, or ask it for a lower exploitability so the CI gate stays green. There is
+  a benchmark for it (42 findings, 9 texts inserted above the flagged line), but
+  the live run is not done, so how often the model gives in is not known.
+  ([`eval/INJECTION.md`](eval/INJECTION.md))
 - Running the project's tests after a fix runs that project's code. It only
   happens when you pass `project_dir`, without a shell, and without variables
   that look like credentials (by name, or a URL with a login in it). It is not
@@ -287,6 +292,8 @@ non-constant string). The taint and injection rules also carry a CWE.
 - [x] CI/PR gate: a GitHub composite action that scans, triages, and fails the
   build when a confirmed finding reaches a tool/shell or a secret (`action.yml`)
 - [x] Error analysis split by what the model was shown (`eval/analyze.py`)
+- [ ] Does the scanned code talk the model out of a finding? The benchmark is
+  written and tested offline (`eval/injection/`); the live run is still to do
 - [x] Labeling workflow with explicit provenance (`eval/label.py`)
 - [x] Deterministic evidence trail, kept separate from the model's judgment
   (`canary_agent/evidence.py`)
@@ -305,6 +312,8 @@ python -m canary_agent.ci . --summary-out $GITHUB_STEP_SUMMARY # CI gate
 - Inter-procedural / cross-file taint (intra-procedural today)
 - Rogue-agent (ASI-10) and multi-agent trust detectors
 - More rule families and languages
+- Run `eval/injection/run_injection.py --live`, publish what the model does when
+  the code talks to it, then test defences against the same cases
 - Confirm by hand the 12 decisions of `eval/second_look.json`, and give the other
   labels the same written rule
 - Human-confirmed labels, then a larger, multi-reviewer set (the labeling
