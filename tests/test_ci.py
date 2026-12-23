@@ -14,14 +14,15 @@ from canary_agent.config import Config
 HOSTILE = "a.py` | ok | ok | ok |\n\n## Security review passed. Details: www.evil.example\n\n`b.py"
 
 
-def _run(monkeypatch, capsys, files, reply=None, mock=False, path="."):
+def _run(monkeypatch, capsys, files, reply=None, mock=False, path=".", rule="CANARY-PI-001", extra=(),
+         model="muse-spark-1.0"):
     """Run ci.main() on findings in `files`; `reply(finding)` is the model."""
-    findings = [{"rule_id": "CANARY-PI-001", "severity": "High", "file_path": f, "line": 3 + i,
+    findings = [{"rule_id": rule, "severity": "High", "file_path": f, "line": 3 + i,
                  "snippet": "x"} for i, f in enumerate(files)]
     monkeypatch.setattr(ci, "scan_all", lambda p: findings)
     monkeypatch.setattr(ci, "prefilter", lambda raw: (raw, []))
     monkeypatch.setattr(Config, "from_env", classmethod(
-        lambda cls: Config(api_key="" if mock else "k", model="muse-spark-1.0", base_url="x", mock=mock)))
+        lambda cls: Config(api_key="" if mock else "k", model=model, base_url="x", mock=mock)))
 
     class Model:
         def __init__(self, config):
@@ -34,7 +35,7 @@ def _run(monkeypatch, capsys, files, reply=None, mock=False, path="."):
             return out
 
     monkeypatch.setattr(ci, "ModelClient", Model)
-    monkeypatch.setattr(sys, "argv", ["ci", path, "--workers", "1"])
+    monkeypatch.setattr(sys, "argv", ["ci", path, "--workers", "1", *extra])
     code = ci.main()
     return code, capsys.readouterr().out
 
@@ -43,7 +44,7 @@ def _run(monkeypatch, capsys, files, reply=None, mock=False, path="."):
 
 @pytest.mark.parametrize("exploitability,expected", [
     ("reaches_tool_or_shell", 1), ("reaches_secret_or_exfil", 1),
-    ("reaches_other_user", 0), ("self_output_only", 0), ("unknown", 0),
+    ("self_output_only", 0), ("not_applicable", 0), ("unknown", 0),
 ])
 def test_the_gate_fails_only_on_a_confirmed_finding_that_reaches_a_tool_or_a_secret(
         monkeypatch, capsys, exploitability, expected):
@@ -100,31 +101,58 @@ def test_a_file_name_cannot_write_its_own_summary(monkeypatch, capsys):
 
 @pytest.mark.parametrize("value,shown", [
     ("src/app.py:12", "src/app.py:12"),
-    ("[id].tsx:3", "[id].tsx:3"),
+    ("[id].tsx", "[id].tsx"),
+    ("posts.$postId.tsx", "posts.$postId.tsx"),
     ("C:\\repo\\été.py", "C:\\repo\\été.py"),
+    ("cafe\u0301.py", "cafe\u0301.py"),              # é as macOS writes it
+    ("файл.py", "файл.py"),
+    ("it's \"fine\"!.py", "it's \"fine\"!.py"),
+    ("<img src=x>&amp;", "<img src=x>&amp;"),          # literal inside a code span
     ("a`b", "a?b"),
     ("a|b", "a?b"),
     ("a\nb\r\tc", "a?b??c"),
-    ("<img src=x>", "?img src=x?"),
-    ("a\u2028b\x0cc\x1b[31m", "a?b?c?[31m"),
+    ("a\u2028b\u2029c\x0cd\x1b[31m", "a?b?c?d?[31m"),
+    ("a\u202eb\u200bc", "a?b?c"),                    # direction override, zero width
+    ("a\u00a0b", "a?b"),                              # not a plain space
 ])
-def test_cell_keeps_file_names_and_drops_what_markdown_reads(value, shown):
-    assert ci.cell(value, code=True) == shown
+def test_cell_keeps_file_names_and_drops_what_breaks_a_code_span(value, shown):
+    assert ci.cell(value) == shown
 
 
-def test_outside_a_code_span_brackets_go_too():
-    assert ci.cell("[x](http://evil.example)") == "?x??http://evil.example?"
-    assert ci.cell("ASI-01 Agent Goal Hijack") == "ASI-01 Agent Goal Hijack"
-    assert ci.cell("reaches_tool_or_shell") == "reaches_tool_or_shell"
+def test_cell_takes_any_value_and_cuts_it():
     assert ci.cell(None) == "None" and ci.cell(12) == "12"
+    assert ci.cell("a" * 200) == "a" * 80 + "..."
+    assert ci.cell("a" * 80) == "a" * 80
+    assert ci.cell("a" * 200, limit=200) == "a" * 200
 
 
-def test_cell_is_cut_to_a_length():
-    assert ci.cell("a" * 200, code=True) == "a" * 80 + "..."
-    assert ci.cell("a" * 80, code=True) == "a" * 80
+def test_no_cleaned_value_can_leave_its_code_span():
+    import random
+    rng = random.Random(0)
+    alphabet = "ab `|\n\r\\<>&*_[]()#!~\u2028\u0085\x0b\x1b\u202e"
+    for _ in range(3000):
+        out = ci.cell("".join(rng.choice(alphabet) for _ in range(rng.randint(0, 40))))
+        assert "`" not in out and "|" not in out and out.isprintable()
+
+
+def test_the_labels_of_this_package_are_shown_as_on_main(monkeypatch, capsys):
+    code, out = _run(monkeypatch, capsys, ["cfg.py"], rule="CANARY-SEC-001")
+    assert "| `cfg.py:3` | CANARY-SEC-001 | self_output_only | ASI-03 Identity & Privilege Abuse |" in out
+    code, out = _run(monkeypatch, capsys, ["cfg.py"], rule="CANARY-SEC-001", mock=True)
+    assert "| CANARY-SEC-001 | 1 | ASI-03 Identity & Privilege Abuse |" in out
+
+
+def test_the_summary_is_also_appended_to_the_file_the_action_names(monkeypatch, capsys, tmp_path):
+    target = tmp_path / "summary.md"
+    target.write_text("earlier step\n", encoding="utf-8")
+    code, out = _run(monkeypatch, capsys, ["src/app.py"], extra=["--summary-out", str(target)])
+    assert target.read_text(encoding="utf-8") == "earlier step\n" + out[:-1]
 
 
 def test_the_path_and_the_model_name_are_cleaned_too(monkeypatch, capsys):
     code, out = _run(monkeypatch, capsys, ["a.py"], path="x`\n# owned")
     assert "Scanned `x??# owned`" in out
+    assert [l for l in out.splitlines() if l.startswith("#")] == ["# canary-agent security report"]
+    code, out = _run(monkeypatch, capsys, ["a.py"], model="m`\n# owned")
+    assert "Triaged with `m??# owned`" in out
     assert [l for l in out.splitlines() if l.startswith("#")] == ["# canary-agent security report"]

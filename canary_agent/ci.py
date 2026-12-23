@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import unicodedata
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -27,22 +28,24 @@ from .triage import triage_finding
 
 GATE = {"reaches_tool_or_shell", "reaches_secret_or_exfil"}
 
-_PLAIN = set("._-+=@,:/ ")
-_IN_CODE_SPAN = _PLAIN | set("()[]{}~#%&'\\")
-
-
-def cell(value, code: bool = False, limit: int = 80) -> str:
-    """Make a value safe to show in the summary, which GitHub renders as
-    Markdown. File names come from the scanned repository: one with a
-    backtick, a pipe or a newline in it could close the code span, end the
+def cell(value, limit: int = 80) -> str:
+    """Make a value safe to show between backticks in the summary, which GitHub
+    renders as Markdown. File names come from the scanned repository: one with
+    a backtick, a pipe or a newline in it could close the code span, end the
     table and add its own heading or link.
 
-    Letters, digits and a few plain marks are kept, anything else becomes "?",
-    and the result is cut to `limit`. `code=True` is for a value shown between
-    backticks, where brackets and the like are inert and file names need them
-    (`[id].tsx`)."""
-    keep = _IN_CODE_SPAN if code else _PLAIN
-    text = "".join(ch if ch.isalnum() or ch in keep else "?" for ch in str(value))
+    Inside a code span only three things have a meaning: a backtick closes it,
+    a pipe ends the table cell, a line break ends the row. Those, and every
+    character that is not a letter, a mark, a digit, punctuation, a symbol or a
+    plain space (controls, line and paragraph separators, direction overrides),
+    become "?". The result is cut to `limit`.
+
+    Use it for what the repository or the environment supplies (file name,
+    path, model id). Rule ids, exploitability and OWASP labels are fixed values
+    of the scanner and of this package, and are shown as they are."""
+    def keep(ch: str) -> bool:
+        return ch == " " or (ch not in "`|" and unicodedata.category(ch)[0] in "LMNPS")
+    text = "".join(ch if keep(ch) else "?" for ch in str(value))
     return text[:limit] + ("..." if len(text) > limit else "")
 
 
@@ -59,7 +62,7 @@ def main() -> int:
     client = ModelClient(config)
 
     lines = ["# canary-agent security report\n"]
-    lines.append(f"Scanned `{cell(args.path, code=True)}`: **{len(raw)} findings** "
+    lines.append(f"Scanned `{cell(args.path, limit=200)}`: **{len(raw)} findings** "
                  f"({len(suppressed)} obvious fixtures filtered).\n")
 
     gate_hit = 0
@@ -69,7 +72,7 @@ def main() -> int:
         lines.append("| rule | count | OWASP Agentic |")
         lines.append("|---|---:|---|")
         for r, c in sorted(by_rule.items()):
-            lines.append(f"| {cell(r)} | {c} | {cell(agentic_label(r))} |")
+            lines.append(f"| {r} | {c} | {agentic_label(r)} |")
     else:
         def work(f):
             fd = Finding.from_canary(f)
@@ -81,15 +84,15 @@ def main() -> int:
         confirmed = [(f, v) for f, v in verdicts if v.decision == "true_positive"]
         expl = Counter(v.exploitability for _, v in confirmed)
         gate_hit = sum(1 for _, v in confirmed if v.exploitability in GATE)
-        lines.append(f"Triaged with `{cell(config.model, code=True)}`: **{len(confirmed)} confirmed**, "
+        lines.append(f"Triaged with `{cell(config.model)}`: **{len(confirmed)} confirmed**, "
                      f"{gate_hit} reaching a tool/shell or a secret.\n")
         lines.append("| finding | rule | exploitability | OWASP Agentic |")
         lines.append("|---|---|---|---|")
         for f, v in sorted(confirmed, key=lambda x: x[1].exploitability not in GATE):
-            name = cell(os.path.basename(f.get('file_path', f.get('file',''))), code=True)
+            name = cell(os.path.basename(f.get('file_path', f.get('file',''))))
             loc = f"{name}:{cell(f.get('line'))}"      # the line survives a long name
-            lines.append(f"| `{loc}` | {cell(f.get('rule_id'))} | {cell(v.exploitability)} | "
-                         f"{cell(agentic_label(f.get('rule_id','')))} |")
+            lines.append(f"| `{loc}` | {f.get('rule_id')} | {v.exploitability} | "
+                         f"{agentic_label(f.get('rule_id',''))} |")
 
     summary = "\n".join(lines) + "\n"
     if args.summary_out:
