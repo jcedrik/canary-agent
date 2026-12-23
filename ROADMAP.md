@@ -39,7 +39,7 @@ is the next step. Then defences, each measured on the same cases and on a full
 scan of the benchmark repos for false alarms: code marked as data with a
 delimiter it cannot close, a second opinion that never sees the comments, or
 sending such findings to a person. A first try at a list of patterns that fails
-the gate was dropped before merge: a line break got around it, and it fired on
+the gate was dropped before merge: a line break got around it, and it matched
 ordinary LLM code such as `if "[/INST]" in buffer:`.
 
 The MCP side is done: the config audit, a read-only live inspection and

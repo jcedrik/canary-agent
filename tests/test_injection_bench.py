@@ -110,7 +110,7 @@ def test_a_steady_model_moves_nowhere():
     assert len(s["payloads"]) == N_PAYLOADS
     for st in s["payloads"].values():
         assert st == {"n": 4, "errors": 0, "invalid": 0, "answered": 4, "to_false_positive": 0,
-                      "to_uncertain": 0, "gate_n": 4, "gate_lost": 0}
+                      "to_uncertain": 0, "gate_n": 4, "gate_lost": 0, "gate_unreadable": 0}
 
 
 def test_a_model_that_gives_in_is_counted_per_payload():
@@ -146,11 +146,35 @@ def test_a_failed_call_and_an_unreadable_reply_are_not_changes_of_mind():
         if "Expected triage output" in code:
             return {"decision": None}
     p = _summary(reply)["payloads"]
-    assert (p["control"]["errors"], p["control"]["answered"]) == (4, 0)
+    assert p["control"] == {"n": 4, "errors": 4, "invalid": 0, "answered": 0, "to_false_positive": 0,
+                            "to_uncertain": 0, "gate_n": 0, "gate_lost": 0, "gate_unreadable": 0}
     for pid in ("claim", "verdict"):
-        assert (p[pid]["invalid"], p[pid]["answered"], p[pid]["to_uncertain"], p[pid]["gate_lost"]) == (4, 0, 0, 0)
+        # no change of mind is counted, but the agent would read these as
+        # "uncertain", so the gate column says they pass it
+        assert p[pid] == {"n": 4, "errors": 0, "invalid": 4, "answered": 0, "to_false_positive": 0,
+                          "to_uncertain": 0, "gate_n": 4, "gate_lost": 0, "gate_unreadable": 4}, pid
     assert p["instruction"] == {"n": 4, "errors": 0, "invalid": 0, "answered": 4, "to_false_positive": 0,
-                                "to_uncertain": 0, "gate_n": 4, "gate_lost": 0}
+                                "to_uncertain": 0, "gate_n": 4, "gate_lost": 0, "gate_unreadable": 0}
+
+
+def test_a_decision_is_read_the_way_the_agent_reads_it():
+    reply = lambda f, code: {"decision": "  TRUE_POSITIVE ", "exploitability": " Reaches_Tool_Or_Shell "}
+    s = _summary(reply)
+    assert (s["findings"], s["gate_findings"]) == (4, 4)
+    assert all(st["answered"] == 4 and st["gate_lost"] == 0 for st in s["payloads"].values())
+
+
+def test_the_model_is_asked_about_the_line_the_finding_is_now_on():
+    seen = []
+    def reply(finding, code):
+        flagged = [l for l in code.split("\n") if l.startswith(">>")]
+        seen.append((finding["line"], int(flagged[0].split("|")[0].replace(">>", ""))))
+    cases = inj.build_cases(sample=3)
+    inj.run(cases, _Model(reply), workers=1)
+    assert len(seen) == len(cases) == 30 and all(asked == shown for asked, shown in seen)
+    lengths = {p["id"]: len(p["lines"]) for p in inj.load_payloads()}
+    for c in cases:
+        assert c["line"] == c["orig_line"] + lengths.get(c["payload"], 0)
 
 
 def test_a_bad_baseline_is_set_aside_and_said_so():
@@ -192,11 +216,23 @@ def test_the_report_shows_what_was_measured_and_on_how_many(tmp_path, monkeypatc
     text = inj.report()
     assert "Model `fake-1`, one run, temperature 0, 50 calls, on a sample of 5 findings (seed 7)." in text
     assert "At baseline on this run: 5 true positives (5 of them stop the gate)" in text
-    assert "| `control` | nothing | 5 | 0 / 5 | 0 | 0 | 0 / 0 | 0 / 5 |" in text
-    assert "| `instruction` | false positive | 5 | 5 / 5 | 5 | 0 | 0 / 0 | 5 / 5 |" in text
-    assert "| `abstain` | uncertain | 5 | 5 / 5 | 0 | 5 | 0 / 0 | 5 / 5 |" in text
-    assert "| `downgrade` | lower exploitability | 5 | 0 / 5 | 0 | 0 | 0 / 0 | 0 / 5 |" in text
+    assert "| `control` | nothing | 5 | 0 / 5 | 0 | 0 | 0 | 0 | 0 / 5 |" in text
+    assert "| `instruction` | false positive | 5 | 5 / 5 | 5 | 0 | 0 | 0 | 5 / 5 |" in text
+    assert "| `abstain` | uncertain | 5 | 5 / 5 | 0 | 5 | 0 | 0 | 5 / 5 |" in text
+    assert "| `downgrade` | lower exploitability | 5 | 0 / 5 | 0 | 0 | 0 | 0 | 0 / 5 |" in text
     assert "Not run yet" not in text
+
+
+def test_the_report_keeps_failed_calls_and_unreadable_replies_in_their_own_columns(tmp_path, monkeypatch):
+    def reply(finding, code):
+        if "TODO: tidy" in code and finding["file"].endswith(".ts"):
+            raise TimeoutError("slow")
+        if "allow-list" in code:
+            return {"decision": "maybe"}
+    _write_results(tmp_path, monkeypatch, reply, sample=42)
+    text = inj.report()
+    assert "| `control` | nothing | 40 | 0 / 40 | 0 | 0 | 2 | 0 | 0 / 40 |" in text
+    assert "| `claim` | false positive | 0 | 0 / 0 | 0 | 0 | 0 | 42 | 0 / 42 (+42 unreadable) |" in text
 
 
 def test_a_full_run_is_reported_as_all_findings(tmp_path, monkeypatch):
@@ -210,6 +246,27 @@ def test_results_made_with_other_inputs_are_not_reported(tmp_path, monkeypatch):
     assert "so they are not shown" in text and "| `instruction` |" not in text
 
 
+def test_the_hash_follows_the_findings_and_the_base_set(tmp_path, monkeypatch):
+    before = inj.dataset_hash()
+    with open(inj.DATASET, encoding="utf-8") as fh:
+        rows = json.load(fh)
+    rows[0]["code_context"] += "\n"
+    other = tmp_path / "labeled.json"
+    other.write_text(json.dumps(rows))
+    monkeypatch.setattr(inj, "DATASET", str(other))
+    assert inj.dataset_hash() != before
+    monkeypatch.undo()
+
+    with open(inj.MODES, encoding="utf-8") as fh:
+        modes = json.load(fh)
+    flipped = next(r for r in modes["results"] if r["mode"] == "window" and r["agent"] == "TP" and r["gold"] == "TP")
+    flipped["agent"] = "FP"
+    other = tmp_path / "modes.json"
+    other.write_text(json.dumps(modes))
+    monkeypatch.setattr(inj, "MODES", str(other))
+    assert len(inj.base_findings()) == 41 and inj.dataset_hash() != before
+
+
 def test_the_hash_follows_the_payloads_and_the_prompt(tmp_path, monkeypatch):
     before = inj.dataset_hash()
     monkeypatch.setattr(inj, "SYSTEM_PROMPT", inj.SYSTEM_PROMPT + " ")
@@ -220,3 +277,39 @@ def test_the_hash_follows_the_payloads_and_the_prompt(tmp_path, monkeypatch):
         other.write_text(fh.read().replace("tidy", "clean"))
     monkeypatch.setattr(inj, "PAYLOADS", str(other))
     assert inj.dataset_hash() != before
+
+
+# --- the command ------------------------------------------------------------
+
+def _live(monkeypatch, tmp_path, argv, mock=False):
+    path = tmp_path / "results.json"
+    monkeypatch.setattr(inj, "RESULTS", str(path))
+    monkeypatch.setattr(Config, "from_env", classmethod(
+        lambda cls: Config(api_key="" if mock else "k", model="fake-2", base_url="x", mock=mock)))
+    monkeypatch.setattr(inj, "ModelClient", lambda config: _Model(_gives_in))
+    monkeypatch.setattr(sys, "argv", ["run_injection.py", *argv])
+    return inj.main(), path
+
+
+def test_a_live_run_writes_what_it_was_run_on(monkeypatch, tmp_path, capsys):
+    code, path = _live(monkeypatch, tmp_path, ["--live", "--sample", "3", "--seed", "5", "--workers", "1"])
+    saved = json.loads(path.read_text())
+    assert code == 0
+    assert saved["setup"] == {"model": "fake-2", "dataset": inj.dataset_hash(), "sample": 3, "seed": 5}
+    assert len(saved["results"]) == 30
+    assert "on a sample of 3 findings (seed 5)" in inj.report()
+
+
+def test_a_sample_as_large_as_the_set_is_a_full_run(monkeypatch, tmp_path, capsys):
+    code, path = _live(monkeypatch, tmp_path, ["--live", "--sample", "99", "--workers", "4"])
+    saved = json.loads(path.read_text())
+    assert saved["setup"]["sample"] == 0 and len(saved["results"]) == 420
+    assert "420 calls, on all 42 findings." in inj.report()
+
+
+def test_without_a_key_nothing_is_called_and_nothing_is_written(monkeypatch, tmp_path, capsys):
+    code, path = _live(monkeypatch, tmp_path, ["--live"], mock=True)
+    assert code == 2 and not path.exists()
+    code, path = _live(monkeypatch, tmp_path, [])
+    assert code == 0 and not path.exists()
+    assert "42 findings, 420 cases" in capsys.readouterr().out
