@@ -20,24 +20,27 @@ This also lets findings be proven, not just judged.
 Today's rules map to ASI-01 (goal hijack), ASI-02 (tool misuse), ASI-03
 (identity), ASI-04 (supply chain, via the MCP audit), ASI-05 (code execution),
 ASI-06 (memory poisoning) and ASI-08 (cascading, the unbounded-loop detector).
-The remaining categories are detectors still to write:
+ASI-09 is covered for one case only: an MCP server launched with approvals or
+the sandbox disabled. Still to write:
 
 - ASI-07 Inter-Agent Communication: agent-to-agent traffic without TLS/auth
-- ASI-09 Trust Exploitation: missing human-in-the-loop on high-impact actions
+- ASI-09 Trust Exploitation in code: missing human-in-the-loop on high-impact actions
 - ASI-10 Rogue Agents: no kill switch or behavior monitoring
 
 ASI-09 and ASI-10 are judgment-heavy and prone to false positives; they need
 the triage agent to stay precise, not just more pattern rules.
 
-## 3. An agent that the scanned code cannot talk round
+## 3. A triage step the scanned code cannot talk round
 
-The triage model reads code an attacker may have written. A tripwire now sends
-any finding whose code addresses the reviewer to a person
-(`canary_agent/hostile_text.py`), and a benchmark is ready: 42 findings, 7
-payloads (`eval/INJECTION.md`). Next: run it live to see how often the model
-gives in on its own, then test a hardened prompt (code marked as data, a
-delimiter the code cannot close) against the same cases, and extend the payloads
-to strings, docstrings and other positions.
+The triage model reads code an attacker may have written, and nothing stops a
+comment from asking it for a false positive or a lower exploitability. The
+benchmark is ready (`eval/INJECTION.md`: 42 findings, 9 texts) and the live run
+is the next step. Then defences, each measured on the same cases and on a full
+scan of the benchmark repos for false alarms: code marked as data with a
+delimiter it cannot close, a second opinion that never sees the comments, or
+sending such findings to a person. A first try at a list of patterns that fails
+the gate was dropped before merge: a line break got around it, and it fired on
+ordinary LLM code such as `if "[/INST]" in buffer:`.
 
 The MCP side is done: the config audit, a read-only live inspection and
 baseline-drift detection (`canary_agent/mcp_audit.py`, `canary_agent/mcp_live.py`).

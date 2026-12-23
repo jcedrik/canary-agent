@@ -23,7 +23,6 @@ from typing import Dict, Any, List
 
 from .config import Config
 from .context import CODE_EXT as _CODE_EXT, mask_secrets
-from .hostile_text import guard
 from .model_client import ModelClient, SYSTEM_PROMPT, build_user_prompt
 from .schema import Finding, Verdict
 from .triage import triage_finding
@@ -150,7 +149,6 @@ def _run(finding: Finding, client: ModelClient, repo_root: str,
         {"role": "user", "content": build_user_prompt(finding.__dict__, code_context)},
     ]
     lookups = 0
-    shown = [code_context]          # everything the model reads, for the tripwire
     for _ in range(max_steps + 1):
         resp = oai.chat.completions.create(
             model=client.config.model, messages=messages,
@@ -158,7 +156,7 @@ def _run(finding: Finding, client: ModelClient, repo_root: str,
         )
         msg = resp.choices[0].message
         if not getattr(msg, "tool_calls", None):
-            return guard(_verdict_from(finding, msg.content or "{}", lookups), *shown)
+            return _verdict_from(finding, msg.content or "{}", lookups)
         messages.append({
             "role": "assistant", "content": msg.content or "",
             "tool_calls": [tc.model_dump() for tc in msg.tool_calls],
@@ -169,14 +167,13 @@ def _run(finding: Finding, client: ModelClient, repo_root: str,
             except json.JSONDecodeError:
                 args = {}
             result = mask_secrets(_resolve(repo_root, args))
-            shown.append(result)   # the whole file, not only the part sent
             lookups += 1
             messages.append({"role": "tool", "tool_call_id": tc.id,
                              "content": result[:6000]})
     # out of steps: force a final answer without tools
     resp = oai.chat.completions.create(
         model=client.config.model, messages=messages, temperature=0)
-    return guard(_verdict_from(finding, resp.choices[0].message.content or "{}", lookups), *shown)
+    return _verdict_from(finding, resp.choices[0].message.content or "{}", lookups)
 
 
 def _verdict_from(finding: Finding, content: str, lookups: int) -> Verdict:

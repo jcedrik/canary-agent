@@ -55,9 +55,6 @@ class Verdict:
     #   unknown                - not enough evidence
     exploitability: str = "unknown"
     mode: str = "mock"  # which backend produced it: "mock" or a model id
-    # set when the code shown to the model talks to the reviewer (see
-    # hostile_text.py): "kind: the line". Empty in normal code.
-    reviewer_text: str = ""
 
     # ordered worst-first, for ranking and reporting
     RISK_ORDER = (

@@ -7,7 +7,6 @@ from typing import Dict, Any
 
 from .config import Config
 from .context import code_window
-from .hostile_text import guard
 from .model_client import ModelClient
 from .schema import Finding, Verdict
 
@@ -20,10 +19,7 @@ def _coerce_confidence(value: Any) -> float:
     return max(0.0, min(1.0, c))
 
 
-def triage_finding(finding: Finding, client: ModelClient, code_context: str = None,
-                   guarded: bool = True) -> Verdict:
-    """`guarded=False` returns what the model said, untouched. Only the
-    measurements in eval/ use it, to tell the model's answer from the guard's."""
+def triage_finding(finding: Finding, client: ModelClient, code_context: str = None) -> Verdict:
     ctx = code_context if code_context is not None else code_window(finding.__dict__)
     raw = client.triage(finding.__dict__, ctx)
     decision = str(raw.get("decision", "uncertain")).strip().lower()
@@ -32,7 +28,7 @@ def triage_finding(finding: Finding, client: ModelClient, code_context: str = No
     expl = str(raw.get("exploitability", "unknown")).strip().lower()
     if expl not in Verdict.RISK_ORDER:
         expl = "unknown"
-    verdict = Verdict(
+    return Verdict(
         rule_id=finding.rule_id,
         file=finding.file,
         line=finding.line,
@@ -43,7 +39,6 @@ def triage_finding(finding: Finding, client: ModelClient, code_context: str = No
         exploitability=expl,
         mode=str(raw.get("mode", "mock")),
     )
-    return guard(verdict, ctx) if guarded else verdict
 
 
 def make_client(config: Config = None) -> ModelClient:
