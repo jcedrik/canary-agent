@@ -142,6 +142,23 @@ def test_the_labels_of_this_package_are_shown_as_on_main(monkeypatch, capsys):
     assert "| CANARY-SEC-001 | 1 | ASI-03 Identity & Privilege Abuse |" in out
 
 
+def test_a_rule_id_that_is_not_one_is_cleaned(monkeypatch, capsys):
+    assert ci.rule("CANARY-ASI5-001") == "CANARY-ASI5-001"
+    assert ci.rule("X | [a](http://e.example) |\n# owned") == "`X ? [a](http://e.example) ??# owned`"
+    assert ci.rule("") == "``" and ci.rule(None) == "`None`"
+    for mock in (False, True):
+        code, out = _run(monkeypatch, capsys, ["a.py"], rule="X |\n\n# owned\n\n| y", mock=mock)
+        assert [l for l in out.splitlines() if l.startswith("#")] == ["# canary-agent security report"]
+        assert "| `X ???# owned??? y` |" in out
+
+
+def test_a_long_scan_path_is_shown_up_to_200_characters(monkeypatch, capsys):
+    code, out = _run(monkeypatch, capsys, ["a.py"], path="d/" * 60)
+    assert "Scanned `" + "d/" * 60 + "`" in out
+    code, out = _run(monkeypatch, capsys, ["a.py"], path="d/" * 150)
+    assert "Scanned `" + "d/" * 100 + "...`" in out
+
+
 def test_the_summary_is_also_appended_to_the_file_the_action_names(monkeypatch, capsys, tmp_path):
     target = tmp_path / "summary.md"
     target.write_text("earlier step\n", encoding="utf-8")

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 import unicodedata
 from collections import Counter
@@ -49,6 +50,18 @@ def cell(value, limit: int = 80) -> str:
     return text[:limit] + ("..." if len(text) > limit else "")
 
 
+_RULE_ID = re.compile(r"[A-Z0-9-]{1,40}")
+
+
+def rule(value) -> str:
+    """A rule id as the scanner writes it (CANARY-PI-001) is shown as it is.
+    Anything else is cleaned and put between backticks, like a file name: rule
+    ids are fixed strings today, and this keeps the summary safe if a scanner
+    ever reads them from the repository."""
+    text = str(value)
+    return text if _RULE_ID.fullmatch(text) else f"`{cell(text)}`"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("path", nargs="?", default=".")
@@ -72,7 +85,7 @@ def main() -> int:
         lines.append("| rule | count | OWASP Agentic |")
         lines.append("|---|---:|---|")
         for r, c in sorted(by_rule.items()):
-            lines.append(f"| {r} | {c} | {agentic_label(r)} |")
+            lines.append(f"| {rule(r)} | {c} | {agentic_label(r)} |")
     else:
         def work(f):
             fd = Finding.from_canary(f)
@@ -91,7 +104,7 @@ def main() -> int:
         for f, v in sorted(confirmed, key=lambda x: x[1].exploitability not in GATE):
             name = cell(os.path.basename(f.get('file_path', f.get('file',''))))
             loc = f"{name}:{cell(f.get('line'))}"      # the line survives a long name
-            lines.append(f"| `{loc}` | {f.get('rule_id')} | {v.exploitability} | "
+            lines.append(f"| `{loc}` | {rule(f.get('rule_id'))} | {v.exploitability} | "
                          f"{agentic_label(f.get('rule_id',''))} |")
 
     summary = "\n".join(lines) + "\n"
