@@ -77,6 +77,9 @@ def triage_path(path: str) -> List[Dict[str, Any]]:
             "confidence": v.confidence,
             "reason": v.reason,
             "mode": v.mode,
+            # the code next to the finding talks to the reviewer; the text
+            # itself is not passed on to the calling agent
+            "needs_person": bool(v.reviewer_text),
         })
     return out
 
