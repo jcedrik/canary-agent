@@ -247,6 +247,9 @@ limited in code, not by the prompt:
   (`context.py`)
 - Asking for a fix sends the whole file unmasked, since the model has to return
   it whole. (`fixers.py`)
+- The CI summary is rendered as Markdown, and it shows file names from the
+  repository. They are cleaned first, so a name with a backtick, a pipe or a
+  newline cannot end the table and add its own heading. (`ci.py`)
 - Not defended yet: a comment next to a vulnerability can tell the model it is
   fine, or ask it for a lower exploitability so the CI gate stays green. There is
   a benchmark for it (42 findings, 9 texts inserted above the flagged line), but
