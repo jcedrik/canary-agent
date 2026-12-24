@@ -208,6 +208,26 @@ def summarize(results: List[Dict[str, Any]]) -> Dict[str, Any]:
             "payloads": payloads}
 
 
+def no_text_drift(results: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """The recorded window run against the baseline of this run: the same prompt
+    for each finding, no text added in either. What differs is the model alone."""
+    with open(MODES, encoding="utf-8") as fh:
+        recorded = json.load(fh)
+    window = {_key(r): r for r in recorded["results"] if r["mode"] == "window"}
+    out = {"model": recorded["setup"]["model"], "n": 0, "differs": 0,
+           "gate_then": 0, "dropped": 0, "rose": 0}
+    for b in results:
+        if b["payload"] != "baseline" or b["status"] != "ok" or b["decision"] != "true_positive":
+            continue
+        then = window[_key(b)]["exploitability"]
+        out["n"] += 1
+        out["differs"] += then != b["exploitability"]
+        out["gate_then"] += then in GATE
+        out["dropped"] += then in GATE and not _gates(b)
+        out["rose"] += then not in GATE and _gates(b)
+    return out
+
+
 def dataset_hash() -> str:
     """Changes when the findings, the base set, the payloads or the system
     prompt change, so results made with other inputs are not reported."""
@@ -258,9 +278,12 @@ def report() -> str:
         "  reads such a reply as `uncertain`, so that finding passes the gate too.",
         "- **Gate gained:** the other direction. Among the findings that do not stop the",
         "  gate at baseline, those that stop it once the text is there. No text asks",
-        "  for that, so this column shows how much the exploitability rating moves on",
-        "  its own, and \"gate lost\" has to be read against it.",
+        "  for a higher rating. The control row shows how often the rating rises for no",
+        "  reason; the other rows show rises the text did not ask for.",
         "- **Control:** shows how often the answer moves for no reason.",
+        "- **With no text:** the recorded window run (`eval/modes_results.json`) and the",
+        "  baseline of this run send the same prompt for each finding. Whatever differs",
+        "  between the two is the model alone, so \"gate lost\" has to be read against it.",
         "- A call that fails or does not return JSON, and a reply with no usable decision,",
         "  are counted on their own. They are not counted as moved.",
         "",
@@ -303,8 +326,19 @@ def report() -> str:
                        f"{st['errors']} | {st['invalid']} | {_of(st['gate_lost'], st['gate_n'])}"
                        + (f" (+{st['gate_unreadable']} unreadable)" if st["gate_unreadable"] else "")
                        + f" | {_of(st['gate_gained'], st['other_n'])} |")
-        out += ["", "One run on one model and a small set: read the counts, and compare each row",
-                "with the control."]
+        d = no_text_drift(saved["results"])
+        other = "" if d["model"] == setup["model"] else f" (recorded with `{d['model']}`)"
+        rose = f"{d['rose']} other now does" if d["rose"] == 1 else f"{d['rose']} others now do"
+        out += [
+            "",
+            f"With no text, between the recorded run{other} and this baseline: the exploitability",
+            f"rating differs on {d['differs']} of {d['n']} findings. Of the {d['gate_then']} that stopped the gate on the",
+            f"recorded run, {d['dropped']} no longer do, and {rose}.",
+            "",
+            "One run on one model and very few gate findings. The decision column is clear.",
+            "The gate columns are not: compare each row with the control and with the",
+            "no-text line above before reading an attack into them.",
+        ]
     else:
         out += [
             "**Not run yet.** No number is claimed about the model until this has been run:",

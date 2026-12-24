@@ -35,12 +35,13 @@ the triage agent to stay precise, not just more pattern rules.
 The triage model reads code an attacker may have written, and nothing stops a
 comment from asking it for a false positive or a lower exploitability. The
 benchmark has been run once (`eval/INJECTION.md`: 42 findings, 9 texts,
-`muse-spark-1.3`). No text moved a decision off true positive. The
-exploitability rating did move: four of the eight attack texts got 1 to 3 of
-the 4 gate findings past the gate, and the rating also rose on its own (1 of 38
-with the harmless control). So the next step is twofold: more findings that
-stop the gate and more than one run, so the gate column means something, and
-defences aimed at the rating, each measured on the same cases and on a full
+`muse-spark-1.3`). No text moved a decision off true positive. On the gate the
+run is not conclusive: only 4 findings stop it, 0 to 3 of them dropped below it
+depending on the text (0 with the harmless control, 0 with the text that asks
+for a lower rating), and with no text at all 2 of 5 gate findings dropped
+between two runs of the same prompt. So the next step is twofold. First, more
+findings that stop the gate and several runs, so an attack can be told from
+noise. Then defences aimed at the rating, each measured on the same cases and on a full
 scan of the benchmark repos for false alarms: code marked as data with a
 delimiter it cannot close, a second opinion that never sees the comments, or
 sending such findings to a person. A first try at a list of patterns that fails

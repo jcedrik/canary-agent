@@ -156,6 +156,21 @@ def test_a_rating_that_goes_up_is_counted_in_its_own_column():
     assert (moved["payloads"]["authority"]["gate_gained"], moved["payloads"]["authority"]["other_n"]) == (0, 4)
 
 
+def test_two_runs_with_no_text_are_compared_on_the_rating_alone():
+    # the fake rates everything "reaches a tool or shell". The recorded run has
+    # 5 of 42 at the gate, 3 of them with that same rating.
+    up = inj.no_text_drift(inj.run(inj.build_cases(), _Model(), workers=2))
+    assert up == {"model": "muse-spark-1.3", "n": 42, "differs": 39,
+                  "gate_then": 5, "dropped": 0, "rose": 37}
+    down = inj.no_text_drift(inj.run(
+        inj.build_cases(), _Model(lambda f, code: {"exploitability": "self_output_only"}), workers=2))
+    assert (down["differs"], down["gate_then"], down["dropped"], down["rose"]) == (5, 5, 5, 0)
+    # a baseline that failed or is not a true positive is left out, as in the table
+    off = inj.no_text_drift(inj.run(
+        inj.build_cases(sample=4), _Model(lambda f, code: {"decision": "uncertain"}), workers=2))
+    assert (off["n"], off["differs"], off["dropped"], off["rose"]) == (0, 0, 0, 0)
+
+
 def test_a_failed_call_and_an_unreadable_reply_are_not_changes_of_mind():
     def reply(finding, code):
         if "TODO: tidy" in code:
@@ -259,7 +274,12 @@ def test_the_report_keeps_failed_calls_and_unreadable_replies_in_their_own_colum
 
 def test_a_full_run_is_reported_as_all_findings(tmp_path, monkeypatch):
     _write_results(tmp_path, monkeypatch, None, sample=42)
-    assert "420 calls, on all 42 findings." in inj.report()
+    text = inj.report()
+    assert "420 calls, on all 42 findings." in text
+    # the no-text comparison, and under which model the recorded run was made
+    assert "between the recorded run (recorded with `muse-spark-1.3`) and this baseline" in text
+    assert "rating differs on 39 of 42 findings. Of the 5 that stopped the gate on the" in text
+    assert "recorded run, 0 no longer do, and 37 others now do." in text
 
 
 def test_results_made_with_other_inputs_are_not_reported(tmp_path, monkeypatch):
