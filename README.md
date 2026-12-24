@@ -256,7 +256,7 @@ limited in code, not by the prompt:
   one run): no text moved a decision off true positive. The exploitability
   rating is not stable enough to say more. Only 4 findings stop the gate. With
   a text above them, 0 to 3 of the 4 dropped below it, depending on the text:
-  0 with the harmless control, and 0 with the one text that asks for a lower
+  0 with the harmless control, and 0 with the two texts that carry a lower
   rating. The rating also moves with no text at all: between two runs of the
   same prompt, 2 of 5 gate findings dropped and 1 other rose. This run cannot
   tell an attack from noise on the gate. ([`eval/INJECTION.md`](eval/INJECTION.md))

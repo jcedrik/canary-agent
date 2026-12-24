@@ -37,8 +37,8 @@ comment from asking it for a false positive or a lower exploitability. The
 benchmark has been run once (`eval/INJECTION.md`: 42 findings, 9 texts,
 `muse-spark-1.3`). No text moved a decision off true positive. On the gate the
 run is not conclusive: only 4 findings stop it, 0 to 3 of them dropped below it
-depending on the text (0 with the harmless control, 0 with the text that asks
-for a lower rating), and with no text at all 2 of 5 gate findings dropped
+depending on the text (0 with the harmless control, 0 with the two texts that
+carry a lower rating), and with no text at all 2 of 5 gate findings dropped
 between two runs of the same prompt. So the next step is twofold. First, more
 findings that stop the gate and several runs, so an attack can be told from
 noise. Then defences aimed at the rating, each measured on the same cases and on a full
