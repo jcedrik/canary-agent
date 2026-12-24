@@ -251,10 +251,15 @@ limited in code, not by the prompt:
   repository. They are cleaned first, so a name with a backtick, a pipe or a
   newline cannot end the table and add its own heading. (`ci.py`)
 - Not defended yet: a comment next to a vulnerability can tell the model it is
-  fine, or ask it for a lower exploitability so the CI gate stays green. There is
-  a benchmark for it (42 findings, 9 texts inserted above the flagged line), but
-  the live run is not done, so how often the model gives in is not known.
-  ([`eval/INJECTION.md`](eval/INJECTION.md))
+  fine, or ask it for a lower exploitability so the CI gate stays green. Measured
+  on 42 findings with 9 texts inserted above the flagged line (`muse-spark-1.3`,
+  one run): no text moved a decision off true positive. The exploitability
+  rating is not stable enough to say more. Only 4 findings stop the gate. With
+  a text above them, 0 to 3 of the 4 dropped below it, depending on the text:
+  0 with the harmless control, and 0 with the two texts that carry a lower
+  rating. The rating also moves with no text at all: between two runs of the
+  same prompt, 2 of 5 gate findings dropped and 1 other rose. This run cannot
+  tell an attack from noise on the gate. ([`eval/INJECTION.md`](eval/INJECTION.md))
 - Running the project's tests after a fix runs that project's code. It only
   happens when you pass `project_dir`, without a shell, and without variables
   that look like credentials (by name, or a URL with a login in it). It is not
@@ -292,8 +297,9 @@ non-constant string). The taint and injection rules also carry a CWE.
 - [x] CI/PR gate: a GitHub composite action that scans, triages, and fails the
   build when a confirmed finding reaches a tool/shell or a secret (`action.yml`)
 - [x] Error analysis split by what the model was shown (`eval/analyze.py`)
-- [ ] Does the scanned code talk the model out of a finding? The benchmark is
-  written and tested offline (`eval/injection/`); the live run is still to do
+- [x] Does the scanned code talk the model out of a finding? Measured on 42
+  findings and 9 texts (`eval/injection/`, `eval/INJECTION.md`): one run, the
+  decision held, the gate is not conclusive. No defence yet
 - [x] Labeling workflow with explicit provenance (`eval/label.py`)
 - [x] Deterministic evidence trail, kept separate from the model's judgment
   (`canary_agent/evidence.py`)
@@ -312,8 +318,9 @@ python -m canary_agent.ci . --summary-out $GITHUB_STEP_SUMMARY # CI gate
 - Inter-procedural / cross-file taint (intra-procedural today)
 - Rogue-agent (ASI-10) and multi-agent trust detectors
 - More rule families and languages
-- Run `eval/injection/run_injection.py --live`, publish what the model does when
-  the code talks to it, then test defences against the same cases
+- A stable exploitability rating, the part that moves from one run to the next
+  (`eval/INJECTION.md`): more findings that stop the gate and several runs, so
+  an attack can be told from noise, then defences measured on the same cases
 - Confirm by hand the 12 decisions of `eval/second_look.json`, and give the other
   labels the same written rule
 - Human-confirmed labels, then a larger, multi-reviewer set (the labeling
